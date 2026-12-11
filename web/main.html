@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>TOOLMENT | Math Tools</title>
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'><path d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260' fill='%23ffd60a'/></svg>"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700&family=Nova+Mono&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="main.css" />
+    </head>
+    <body>
+        <div class="bg-glow" aria-hidden="true"></div>
+        <canvas id="bgCanvas" aria-hidden="true"></canvas>
+        <div class="progress" id="scrollProgress"></div>
+
+        <nav>
+            <a class="brand" href="#" aria-label="TOOLMENT home">
+                <div class="lg">
+                    <svg viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                </div>
+                <div class="name">TOOLMENT<small>by Vinay Kuntal</small></div>
+            </a>
+            <div class="nav-actions">
+                <button
+                    class="btn"
+                    id="sndBtn"
+                    type="button"
+                    aria-pressed="true"
+                    title="Toggle UI sound effects (M)"
+                ></button>
+                <button
+                    class="btn"
+                    id="fsBtn"
+                    type="button"
+                    title="Toggle full screen (F)"
+                ></button>
+                <button
+                    class="btn primary"
+                    id="rnd"
+                    aria-label="Open a random tool"
+                    title="Open a random tool (R)"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="3" />
+                        <circle cx="9" cy="9" r="1" />
+                        <circle cx="15" cy="15" r="1" />
+                        <circle cx="12" cy="12" r="1" />
+                    </svg>
+                    <span class="t">Random tool</span>
+                </button>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <h1>
+                MASTER THE <span class="hl">FORMULAS</span>.
+                <em>VISUALIZE THE MATH.</em>
+            </h1>
+            <p class="lead">
+                Interactive solvers for algebra, geometry, calculus, vectors and
+                3D. Drag, slide and watch the answer update live.
+            </p>
+            <div class="stats">
+                <div><b id="count">0</b> interactive tools</div>
+                <div><b id="catn">0</b> topics</div>
+            </div>
+            <div class="credit">
+                <span id="typed"></span><span class="caret"></span>
+            </div>
+        </header>
+
+        <div class="layout">
+            <aside>
+                <div class="side-title">Topics</div>
+                <div class="chips" id="chips"></div>
+            </aside>
+
+            <main>
+                <div class="main-sticky">
+                    <label class="search" id="sb">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M20 20l-4-4" />
+                        </svg>
+                        <input
+                            id="q"
+                            placeholder="Search tools, topics or formulas"
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-label="Search math tools"
+                        />
+                        <kbd>/</kbd>
+                        <button
+                            type="button"
+                            class="clr"
+                            id="clr"
+                            aria-label="Clear search"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 5l14 14M19 5L5 19" />
+                            </svg>
+                        </button>
+                    </label>
+
+                    <div class="recent-bar" id="recentBar" hidden>
+                        <span class="recent-label">Recently opened</span>
+                        <div class="recent-scroll" id="recentScroll"></div>
+                    </div>
+
+                    <div class="result-line">
+                        <span id="resultText"></span>
+                    </div>
+                </div>
+
+                <div class="cards-scroll" id="cardsScroll">
+                    <div class="cards" id="cards"></div>
+                    <div class="empty" id="empty"></div>
+                </div>
+            </main>
+        </div>
+
+        <footer>
+            <div class="ft">
+                <div class="ft-grid">
+                    <div class="ft-about">
+                        <div class="brand">
+                            <div class="lg">
+                                <svg viewBox="0 0 500 500" aria-hidden="true">
+                                    <path
+                                        d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                                    />
+                                </svg>
+                            </div>
+                            <div class="name">
+                                TOOLMENT<small>by Vinay Kuntal</small>
+                            </div>
+                        </div>
+                        <p>
+                            A mathematical laboratory for interactive algebra,
+                            geometry, calculus, vectors and 3D visualization.
+                            Built with plain JavaScript, SVG and Canvas, with no
+                            dependencies. Made for NCERT and CBSE classes 11 and
+                            12.
+                        </p>
+                    </div>
+
+                    <div class="ft-col">
+                        <h4>Popular tools</h4>
+                        <ul id="ftTools"></ul>
+                    </div>
+
+                    <div class="ft-col">
+                        <h4>Credits</h4>
+                        <ul>
+                            <li>
+                                Designed and developed by
+                                <b>Vinay Kuntal &amp; Parth</b>
+                            </li>
+                            <li>
+                                In guidance of
+                                <b>Mrs. Kumudini K. Pathak</b>, Mathematics
+                                Teacher
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="ft-keys">
+                    <span><kbd>/</kbd> Search</span>
+                    <span><kbd>R</kbd> Random tool</span>
+                    <span><kbd>F</kbd> Full screen</span>
+                    <span><kbd>M</kbd> Sound</span>
+                    <span><kbd>Esc</kbd> Clear search</span>
+                </div>
+
+                <div class="ft-bar">
+                    <span
+                        >&copy; <span id="yr"></span> <b>TOOLMENT</b>. Created
+                        and maintained by <b>Vinay Kuntal</b>.</span
+                    >
+                    <button class="btn" id="up" aria-label="Back to top">
+                        <span class="t">Back to top</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 19V5M5 12l7-7 7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </footer>
+
+        <script src="tools-data.js"></script>
+        <script src="main.js"></script>
+    </body>
+</html>

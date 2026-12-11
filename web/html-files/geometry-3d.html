@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOOLMENT 3D Geometry Lab · Made by Vinay Kuntal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpath fill='%23FFD60A' d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF8EC; --panel:#FFFFFF; --panel2:#F3EFDD; --line:#E3DDC3;
+  --text:#1A1608; --muted:#7A7456;
+  --accent:#C98A00; --accent2:#2A2410; --grid:#EDE8D2; --axis:#8F8963;
+  --good:#1E9E3A; --bad:#D6455D; --cool:#1E78C8;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+    --text:#F7F3DC; --muted:#A09A80;
+    --accent:#FFD60A; --accent2:#FFF0A0; --grid:#1B1A12; --axis:#6F6B55;
+    --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+  --text:#F7F3DC; --muted:#A09A80;
+  --accent:#FFD60A; --accent2:#FFF0A0; --grid:#1B1A12; --axis:#6F6B55;
+  --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0; background:var(--bg); color:var(--text); font-family:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.4; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+button{font:inherit; color:inherit}
+svg{display:block}
+.app{max-width:1240px; margin:0 auto; padding:16px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"h" "t" "u" "e" "s" "p" "o"}
+header{grid-area:h; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.mark{flex:none; width:42px; height:42px; fill:var(--accent)}
+h1{font-size:18px; font-weight:600; margin:0; letter-spacing:.06em}
+.by{color:var(--muted); font-size:12.5px; margin-top:1px}
+.by b{color:var(--text); font-weight:600}
+.pill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:7px 12px; cursor:pointer; font-size:12.5px; color:var(--muted)}
+.tabs{grid-area:t; display:flex; gap:4px; background:var(--panel2); padding:4px; border-radius:14px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto; display:grid; gap:1px; text-align:center; border:0; background:transparent; color:var(--muted); padding:7px 13px; border-radius:11px; cursor:pointer; white-space:nowrap; font-size:13px}
+.tabs button small{font-size:10.5px; opacity:.8}
+.tabs button[aria-pressed=true]{background:var(--accent); color:#000; font-weight:600}
+.subs{grid-area:u; display:flex; gap:6px; flex-wrap:wrap}
+.subs:empty{display:none}
+.subs button{border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:20px; padding:7px 13px; cursor:pointer; font-size:12.5px}
+.subs button[aria-pressed=true]{border-color:var(--accent); color:var(--accent); font-weight:600}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:14px; min-width:0}
+.card h2{font-size:14px; margin:0 0 10px; font-weight:600}
+.eqcard{grid-area:e; padding:16px}
+.tpl{color:var(--muted); font-size:12.5px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+.tpl .cls{border:1px solid var(--line); border-radius:12px; padding:2px 9px; color:var(--accent)}
+.big{font-size:clamp(19px,4.8vw,28px); font-weight:600; letter-spacing:-.01em; margin:8px 0 4px; overflow-wrap:anywhere; line-height:1.55}
+.aside{font-size:.5em; color:var(--muted); font-weight:400; margin-left:6px}
+.undef{color:var(--muted); font-weight:500; font-size:.7em}
+.note{min-height:18px; color:var(--accent); font-size:12.5px}
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.2}
+.fr i{font-style:normal; padding:0 4px}
+.fr i:first-child{border-bottom:1.6px solid currentColor}
+.stagecard{grid-area:s; display:grid; gap:8px; min-width:0}
+.stage{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden; height:min(58vh,520px); min-height:330px}
+#cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab}
+.vtools{position:absolute; top:10px; right:10px; display:grid; gap:6px}
+.ib{width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid var(--line); background:color-mix(in srgb,var(--panel) 85%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer}
+.ib[aria-pressed=true]{border-color:var(--accent); color:var(--accent)}
+.ib:focus-visible,.pill:focus-visible,.tabs button:focus-visible,.subs button:focus-visible,.switch:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.legend{position:absolute; left:10px; bottom:8px; display:flex; gap:10px; font-size:11.5px; color:var(--muted); pointer-events:none}
+.legend span::before{content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; background:currentColor}
+.hint{color:var(--muted); font-size:12px; padding:0 4px}
+.panel{grid-area:p; display:grid; gap:12px; align-content:start; min-width:0}
+.gt{font-size:12.5px; font-weight:600; color:var(--accent); margin:12px 0 4px}
+.gt:first-child{margin-top:0}
+.prm{display:grid; grid-template-columns:46px 1fr 78px; gap:8px; align-items:center}
+.prm label{color:var(--muted); font-size:12.5px}
+.prm input[type=number]{width:78px; text-align:right; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:5px 8px; font:inherit; font-size:13px}
+.prm input[type=number]:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:28px; background:transparent; margin:0; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:6px; background:linear-gradient(to right,var(--accent) var(--p,50%),var(--panel2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px; border-radius:6px; background:var(--panel2)}
+input[type=range]::-moz-range-progress{height:6px; border-radius:6px; background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--panel); border:3px solid var(--accent); margin-top:-8px; box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--panel); border:3px solid var(--accent)}
+input[type=range]:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+.switchrow{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 0}
+.switchrow small{display:block; color:var(--muted); font-size:11.5px}
+.switch{flex:none; position:relative; width:46px; height:28px; border-radius:20px; border:0; background:var(--panel2); cursor:pointer; padding:0; transition:background .2s}
+.switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--muted); transition:transform .2s, background .2s}
+.switch[aria-checked=true]{background:var(--accent)}
+.switch[aria-checked=true]::after{transform:translateX(18px); background:#000}
+.res{padding:10px 0; border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0; padding-bottom:0}
+.res:first-child{padding-top:0}
+.rl{color:var(--muted); font-size:12px}
+.rv{font-weight:600; font-size:15px; overflow-wrap:anywhere; margin:2px 0}
+.rf{color:var(--muted); font-size:12px; overflow-wrap:anywhere}
+details{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:0 14px}
+summary{list-style:none; cursor:pointer; padding:14px 0; font-weight:600; display:flex; justify-content:space-between; align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:""; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); margin-right:3px; transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+.sheet{padding:0 0 14px; display:grid; gap:8px; color:var(--text)}
+.sheet div{background:var(--panel2); border-radius:12px; padding:9px 11px; font-size:13px; overflow-wrap:anywhere}
+.sheet b{display:block; color:var(--muted); font-weight:500; font-size:11.5px; margin-bottom:2px}
+footer{grid-area:o; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; padding:6px 2px 14px}
+footer b{color:var(--text); font-weight:600}
+@media (min-width:980px){
+  .app{padding:24px; grid-template-columns:minmax(0,1fr) 390px; grid-template-areas:"h h" "t t" "u u" "e p" "s p" "o o"; align-items:start}
+  .stage{height:min(62vh,580px)}
+  .panel{position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; padding-right:2px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 500 500" aria-hidden="true"><path d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"/></svg>
+      <div>
+        <h1>TOOLMENT</h1>
+        <div class="by">3D Geometry Lab, made by <b>Vinay Kuntal</b></div>
+      </div>
+    </div>
+    <button class="pill" id="themeBtn" aria-label="Change colour theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <span id="themeTxt">Dark</span>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Topics"></nav>
+  <div class="subs" id="subs"></div>
+
+  <section class="card eqcard">
+    <div class="tpl" id="tpl"></div>
+    <div class="big" id="eq" aria-live="polite"></div>
+    <div class="note" id="note" aria-live="polite"></div>
+  </section>
+
+  <section class="stagecard">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Interactive 3D view"></canvas>
+      <div class="vtools">
+        <button class="ib" id="zin" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ib" id="zout" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button class="ib" id="spin" aria-label="Auto rotate" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+        <button class="ib" id="zfit" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      </div>
+      <div class="legend"><span style="color:var(--bad)">x</span><span style="color:var(--good)">y</span><span style="color:var(--cool)">z</span></div>
+    </div>
+    <div class="hint">Drag to rotate the view. Pinch or scroll to zoom. Change values with the sliders.</div>
+  </section>
+
+  <aside class="panel">
+    <section class="card"><h2 id="ptitle">Inputs</h2><div id="params"></div></section>
+    <section class="card"><h2>Results</h2><div id="rows"></div></section>
+    <section class="card">
+      <h2>Display</h2>
+      <div class="switchrow"><div id="l1">Labels</div><button class="switch" role="switch" data-k="labels" aria-labelledby="l1"></button></div>
+      <div class="switchrow"><div id="l2">Projections<small>Dashed drop lines for points</small></div><button class="switch" role="switch" data-k="proj" aria-labelledby="l2"></button></div>
+      <div class="switchrow"><div id="l3">Floor grid</div><button class="switch" role="switch" data-k="grid" aria-labelledby="l3"></button></div>
+      <div class="switchrow"><div id="l4">Bounding box</div><button class="switch" role="switch" data-k="box" aria-labelledby="l4"></button></div>
+      <div class="switchrow"><div id="l5">Direction angles<small>Angles with the axes in Line mode</small></div><button class="switch" role="switch" data-k="dir" aria-labelledby="l5"></button></div>
+    </section>
+    <details><summary>Formula sheet</summary><div class="sheet" id="sheet"></div></details>
+  </aside>
+
+  <footer>
+    <div><b>TOOLMENT</b> 3D Geometry Lab, made by <b>Vinay Kuntal</b></div>
+    <div>Views are limited to a box of −6 to 6 on each axis</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const DEG=180/Math.PI, LIM=6;
+const S={theme:'dark',labels:true,proj:true,grid:true,box:false,dir:true};
+try{ const d=JSON.parse(localStorage.getItem('tlm-3d-1')||'null'); if(d) Object.assign(S,d); }catch(e){}
+function save(){ try{ localStorage.setItem('tlm-3d-1',JSON.stringify(S)); }catch(e){} }
+
+/* ---------- vectors and formatting ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function r2(v){ const x=Math.round(v*100)/100; return Object.is(x,-0)?0:x; }
+function fmt(v){ return String(r2(v)).replace('-','−'); }
+function par(v){ return v<0?'('+fmt(v)+')':fmt(v); }
+function poly(terms){
+  let out='';
+  for(const t of terms){
+    const v=r2(t.v); if(v===0) continue;
+    const neg=v<0,a=Math.abs(v), txt=t.s?(a===1?t.s:fmt(a)+t.s):fmt(a);
+    out+=out?(neg?' − ':' + ')+txt:(neg?'−':'')+txt;
+  }
+  return out||'0';
+}
+function frac(n,d){ return '<span class="fr"><i>'+n+'</i><i>'+d+'</i></span>'; }
+const ptS=p=>'('+fmt(p[0])+', '+fmt(p[1])+', '+fmt(p[2])+')';
+const sq=(a,b)=>'('+fmt(a)+' − '+par(b)+')²';
+const vecS=v=>poly([{v:v[0],s:'î'},{v:v[1],s:'ĵ'},{v:v[2],s:'k̂'}]);
+function R(l,f,s,v){ return '<div class="res"><div class="rl">'+l+'</div>'+(v?'<div class="rv">'+v+'</div>':'')+(f?'<div class="rf">'+f+'</div>':'')+(s?'<div class="rf">'+s+'</div>':'')+'</div>'; }
+function bad(msg){ return {big:'<span class="undef">'+msg+'</span>',note:msg,rows:[],prims:[]}; }
+
+/* ---------- state ---------- */
+const ST={
+  pts:{Ax:1,Ay:2,Az:1,Bx:4,By:-2,Bz:5,Cx:-2,Cy:3,Cz:4,m:2,n:1,ext:false,useC:false},
+  line:{x:1,y:2,z:0,a:2,b:-1,c:3,qx:3,qy:1,qz:3,lam:1},
+  lines2:{x1:-2,y1:0,z1:1,a1:1,b1:1,c1:1,x2:1,y2:-2,z2:2,a2:1,b2:-1,c2:2},
+  plane:{gen:{A:1,B:2,C:2,D:-6},int:{a:6,b:3,c:3},nor:{th:63.43,ph:48.19,p:2},tri:{px:6,py:0,pz:0,qx:0,qy:3,qz:0,rx:0,ry:0,rz:3}},
+  pplane:{A:1,B:2,C:2,D:-6,x:3,y:2,z:4},
+  lplane:{A:1,B:2,C:2,D:-6,x:-2,y:-1,z:-1,a:1,b:1,c:2},
+  pp2:{A1:1,B1:2,C1:2,D1:-6,A2:2,B2:-1,C2:1,D2:-2}
+};
+const sub_={line:'pd',plane:'gen'};
+const planeC={n:[1/3,2/3,2/3],p:2};
+let mode='pts', note='', model=null, dirty=true;
+
+const MODES=[
+  {id:'pts',name:'Points',cls:'Class 11',topic:'Distance, section formula, centroid',tpl:'d = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²)'},
+  {id:'line',name:'Line',cls:'Class 12',topic:'Equations of a line, direction cosines',tpl:frac('x − x₁','a')+' = '+frac('y − y₁','b')+' = '+frac('z − z₁','c'),
+    subs:[{id:'pd',name:'Point and direction'},{id:'pp',name:'Two points'}]},
+  {id:'lines2',name:'Two lines',cls:'Class 12',topic:'Angle, skew lines, shortest distance',tpl:'cos θ = |a₁a₂ + b₁b₂ + c₁c₂| / (|b₁||b₂|)'},
+  {id:'plane',name:'Plane',cls:'Class 12',topic:'Equations of a plane',tpl:'Ax + By + Cz + D = 0',
+    subs:[{id:'gen',name:'General'},{id:'int',name:'Intercept'},{id:'nor',name:'Normal form'},{id:'tri',name:'Through 3 points'}]},
+  {id:'pplane',name:'Point and plane',cls:'Class 12',topic:'Distance, foot and image',tpl:'d = |Ax₁ + By₁ + Cz₁ + D| / √(A² + B² + C²)'},
+  {id:'lplane',name:'Line and plane',cls:'Class 12',topic:'Angle and point of intersection',tpl:'sin θ = |aA + bB + cC| / (√(a² + b² + c²) √(A² + B² + C²))'},
+  {id:'pp2',name:'Two planes',cls:'Class 12',topic:'Angle and line of intersection',tpl:'cos θ = |A₁A₂ + B₁B₂ + C₁C₂| / (|N₁||N₂|)'}
+];
+const SHEET={
+  pts:[['Distance','d = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²)'],['Midpoint','((x₁ + x₂)/2, (y₁ + y₂)/2, (z₁ + z₂)/2)'],['Internal division m : n','((mx₂ + nx₁)/(m + n), (my₂ + ny₁)/(m + n), (mz₂ + nz₁)/(m + n))'],['External division m : n','((mx₂ − nx₁)/(m − n), (my₂ − ny₁)/(m − n), (mz₂ − nz₁)/(m − n))'],['Centroid of a triangle','((x₁ + x₂ + x₃)/3, (y₁ + y₂ + y₃)/3, (z₁ + z₂ + z₃)/3)']],
+  line:[['Vector form','r = a + λb'],['Cartesian form','(x − x₁)/a = (y − y₁)/b = (z − z₁)/c'],['Through two points','(x − x₁)/(x₂ − x₁) = (y − y₁)/(y₂ − y₁) = (z − z₁)/(z₂ − z₁)'],['Direction cosines','l = a/√(a² + b² + c²), m = b/√(…), n = c/√(…)'],['Identity','l² + m² + n² = 1, with l = cos α, m = cos β, n = cos γ']],
+  lines2:[['Angle between lines','cos θ = |a₁a₂ + b₁b₂ + c₁c₂| / (√(a₁² + b₁² + c₁²) √(a₂² + b₂² + c₂²))'],['Skew lines: shortest distance','d = |(a₂ − a₁) · (b₁ × b₂)| / |b₁ × b₂|'],['Parallel lines: distance','d = |(a₂ − a₁) × b| / |b|'],['Intersecting lines','(a₂ − a₁) · (b₁ × b₂) = 0 and b₁ × b₂ ≠ 0']],
+  plane:[['General form','Ax + By + Cz + D = 0, normal vector (A, B, C)'],['Intercept form','x/a + y/b + z/c = 1'],['Normal form','lx + my + nz = p, where p is the distance from the origin'],['Vector form','r · n̂ = p'],['Through three points','Normal = PQ × PR, then use the point-normal form']],
+  pplane:[['Distance of a point','d = |Ax₁ + By₁ + Cz₁ + D| / √(A² + B² + C²)'],['Foot of the perpendicular','F = P − t n̂, where t = n̂ · P − p'],['Image (reflection)','P′ = P − 2t n̂']],
+  lplane:[['Angle with a plane','sin θ = |b · N| / (|b||N|), where b is the line direction and N the normal'],['Meeting point','λ = −(Ax₁ + By₁ + Cz₁ + D) / (aA + bB + cC)'],['Parallel line','aA + bB + cC = 0']],
+  pp2:[['Angle between planes','cos θ = |N₁ · N₂| / (|N₁||N₂|)'],['Parallel planes','N₁ × N₂ = 0, distance |D₁ − D₂| / |N| when N₁ = N₂'],['Line of intersection','Direction N₁ × N₂ and a point satisfying both equations']]
+};
+
+/* ---------- geometry helpers ---------- */
+function clipLine(P,d){
+  const u=mul(d,1/len(d)); let t0=-1e9,t1=1e9;
+  for(let i=0;i<3;i++){
+    if(Math.abs(u[i])<1e-12){ if(Math.abs(P[i])>LIM) return null; continue; }
+    let a=(-LIM-P[i])/u[i], b=(LIM-P[i])/u[i]; if(a>b){ const t=a; a=b; b=t; }
+    t0=Math.max(t0,a); t1=Math.min(t1,b);
+  }
+  if(t0>t1) return null;
+  return [add(P,mul(u,t0)),add(P,mul(u,t1))];
+}
+function planePoly(n,p){
+  const f=mul(n,p), t=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0], u=mul(cross(n,t),1/len(cross(n,t))), v=cross(n,u), R_=LIM*4;
+  let poly=[add(f,add(mul(u,R_),mul(v,R_))),add(f,add(mul(u,-R_),mul(v,R_))),add(f,add(mul(u,-R_),mul(v,-R_))),add(f,add(mul(u,R_),mul(v,-R_)))];
+  for(let i=0;i<3;i++) for(const s of [1,-1]){
+    const out=[], inside=x=>LIM-s*x[i];
+    for(let k=0;k<poly.length;k++){
+      const a=poly[k], b=poly[(k+1)%poly.length], da=inside(a), db=inside(b);
+      if(da>=0) out.push(a);
+      if((da>=0)!==(db>=0)){ const t_=da/(da-db); out.push(add(a,mul(sub(b,a),t_))); }
+    }
+    poly=out; if(!poly.length) break;
+  }
+  return poly;
+}
+function plane4(A,B,C,D){ const N=[A,B,C], l=len(N); if(l<1e-9) return null; return {N,D,l,n:mul(N,1/l),p:-D/l}; }
+function nice(vals){
+  const base=Math.max(Math.abs(vals[0]),Math.abs(vals[1]),Math.abs(vals[2]))||1;
+  let r=vals.map(v=>v/base);
+  for(let k=1;k<=60;k++){ if(r.every(v=>Math.abs(v*k-Math.round(v*k))<0.004)){ r=r.map(v=>Math.round(v*k)); break; } }
+  const neg=r[0]<-1e-9||(Math.abs(r[0])<=1e-9&&(r[1]<-1e-9||(Math.abs(r[1])<=1e-9&&r[2]<0)));
+  return neg?r.map(v=>-v):r;
+}
+const pt=(p,label,c,r)=>({t:'pt',p,label,c,r:r||6});
+const seg=(a,b,c,w,dash)=>({t:'seg',a,b,c,w:w||2,dash});
+const arrow=(a,b,c,w,label)=>({t:'arrow',a,b,c,w:w||2.4,label});
+const planePrim=(n,p,c)=>({t:'poly',pts:planePoly(n,p),c,alpha:.17});
+function projPrims(p,c){
+  const f=[p[0],p[1],0];
+  return [seg(p,f,c,1.2,[4,4]),seg(f,[p[0],0,0],c,1.2,[4,4]),seg(f,[0,p[1],0],c,1.2,[4,4])];
+}
+function arcPrims(e,u,rad,c,label){
+  const cs=clamp(dot(e,u),-1,1), th=Math.acos(cs); if(th<0.02||th>Math.PI-0.02) return [];
+  const pts=[]; for(let i=0;i<=16;i++){ const t=i/16, a=Math.sin((1-t)*th)/Math.sin(th), b=Math.sin(t*th)/Math.sin(th); pts.push(mul(add(mul(e,a),mul(u,b)),rad)); }
+  const mid=pts[8];
+  return [{t:'path',pts,c,w:2},{t:'lbl',p:mul(mid,1.18),text:label,c}];
+}
+
+/* ---------- plane state ---------- */
+function buildPlane(){
+  const sf=sub_.plane, o=ST.plane[sf]; let N,D;
+  if(sf==='gen'){ N=[o.A,o.B,o.C]; D=o.D; }
+  else if(sf==='int'){ if(Math.abs(o.a)<1e-6||Math.abs(o.b)<1e-6||Math.abs(o.c)<1e-6) return false; N=[1/o.a,1/o.b,1/o.c]; D=-1; }
+  else if(sf==='nor'){ const th=o.th/DEG,ph=o.ph/DEG; N=[Math.sin(ph)*Math.cos(th),Math.sin(ph)*Math.sin(th),Math.cos(ph)]; D=-o.p; }
+  else { const P=[o.px,o.py,o.pz],Q=[o.qx,o.qy,o.qz],Rr=[o.rx,o.ry,o.rz]; N=cross(sub(Q,P),sub(Rr,P)); D=-dot(N,P); }
+  const l=len(N); if(l<1e-9) return false;
+  planeC.n=mul(N,1/l); planeC.p=-D/l; return true;
+}
+function deriveSub(sf){
+  let n=planeC.n,p=planeC.p; if(p<0){ n=mul(n,-1); p=-p; }
+  const o=ST.plane[sf];
+  if(sf==='gen'){ const g=nice([n[0],n[1],n[2]]); const k=Math.abs(n[0])>1e-9?g[0]/n[0]:(Math.abs(n[1])>1e-9?g[1]/n[1]:g[2]/n[2]); o.A=g[0]; o.B=g[1]; o.C=g[2]; o.D=-p*k; return ''; }
+  if(sf==='int'){ if(n.every(c=>Math.abs(c)>1e-7)&&p>1e-7){ o.a=p/n[0]; o.b=p/n[1]; o.c=p/n[2]; return ''; } return 'This plane has no intercept form, so the last intercept values were used.'; }
+  if(sf==='nor'){ let th=Math.atan2(n[1],n[0])*DEG; if(th<0) th+=360; if(th>=360-1e-9) th=0; o.th=th; o.ph=Math.acos(clamp(n[2],-1,1))*DEG; o.p=p; return ''; }
+  const f=mul(n,p), t=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0], u=mul(cross(n,t),1/len(cross(n,t))), v=cross(n,u);
+  const pr=q=>{ const d=sub(q,f); return add(f,sub(d,mul(n,dot(d,n)))); };
+  let P=pr([o.px,o.py,o.pz]),Q=pr([o.qx,o.qy,o.qz]),Rr=pr([o.rx,o.ry,o.rz]);
+  if(len(cross(sub(Q,P),sub(Rr,P)))<1){ P=add(f,mul(u,2)); Q=add(f,mul(v,2)); Rr=sub(f,add(mul(u,2),mul(v,2))); }
+  o.px=P[0];o.py=P[1];o.pz=P[2];o.qx=Q[0];o.qy=Q[1];o.qz=Q[2];o.rx=Rr[0];o.ry=Rr[1];o.rz=Rr[2]; return '';
+}
+
+/* ---------- per-topic models ---------- */
+function cPts(){
+  const o=ST.pts, A=[o.Ax,o.Ay,o.Az], B=[o.Bx,o.By,o.Bz], C=[o.Cx,o.Cy,o.Cz], rows=[], pr=[];
+  const AB=len(sub(B,A));
+  rows.push(R('Distance AB','d = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²)','AB = √('+[0,1,2].map(i=>sq(B[i],A[i])).join(' + ')+')',fmt(AB)+' units'));
+  const M=mul(add(A,B),.5);
+  rows.push(R('Midpoint of AB','M = ((x₁ + x₂)/2, (y₁ + y₂)/2, (z₁ + z₂)/2)','',ptS(M)));
+  const m=o.m,n=o.n; let Pp=null;
+  if(!o.ext) Pp=mul(add(mul(B,m),mul(A,n)),1/(m+n)); else if(m!==n) Pp=mul(sub(mul(B,m),mul(A,n)),1/(m-n));
+  rows.push(R((o.ext?'External':'Internal')+' division '+m+' : '+n,o.ext?'P = ((mx₂ − nx₁)/(m − n), …)':'P = ((mx₂ + nx₁)/(m + n), …)','',Pp?ptS(Pp):'Not defined when m = n'));
+  pr.push(seg(A,B,'accent2',2.4));
+  pr.push(pt(A,'A'+ptS(A),'accent'),pt(B,'B'+ptS(B),'accent2'),pt(M,'M','good',5));
+  if(Pp){ pr.push(pt(Pp,'P','bad',5.5)); if(o.ext){ const c=clipLine(A,sub(B,A)||[1,0,0]); if(c&&len(sub(B,A))>1e-9) pr.push(seg(c[0],c[1],'muted',1.4,[5,4])); } }
+  if(S.proj){ pr.push(...projPrims(A,'accent'),...projPrims(B,'accent2')); }
+  let big='AB = '+fmt(AB)+' units<span class="aside">A'+ptS(A)+', B'+ptS(B)+'</span>';
+  if(o.useC){
+    const sAB=AB, sBC=len(sub(C,B)), sCA=len(sub(A,C)), ar=0.5*len(cross(sub(B,A),sub(C,A))), G=mul(add(add(A,B),C),1/3);
+    rows.push(R('Sides of triangle ABC','','AB = '+fmt(sAB)+', BC = '+fmt(sBC)+', CA = '+fmt(sCA),''));
+    const e=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,a,b), ss=[sAB,sBC,sCA].sort((a,b)=>a-b);
+    let type;
+    if(ar<1e-9) type='A, B and C are collinear'; else {
+      const eq=e(ss[0],ss[1])&&e(ss[1],ss[2]), iso=e(ss[0],ss[1])||e(ss[1],ss[2]), rt=Math.abs(ss[0]**2+ss[1]**2-ss[2]**2)<1e-6*Math.max(1,ss[2]**2);
+      type=eq?'Equilateral':(rt&&iso?'Right-angled isosceles':(rt?'Right-angled':(iso?'Isosceles':'Scalene')));
+    }
+    rows.push(R('Type of triangle','',' ',type));
+    rows.push(R('Area of triangle','Area = ½ |AB × AC|','',fmt(ar)+' square units'));
+    rows.push(R('Centroid G','G = ((x₁ + x₂ + x₃)/3, (y₁ + y₂ + y₃)/3, (z₁ + z₂ + z₃)/3)','',ptS(G)));
+    pr.push({t:'poly',pts:[A,B,C],c:'cool',alpha:.14},seg(B,C,'cool',2.2),seg(C,A,'cool',2.2),pt(C,'C'+ptS(C),'cool'),pt(G,'G','good',5.5));
+    if(S.proj) pr.push(...projPrims(C,'cool'));
+  }
+  return {big,note:'',rows,prims:pr};
+}
+function cLine(){
+  const o=ST.line, pd=sub_.line==='pd', P=[o.x,o.y,o.z], Q=[o.qx,o.qy,o.qz], d=pd?[o.a,o.b,o.c]:sub(Q,P), r=len(d);
+  if(r<1e-9) return bad(pd?'Direction ratios a, b, c cannot all be 0.':'The two points must be different.');
+  const u=mul(d,1/r), X=add(P,mul(d,o.lam)), rows=[], pr=[];
+  const cart=[0,1,2].map(i=>frac(poly([{v:1,s:'xyz'[i]},{v:-P[i],s:''}]),fmt(d[i]))).join(' = ');
+  rows.push(R('Vector form','r = a + λb','',' r = ('+vecS(P)+') + λ('+vecS(d)+')'));
+  rows.push(R('Cartesian form','(x − x₁)/a = (y − y₁)/b = (z − z₁)/c','',cart));
+  rows.push(R('Parametric form','x = x₁ + λa, y = y₁ + λb, z = z₁ + λc','','x = '+poly([{v:P[0],s:''},{v:d[0],s:'λ'}])+', y = '+poly([{v:P[1],s:''},{v:d[1],s:'λ'}])+', z = '+poly([{v:P[2],s:''},{v:d[2],s:'λ'}])));
+  const Q2=add(P,d);
+  rows.push(R('Through two points','P'+ptS(P)+' and Q'+ptS(Q2),'',''));
+  rows.push(R('Direction ratios','(a, b, c)','|b| = √(a² + b² + c²) = '+fmt(r),'('+fmt(d[0])+', '+fmt(d[1])+', '+fmt(d[2])+')'));
+  const ints=d.every(v=>Math.abs(v-Math.round(v))<1e-9), s2=Math.round(d.reduce((s,v)=>s+v*v,0));
+  const exact=(ints&&!Number.isInteger(Math.sqrt(s2)))?'('+d.map(v=>fmt(v)+'/√'+s2).join(', ')+') = ':'';
+  rows.push(R('Direction cosines','(l, m, n) = (a/|b|, b/|b|, c/|b|)','',exact+'('+u.map(fmt).join(', ')+')'));
+  const ang=u.map(c=>Math.acos(clamp(c,-1,1))*DEG);
+  rows.push(R('Angles with the axes','α = cos⁻¹ l, β = cos⁻¹ m, γ = cos⁻¹ n','l² + m² + n² = '+fmt(dot(u,u)),'α = '+fmt(ang[0])+'°, β = '+fmt(ang[1])+'°, γ = '+fmt(ang[2])+'°'));
+  rows.push(R('Point at λ = '+fmt(o.lam),'X = P + λb','',ptS(X)));
+  const c=clipLine(P,d); if(c) pr.push(seg(c[0],c[1],'accent',3.4));
+  pr.push(pt(P,'P'+ptS(P),'accent'));
+  if(!pd) pr.push(pt(Q,'Q'+ptS(Q),'accent2'));
+  pr.push(arrow(P,add(P,mul(u,2)),'accent2',2.4),pt(X,'X','good',5.5));
+  if(S.dir){
+    pr.push({t:'arrow',a:[0,0,0],b:mul(u,3.4),c:'accent2',w:2,dash:[5,4]});
+    const E=[[1,0,0],[0,1,0],[0,0,1]], cl=['bad','good','cool'], lb=['α','β','γ'];
+    for(let i=0;i<3;i++) pr.push(...arcPrims(E[i],u,1.5,cl[i],lb[i]));
+  }
+  return {big:cart,note:'',rows,prims:pr};
+}
+function cLines2(){
+  const o=ST.lines2, P1=[o.x1,o.y1,o.z1], d1=[o.a1,o.b1,o.c1], P2=[o.x2,o.y2,o.z2], d2=[o.a2,o.b2,o.c2];
+  if(len(d1)<1e-9||len(d2)<1e-9) return bad('Direction ratios of a line cannot all be 0.');
+  const l1=len(d1), l2=len(d2), cr=cross(d1,d2), crl=len(cr), w=sub(P2,P1), rows=[], pr=[];
+  const cosT=clamp(Math.abs(dot(d1,d2))/(l1*l2),0,1), th=Math.acos(cosT)*DEG;
+  const cart=(P,d)=>[0,1,2].map(i=>frac(poly([{v:1,s:'xyz'[i]},{v:-P[i],s:''}]),fmt(d[i]))).join(' = ');
+  rows.push(R('Line L₁','',' ',cart(P1,d1)),R('Line L₂','',' ',cart(P2,d2)));
+  rows.push(R('Angle between the lines','cos θ = |a₁a₂ + b₁b₂ + c₁c₂| / (|b₁||b₂|)','cos θ = |'+fmt(dot(d1,d2))+'| / ('+fmt(l1)+' × '+fmt(l2)+') = '+fmt(cosT),'θ = '+fmt(th)+'°'));
+  let rel,dist,feet=null,big;
+  const c1=clipLine(P1,d1), c2=clipLine(P2,d2);
+  if(c1) pr.push(seg(c1[0],c1[1],'accent',3.2)); if(c2) pr.push(seg(c2[0],c2[1],'cool',3.2));
+  pr.push(pt(P1,'P₁','accent'),pt(P2,'P₂','cool'));
+  if(crl<1e-9*l1*l2){
+    dist=len(cross(w,d1))/l1;
+    if(dist<1e-7){ rel='Coincident lines'; rows.push(R('Relation','',' ',rel)); big=rel; }
+    else {
+      rel='Parallel lines'; const F=add(P1,mul(d1,dot(w,d1)/dot(d1,d1)));
+      rows.push(R('Relation','b₁ × b₂ = 0',' ',rel),R('Distance between them','d = |(a₂ − a₁) × b| / |b|','',fmt(dist)+' units'));
+      pr.push(seg(P2,F,'bad',2.6,[5,4]),pt(F,'F','good',5)); big=rel+'<span class="aside">distance '+fmt(dist)+' units</span>';
+    }
+  } else {
+    const tp=dot(w,cr), lam=dot(cross(w,d2),cr)/(crl*crl), mu=dot(cross(w,d1),cr)/(crl*crl);
+    if(Math.abs(tp)<1e-7*Math.max(1,crl)){
+      const X=add(P1,mul(d1,lam)); rel='Intersecting lines';
+      rows.push(R('Relation','(a₂ − a₁) · (b₁ × b₂) = 0','= '+fmt(tp),rel),R('Point of intersection','','',ptS(X)));
+      pr.push(pt(X,'X'+ptS(X),'good',7)); big=rel+'<span class="aside">at '+ptS(X)+'</span>';
+    } else {
+      dist=Math.abs(tp)/crl; const F1=add(P1,mul(d1,lam)), F2=add(P2,mul(d2,mu)); rel='Skew lines';
+      rows.push(R('Relation','(a₂ − a₁) · (b₁ × b₂) ≠ 0','= '+fmt(tp),rel));
+      rows.push(R('Shortest distance','d = |(a₂ − a₁) · (b₁ × b₂)| / |b₁ × b₂|','= '+fmt(Math.abs(tp))+' / '+fmt(crl),fmt(dist)+' units'));
+      rows.push(R('Feet of the common perpendicular','','F₁ on L₁, F₂ on L₂','F₁'+ptS(F1)+', F₂'+ptS(F2)));
+      pr.push(seg(F1,F2,'bad',3,[5,4]),pt(F1,'F₁','good',5),pt(F2,'F₂','good',5)); big=rel+'<span class="aside">shortest distance '+fmt(dist)+' units</span>';
+    }
+  }
+  return {big,note:'',rows,prims:pr};
+}
+function planeRows(pl,rows){
+  let n=pl.n,p=pl.p; if(p<0){ n=mul(n,-1); p=-p; }
+  const g=nice(pl.n), k=Math.abs(pl.n[0])>1e-9?g[0]/pl.n[0]:(Math.abs(pl.n[1])>1e-9?g[1]/pl.n[1]:g[2]/pl.n[2]), Dg=-pl.p*k;
+  const gen=poly([{v:g[0],s:'x'},{v:g[1],s:'y'},{v:g[2],s:'z'},{v:Dg,s:''}])+' = 0';
+  const hasInt=pl.n.every(c=>Math.abs(c)>1e-7)&&Math.abs(pl.p)>1e-7;
+  const ic=hasInt?frac('x',fmt(pl.p/pl.n[0]))+' + '+frac('y',fmt(pl.p/pl.n[1]))+' + '+frac('z',fmt(pl.p/pl.n[2]))+' = 1':null;
+  const nf=poly([{v:n[0],s:'x'},{v:n[1],s:'y'},{v:n[2],s:'z'}])+' = '+fmt(p);
+  const vf='r · ('+vecS(g)+') = '+fmt(-Dg);
+  return {gen,ic,nf,vf,g,Dg,n,p};
+}
+function cPlane(){
+  if(!buildPlane()) return bad({gen:'A, B and C cannot all be 0.',int:'a, b and c cannot be 0.',nor:'Invalid normal.',tri:'The three points must not lie on one line.'}[sub_.plane]);
+  const pl={n:planeC.n,p:planeC.p}, v=planeRows(pl,[]), rows=[], pr=[];
+  rows.push(R('General form','Ax + By + Cz + D = 0','',v.gen));
+  rows.push(R('Intercept form','x/a + y/b + z/c = 1','',v.ic||'<span class="rf">Not defined: the plane passes through the origin or is parallel to an axis.</span>'));
+  rows.push(R('Normal form','lx + my + nz = p','l, m, n are direction cosines of the normal; p is the distance from the origin',v.nf));
+  rows.push(R('Vector form','r · n = d','',v.vf));
+  rows.push(R('Normal vector','(A, B, C)','',ptS(v.g)));
+  rows.push(R('Distance from the origin','p = |D| / √(A² + B² + C²)','',fmt(v.p)+' units'));
+  const poly_=planePoly(pl.n,pl.p); let nt='';
+  if(poly_.length<3) nt='The plane is outside the viewing box.';
+  pr.push({t:'poly',pts:poly_,c:'accent',alpha:.17});
+  const f=mul(v.n,v.p);
+  if(v.p>0.05){ pr.push(seg([0,0,0],f,'good',2,[4,4]),pt(f,'p = '+fmt(v.p),'good',4.5)); }
+  pr.push(arrow(f,add(f,mul(v.n,2)),'cool',2.6,'n'));
+  if(v.ic){ const ints=[[pl.p/pl.n[0],0,0],[0,pl.p/pl.n[1],0],[0,0,pl.p/pl.n[2]]];
+    const inside=ints.every(q=>Math.abs(q[0])<=LIM&&Math.abs(q[1])<=LIM&&Math.abs(q[2])<=LIM);
+    if(inside){ pr.push(seg(ints[0],ints[1],'accent2',1.6,[4,4]),seg(ints[1],ints[2],'accent2',1.6,[4,4]),seg(ints[2],ints[0],'accent2',1.6,[4,4]));
+      ints.forEach((q,i)=>pr.push(pt(q,'xyz'[i]+'-intercept '+fmt(q[i]),'accent2',5))); } }
+  if(sub_.plane==='tri'){ const o=ST.plane.tri; const P=[o.px,o.py,o.pz],Q=[o.qx,o.qy,o.qz],Rr=[o.rx,o.ry,o.rz];
+    pr.push({t:'poly',pts:[P,Q,Rr],c:'good',alpha:.25},pt(P,'P','good',6),pt(Q,'Q','good',6),pt(Rr,'R','good',6)); }
+  const big={gen:v.gen,int:v.ic||'<span class="undef">Intercept form is not defined for this plane</span>',nor:v.nf,tri:v.gen}[sub_.plane];
+  return {big,note:nt,rows,prims:pr};
+}
+function cPPlane(){
+  const o=ST.pplane, pl=plane4(o.A,o.B,o.C,o.D); if(!pl) return bad('A, B and C cannot all be 0.');
+  const P=[o.x,o.y,o.z], s=dot(pl.n,P)-pl.p, F=sub(P,mul(pl.n,s)), I=sub(P,mul(pl.n,2*s)), val=o.A*o.x+o.B*o.y+o.C*o.z+o.D, rows=[], pr=[];
+  const dist=Math.abs(s);
+  rows.push(R('Distance of P from the plane','d = |Ax₁ + By₁ + Cz₁ + D| / √(A² + B² + C²)','d = |'+fmt(o.A)+'('+fmt(o.x)+') + '+fmt(o.B)+'('+fmt(o.y)+') + '+fmt(o.C)+'('+fmt(o.z)+') + '+par(o.D)+'| / '+fmt(pl.l)+' = '+fmt(Math.abs(val))+' / '+fmt(pl.l),fmt(dist)+' units'));
+  rows.push(R('Foot of the perpendicular','F = P − t n̂','',ptS(F)));
+  rows.push(R('Image of P in the plane','P′ = P − 2t n̂','',ptS(I)));
+  const o0=-pl.p; rows.push(R('Sides','', 'The origin gives D = '+fmt(o.D),dist<1e-7?'P lies on the plane':((Math.sign(val)===Math.sign(o.D)||Math.abs(o.D)<1e-9&&false)?'P and the origin are on the same side':'P and the origin are on opposite sides')));
+  pr.push(planePrim(pl.n,pl.p,'accent'),seg(P,F,'bad',2.6,[5,4]),pt(P,'P'+ptS(P),'accent2'),pt(F,'F','good',5.5));
+  pr.push(arrow(F,add(F,mul(pl.n,1.8)),'cool',2.4,'n'));
+  if(dist>1e-7) pr.push(seg(F,I,'cool',1.6,[3,5]),pt(I,'P′','cool',5.5));
+  if(S.proj) pr.push(...projPrims(P,'accent2'));
+  const big='d = '+fmt(dist)+' units<span class="aside">foot F'+ptS(F)+'</span>';
+  return {big,note:planePoly(pl.n,pl.p).length<3?'The plane is outside the viewing box.':'',rows,prims:pr};
+}
+function cLPlane(){
+  const o=ST.lplane, pl=plane4(o.A,o.B,o.C,o.D); if(!pl) return bad('A, B and C cannot all be 0.');
+  const P=[o.x,o.y,o.z], d=[o.a,o.b,o.c], dl=len(d); if(dl<1e-9) return bad('Direction ratios a, b, c cannot all be 0.');
+  const nd=dot(d,pl.N), sinT=Math.abs(nd)/(dl*pl.l), th=Math.asin(clamp(sinT,0,1))*DEG, num=pl.N[0]*P[0]+pl.N[1]*P[1]+pl.N[2]*P[2]+pl.D, rows=[], pr=[];
+  rows.push(R('Angle between line and plane','sin θ = |aA + bB + cC| / (√(a² + b² + c²) √(A² + B² + C²))','sin θ = |'+fmt(nd)+'| / ('+fmt(dl)+' × '+fmt(pl.l)+') = '+fmt(sinT),'θ = '+fmt(th)+'°'));
+  rows.push(R('Angle between line and normal','90° − θ','',fmt(90-th)+'°'));
+  pr.push(planePrim(pl.n,pl.p,'accent'));
+  const c=clipLine(P,d); if(c) pr.push(seg(c[0],c[1],'cool',3.2));
+  pr.push(pt(P,'P'+ptS(P),'cool'));
+  let big;
+  if(Math.abs(nd)<1e-9*dl*pl.l){
+    if(Math.abs(num)<1e-7){ rows.push(R('Relation','aA + bB + cC = 0 and P is on the plane','','The line lies in the plane')); big='The line lies in the plane'; }
+    else { const dd=Math.abs(num)/pl.l; rows.push(R('Relation','aA + bB + cC = 0','','The line is parallel to the plane'),R('Distance from the plane','','',fmt(dd)+' units')); big='Line parallel to the plane<span class="aside">distance '+fmt(dd)+' units</span>'; }
+  } else {
+    const lam=-num/nd, X=add(P,mul(d,lam));
+    rows.push(R('Point of intersection','λ = −(Ax₁ + By₁ + Cz₁ + D) / (aA + bB + cC)','λ = '+fmt(lam),ptS(X)));
+    pr.push(pt(X,'X'+ptS(X),'good',7),arrow(X,add(X,mul(pl.n,2)),'accent2',2.4,'n'));
+    big='θ = '+fmt(th)+'°<span class="aside">meets the plane at '+ptS(X)+'</span>';
+  }
+  return {big,note:planePoly(pl.n,pl.p).length<3?'The plane is outside the viewing box.':'',rows,prims:pr};
+}
+function cPP2(){
+  const o=ST.pp2, p1=plane4(o.A1,o.B1,o.C1,o.D1), p2=plane4(o.A2,o.B2,o.C2,o.D2); if(!p1||!p2) return bad('A, B and C of each plane cannot all be 0.');
+  const rows=[], pr=[], nd=dot(p1.N,p2.N), cosT=clamp(Math.abs(nd)/(p1.l*p2.l),0,1), th=Math.acos(cosT)*DEG, cr=cross(p1.N,p2.N), crl=len(cr);
+  rows.push(R('Angle between the planes','cos θ = |A₁A₂ + B₁B₂ + C₁C₂| / (|N₁||N₂|)','cos θ = |'+fmt(nd)+'| / ('+fmt(p1.l)+' × '+fmt(p2.l)+') = '+fmt(cosT),'θ = '+fmt(th)+'°'));
+  pr.push(planePrim(p1.n,p1.p,'accent'),planePrim(p2.n,p2.p,'cool'));
+  let big;
+  if(crl<1e-9*p1.l*p2.l){
+    const s=Math.sign(dot(p1.n,p2.n)), dd=Math.abs(p1.p-s*p2.p);
+    if(dd<1e-7){ rows.push(R('Relation','N₁ × N₂ = 0','','Coincident planes')); big='Coincident planes'; }
+    else { rows.push(R('Relation','N₁ × N₂ = 0','','Parallel planes'),R('Distance between them','d = |D₁ − D₂| / |N| after matching normals','',fmt(dd)+' units')); big='Parallel planes<span class="aside">distance '+fmt(dd)+' units</span>'; }
+  } else {
+    const c=dot(p1.n,p2.n), P0=mul(add(mul(p1.n,p1.p-p2.p*c),mul(p2.n,p2.p-p1.p*c)),1/(1-c*c)), d=cr;
+    const cart=[0,1,2].map(i=>frac(poly([{v:1,s:'xyz'[i]},{v:-P0[i],s:''}]),fmt(d[i]))).join(' = ');
+    rows.push(R('Relation','N₁ × N₂ ≠ 0','','The planes intersect in a line'));
+    rows.push(R('Direction of the line','N₁ × N₂','','('+fmt(d[0])+', '+fmt(d[1])+', '+fmt(d[2])+')'));
+    rows.push(R('A point on the line','','',ptS(P0)));
+    rows.push(R('Line of intersection','','',cart));
+    const cl=clipLine(P0,d); if(cl) pr.push(seg(cl[0],cl[1],'good',3.6)); pr.push(pt(P0,'P₀','good',5));
+    big='θ = '+fmt(th)+'°<span class="aside">planes meet in a line</span>';
+  }
+  return {big,note:(planePoly(p1.n,p1.p).length<3||planePoly(p2.n,p2.p).length<3)?'A plane is outside the viewing box.':'',rows,prims:pr};
+}
+const COMPUTE={pts:cPts,line:cLine,lines2:cLines2,plane:cPlane,pplane:cPPlane,lplane:cLPlane,pp2:cPP2};
+
+/* ---------- parameters UI ---------- */
+const RNG=[-6,6,.5];
+const sl=(o,k,l,mn,mx,st)=>({o,k,l,mn:mn===undefined?-6:mn,mx:mx===undefined?6:mx,st:st||.5});
+const sw=(o,k,l)=>({o,k,l,sw:true});
+function groups(){
+  const o=ST[mode];
+  if(mode==='pts') return [
+    {t:'Point A',items:[sl(o,'Ax','x'),sl(o,'Ay','y'),sl(o,'Az','z')]},
+    {t:'Point B',items:[sl(o,'Bx','x'),sl(o,'By','y'),sl(o,'Bz','z')]},
+    {t:'Ratio m : n',items:[sl(o,'m','m',1,9,1),sl(o,'n','n',1,9,1),sw(o,'ext','External division')]},
+    {t:'Triangle',items:[sw(o,'useC','Add a third point C')].concat(o.useC?[sl(o,'Cx','x'),sl(o,'Cy','y'),sl(o,'Cz','z')]:[])}];
+  if(mode==='line'){
+    const g=[{t:'Point P',items:[sl(o,'x','x'),sl(o,'y','y'),sl(o,'z','z')]}];
+    g.push(sub_.line==='pd'?{t:'Direction ratios',items:[sl(o,'a','a'),sl(o,'b','b'),sl(o,'c','c')]}:{t:'Point Q',items:[sl(o,'qx','x'),sl(o,'qy','y'),sl(o,'qz','z')]});
+    g.push({t:'Move a point along the line',items:[sl(o,'lam','λ',-3,3,.1)]}); return g;
+  }
+  if(mode==='lines2') return [
+    {t:'Line L₁: point P₁',items:[sl(o,'x1','x'),sl(o,'y1','y'),sl(o,'z1','z')]},
+    {t:'Line L₁: direction',items:[sl(o,'a1','a'),sl(o,'b1','b'),sl(o,'c1','c')]},
+    {t:'Line L₂: point P₂',items:[sl(o,'x2','x'),sl(o,'y2','y'),sl(o,'z2','z')]},
+    {t:'Line L₂: direction',items:[sl(o,'a2','a'),sl(o,'b2','b'),sl(o,'c2','c')]}];
+  if(mode==='plane'){
+    const q=o[sub_.plane];
+    if(sub_.plane==='gen') return [{t:'Ax + By + Cz + D = 0',items:[sl(q,'A','A',-6,6,.5),sl(q,'B','B',-6,6,.5),sl(q,'C','C',-6,6,.5),sl(q,'D','D',-12,12,.5)]}];
+    if(sub_.plane==='int') return [{t:'Intercepts on the axes',items:[sl(q,'a','a',-6,6,.5),sl(q,'b','b',-6,6,.5),sl(q,'c','c',-6,6,.5)]}];
+    if(sub_.plane==='nor') return [{t:'Direction of the normal',items:[sl(q,'th','θ°',0,360,1),sl(q,'ph','φ°',0,180,1)]},{t:'Distance from the origin',items:[sl(q,'p','p',0,8,.1)]}];
+    return [{t:'Point P',items:[sl(q,'px','x'),sl(q,'py','y'),sl(q,'pz','z')]},{t:'Point Q',items:[sl(q,'qx','x'),sl(q,'qy','y'),sl(q,'qz','z')]},{t:'Point R',items:[sl(q,'rx','x'),sl(q,'ry','y'),sl(q,'rz','z')]}];
+  }
+  const planeG=(t,A,B,C,D)=>({t,items:[sl(o,A,'A',-6,6,.5),sl(o,B,'B',-6,6,.5),sl(o,C,'C',-6,6,.5),sl(o,D,'D',-12,12,.5)]});
+  if(mode==='pplane') return [planeG('Plane Ax + By + Cz + D = 0','A','B','C','D'),{t:'Point P',items:[sl(o,'x','x'),sl(o,'y','y'),sl(o,'z','z')]}];
+  if(mode==='lplane') return [planeG('Plane Ax + By + Cz + D = 0','A','B','C','D'),{t:'Point P on the line',items:[sl(o,'x','x'),sl(o,'y','y'),sl(o,'z','z')]},{t:'Direction ratios',items:[sl(o,'a','a'),sl(o,'b','b'),sl(o,'c','c')]}];
+  return [planeG('Plane 1','A1','B1','C1','D1'),planeG('Plane 2','A2','B2','C2','D2')];
+}
+let refs=[];
+function onParam(it,v){
+  if(!isFinite(v)) return;
+  if(mode==='plane'&&sub_.plane==='int'&&Math.abs(v)<0.1) v=v<0?-0.1:0.1;
+  it.o[it.k]=v; dirty=true;
+}
+function fillRange(el){ const mn=+el.min,mx=+el.max; el.style.setProperty('--p',(clamp((el.value-mn)/(mx-mn),0,1)*100)+'%'); }
+function buildParams(){
+  const box=$('params'); box.innerHTML=''; refs=[];
+  groups().forEach(g=>{
+    const t=document.createElement('div'); t.className='gt'; t.textContent=g.t; box.appendChild(t);
+    g.items.forEach(it=>{
+      if(it.sw){
+        const row=document.createElement('div'); row.className='switchrow';
+        const lab=document.createElement('div'); lab.textContent=it.l; lab.id='sw_'+it.k;
+        const b=document.createElement('button'); b.className='switch'; b.setAttribute('role','switch'); b.setAttribute('aria-labelledby',lab.id); b.setAttribute('aria-checked',!!it.o[it.k]);
+        b.onclick=()=>{ it.o[it.k]=!it.o[it.k]; dirty=true; if(it.k==='useC') buildParams(); };
+        row.append(lab,b); box.appendChild(row); return;
+      }
+      const row=document.createElement('div'); row.className='prm';
+      const lab=document.createElement('label'); lab.textContent=it.l; lab.htmlFor='p_'+it.k;
+      const rng=document.createElement('input'); rng.type='range'; rng.id='p_'+it.k; rng.min=it.mn; rng.max=it.mx; rng.step=it.st;
+      const num=document.createElement('input'); num.type='number'; num.step='any'; num.inputMode='decimal'; num.setAttribute('aria-label',it.l+' value');
+      rng.addEventListener('input',()=>onParam(it,+rng.value));
+      num.addEventListener('input',()=>{ const v=parseFloat(num.value); if(isFinite(v)) onParam(it,v); });
+      row.append(lab,rng,num); box.appendChild(row); refs.push({it,rng,num});
+    });
+  });
+  const md=MODES.find(m=>m.id===mode);
+  $('ptitle').textContent=md.name+' inputs';
+}
+function syncParams(){
+  refs.forEach(({it,rng,num})=>{
+    const v=it.o[it.k];
+    if(document.activeElement!==num) num.value=String(r2(v));
+    rng.value=v; fillRange(rng);
+  });
+}
+
+/* ---------- UI refresh ---------- */
+function refreshUI(){
+  try{ model=COMPUTE[mode](); }catch(e){ model=bad('Something went wrong with these values.'); }
+  const md=MODES.find(m=>m.id===mode);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.querySelectorAll('#subs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sub_[mode]));
+  $('tpl').innerHTML='<span class="cls">'+md.cls+'</span><span>'+md.topic+'</span><span>'+md.tpl+'</span>';
+  $('eq').innerHTML=model.big;
+  $('note').textContent=model.note||note;
+  $('rows').innerHTML=model.rows.join('')||'<div class="rf">Fix the inputs to see results.</div>';
+  $('sheet').innerHTML=SHEET[mode].map(r=>'<div><b>'+r[0]+'</b>'+r[1]+'</div>').join('');
+  syncParams();
+  document.querySelectorAll('.switch[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));
+  $('themeTxt').textContent=S.theme[0].toUpperCase()+S.theme.slice(1);
+}
+$('tabs').innerHTML=MODES.map(m=>'<button data-m="'+m.id+'" aria-pressed="false"><span>'+m.name+'</span><small>'+m.cls+'</small></button>').join('');
+function setMode(id){
+  mode=id; note='';
+  const md=MODES.find(m=>m.id===id);
+  $('subs').innerHTML=md.subs?md.subs.map(s=>'<button data-s="'+s.id+'" aria-pressed="false">'+s.name+'</button>').join(''):'';
+  if(id==='plane') buildPlane();
+  buildParams(); dirty=true;
+}
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setMode(b.dataset.m); });
+$('subs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const s=b.dataset.s;
+  if(mode==='line'){
+    const o=ST.line;
+    if(sub_.line==='pd'&&s==='pp'){ o.qx=o.x+o.a; o.qy=o.y+o.b; o.qz=o.z+o.c; }
+    if(sub_.line==='pp'&&s==='pd'){ o.a=o.qx-o.x; o.b=o.qy-o.y; o.c=o.qz-o.z; }
+    sub_.line=s; note='';
+  } else if(mode==='plane'){
+    if(buildPlane()||true){ const nt=deriveSub(s); sub_.plane=s; if(!buildPlane()){ /* keep */ } note=nt; }
+  }
+  buildParams(); dirty=true;
+});
+document.querySelectorAll('.switch[data-k]').forEach(b=>b.onclick=()=>{ S[b.dataset.k]=!S[b.dataset.k]; save(); dirty=true; });
+
+/* ---------- theme ---------- */
+const K={};
+function readColors(){
+  const cs=getComputedStyle(document.documentElement);
+  ['--text','--muted','--grid','--axis','--accent','--accent2','--panel','--good','--bad','--cool'].forEach(k=>K[k]=cs.getPropertyValue(k).trim());
+}
+function applyTheme(){
+  if(S.theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',S.theme);
+  readColors();
+}
+$('themeBtn').onclick=()=>{ S.theme={dark:'light',light:'auto',auto:'dark'}[S.theme]; applyTheme(); save(); dirty=true; };
+const mqd=window.matchMedia('(prefers-color-scheme: dark)'); if(mqd.addEventListener) mqd.addEventListener('change',readColors);
+const col=c=>K['--'+c]||c;
+
+/* ---------- camera and canvas ---------- */
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage');
+let W=0,H=0,dpr=1, cam={yaw:40/DEG,pitch:25/DEG,s:20}, auto=false, touched=false;
+function fit(){ cam.s=Math.max(8,Math.min(W,H)/(2*LIM*1.45)); cam.yaw=40/DEG; cam.pitch=25/DEG; touched=false; }
+new ResizeObserver(()=>{ const r=stage.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2); W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(!touched) fit(); }).observe(stage);
+function basis(){
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  return {r:[-sy,cy,0],u:[-sp*cy,-sp*sy,cp],c:[cp*cy,cp*sy,sp]};
+}
+$('zin').onclick=()=>{ cam.s=clamp(cam.s*1.25,6,120); touched=true; };
+$('zout').onclick=()=>{ cam.s=clamp(cam.s*0.8,6,120); touched=true; };
+$('zfit').onclick=()=>{ fit(); };
+$('spin').onclick=()=>{ auto=!auto; $('spin').setAttribute('aria-pressed',auto); };
+const ptrs=new Map(); let last=null, pinch=null;
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); cv.style.cursor='grabbing';
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:cam.s}; }
+});
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId); if(!p) return;
+  if(ptrs.size===2&&pinch){ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); const [a,b]=[...ptrs.values()]; cam.s=clamp(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,6,120); touched=true; return; }
+  cam.yaw-=(e.clientX-p.x)*0.009; cam.pitch=clamp(cam.pitch+(e.clientY-p.y)*0.009,-1.5,1.5); touched=true;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+});
+function endP(e){ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(!ptrs.size) cv.style.cursor='grab'; }
+cv.addEventListener('pointerup',endP); cv.addEventListener('pointercancel',endP);
+cv.addEventListener('wheel',e=>{ e.preventDefault(); cam.s=clamp(cam.s*Math.exp(-e.deltaY*0.0016),6,120); touched=true; },{passive:false});
+
+/* ---------- drawing ---------- */
+function halo(txt,x,y,color,align){
+  ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.lineWidth=4; ctx.lineJoin='round';
+  ctx.strokeStyle=K['--panel']; ctx.strokeText(txt,x,y); ctx.fillStyle=color; ctx.fillText(txt,x,y);
+}
+function draw(){
+  if(!W||!H||!model) return;
+  const b=basis(), pj=p=>({x:W/2+dot(p,b.r)*cam.s,y:H/2-dot(p,b.u)*cam.s,d:dot(p,b.c)});
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const line3=(a,c,color,w,dash,alpha)=>{ const A=pj(a),B=pj(c); ctx.globalAlpha=alpha===undefined?1:alpha; ctx.strokeStyle=color; ctx.lineWidth=w; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; };
+  if(S.grid) for(let v=-LIM;v<=LIM;v+=2){ line3([v,-LIM,0],[v,LIM,0],K['--grid'],1.2); line3([-LIM,v,0],[LIM,v,0],K['--grid'],1.2); }
+  if(S.box){ const c=[-LIM,LIM]; for(const x of c) for(const y of c){ line3([x,y,-LIM],[x,y,LIM],K['--grid'],1.2); line3([x,-LIM,y],[x,LIM,y],K['--grid'],1.2); line3([-LIM,x,y],[LIM,x,y],K['--grid'],1.2); } }
+  // axes
+  const AX=[[1,0,0],[0,1,0],[0,0,1]], AC=['--bad','--good','--cool'], AL=['x','y','z'];
+  ctx.font='10px Sora, system-ui, sans-serif';
+  for(let i=0;i<3;i++){
+    line3(mul(AX[i],-LIM),[0,0,0],K[AC[i]],1.4,[4,4],.55); line3([0,0,0],mul(AX[i],LIM),K[AC[i]],2);
+    const tip=pj(mul(AX[i],LIM+.9)); ctx.font='600 13px Sora, system-ui, sans-serif'; halo(AL[i],tip.x,tip.y,K[AC[i]],'center');
+    const t0=pj(mul(AX[i],LIM)), t1=pj(mul(AX[i],LIM+.55)); ctx.strokeStyle=K[AC[i]]; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(t0.x,t0.y); ctx.lineTo(t1.x,t1.y); ctx.stroke();
+    if(cam.s>=11){ ctx.font='10px Sora, system-ui, sans-serif'; for(const v of [-6,-4,-2,2,4,6]){ const q=pj(mul(AX[i],v)); halo(String(v).replace('-','−'),q.x+(i===2?-9:0),q.y+(i===2?0:11),K['--muted'],'center'); } }
+  }
+  // primitives
+  const items=[];
+  model.prims.forEach(p=>{
+    let d=0,layer=1;
+    if(p.t==='poly'){ if(p.pts.length<3) return; layer=0; d=p.pts.reduce((s,q)=>s+pj(q).d,0)/p.pts.length; }
+    else if(p.t==='seg'||p.t==='arrow'){ d=(pj(p.a).d+pj(p.b).d)/2; }
+    else if(p.t==='path'){ d=pj(p.pts[8]||p.pts[0]).d; }
+    else if(p.t==='pt'){ layer=2; d=pj(p.p).d; }
+    else if(p.t==='lbl'){ layer=3; d=pj(p.p).d; }
+    items.push({p,layer,d});
+  });
+  items.sort((a,b)=>a.layer-b.layer||a.d-b.d);
+  const labels=[];
+  items.forEach(({p})=>{
+    if(p.t==='poly'){
+      const q=p.pts.map(pj); ctx.beginPath(); q.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y)); ctx.closePath();
+      ctx.globalAlpha=p.alpha||.17; ctx.fillStyle=col(p.c); ctx.fill(); ctx.globalAlpha=.85; ctx.strokeStyle=col(p.c); ctx.lineWidth=1.6; ctx.stroke(); ctx.globalAlpha=1;
+    } else if(p.t==='seg'||p.t==='arrow'){
+      const A=pj(p.a),B=pj(p.b); ctx.strokeStyle=col(p.c); ctx.fillStyle=col(p.c); ctx.lineWidth=p.w||2; ctx.lineCap='round'; ctx.setLineDash(p.dash||[]);
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); ctx.setLineDash([]);
+      if(p.t==='arrow'){
+        const ang=Math.atan2(B.y-A.y,B.x-A.x), L2=Math.hypot(B.x-A.x,B.y-A.y); if(L2>6){
+          ctx.beginPath(); ctx.moveTo(B.x,B.y); ctx.lineTo(B.x-10*Math.cos(ang-.4),B.y-10*Math.sin(ang-.4)); ctx.lineTo(B.x-10*Math.cos(ang+.4),B.y-10*Math.sin(ang+.4)); ctx.closePath(); ctx.fill();
+          if(p.label) labels.push({x:B.x+Math.cos(ang)*10,y:B.y+Math.sin(ang)*10,t:p.label,c:col(p.c),a:'center'}); }
+      }
+    } else if(p.t==='path'){
+      ctx.strokeStyle=col(p.c); ctx.lineWidth=p.w||2; ctx.beginPath(); p.pts.map(pj).forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y)); ctx.stroke();
+    } else if(p.t==='pt'){
+      const q=pj(p.p); ctx.globalAlpha=.28; ctx.fillStyle=col(p.c); ctx.beginPath(); ctx.arc(q.x,q.y,p.r+5,0,7); ctx.fill(); ctx.globalAlpha=1;
+      ctx.fillStyle=col(p.c); ctx.beginPath(); ctx.arc(q.x,q.y,p.r,0,7); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=K['--panel']; ctx.stroke();
+      if(p.label&&S.labels) labels.push({x:q.x+p.r+5,y:q.y-p.r-4,t:p.label,c:K['--text'],a:'left'});
+    } else if(p.t==='lbl'){
+      const q=pj(p.p); labels.push({x:q.x,y:q.y,t:p.text,c:col(p.c),a:'center'});
+    }
+  });
+  ctx.font='600 11px Sora, system-ui, sans-serif';
+  labels.forEach(l=>halo(l.t,l.x,l.y,l.c,l.a));
+}
+
+/* ---------- loop ---------- */
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min((now-lastT)/1000,0.05); lastT=now;
+  if(auto&&!ptrs.size) cam.yaw+=dt*0.45;
+  if(dirty){ refreshUI(); dirty=false; }
+  draw();
+  requestAnimationFrame(loop);
+}
+applyTheme();
+setMode('pts');
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

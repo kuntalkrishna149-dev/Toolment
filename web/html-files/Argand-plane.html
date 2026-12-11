@@ -1,0 +1,1611 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Complex Number Argand Lab</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --c1: #04060c;
+                --c2: #0a1120;
+                --ln: rgba(255, 214, 10, 0.18);
+                --lh: #ffd60a;
+                --tx: #f5f7fc;
+                --mu: #6e7d99;
+                --b: #60a5fa;
+                --b2: #38bdf8;
+                --y: #ffd60a;
+                --pk: #f472b6;
+                --pu: #a78bfa;
+                --gr: #4ade80;
+                color-scheme: dark;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                scroll-padding-top: env(safe-area-inset-top, 0px);
+                background: var(--bg);
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--tx);
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0 0 auto;
+                height: 440px;
+                pointer-events: none;
+                background:
+                    radial-gradient(
+                        60% 100% at 50% 0,
+                        rgba(255, 214, 10, 0.1),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        50% 90% at 15% 20%,
+                        rgba(37, 99, 235, 0.06),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        50% 90% at 85% 15%,
+                        rgba(56, 189, 248, 0.05),
+                        transparent 70%
+                    );
+            }
+            svg {
+                display: block;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            .shell {
+                position: relative;
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 16px;
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+            }
+            .logo {
+                width: 40px;
+                height: 40px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 10px rgba(255, 214, 10, 0.45));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 17px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 12px;
+            }
+            .hr {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            kbd {
+                font:
+                    600 12px "JetBrains Mono",
+                    monospace;
+                background: var(--c2);
+                border: 1px solid var(--ln);
+                border-bottom-width: 3px;
+                border-radius: 7px;
+                padding: 1px 7px;
+                color: var(--y);
+            }
+            .kh {
+                color: var(--mu);
+                font-size: 12px;
+            }
+            .seg {
+                display: flex;
+                gap: 3px;
+                background: var(--c1);
+                border: 1px solid var(--ln);
+                padding: 4px;
+                border-radius: 16px;
+            }
+            .seg a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                padding: 8px 16px;
+                border-radius: 12px;
+                color: var(--mu);
+                font-weight: 600;
+                font-size: 13px;
+                transition: 0.15s;
+                cursor: pointer;
+                user-select: none;
+            }
+            .seg a:hover {
+                color: var(--tx);
+            }
+            .seg a[aria-current="page"] {
+                background: var(--y);
+                color: #000;
+                box-shadow: 0 6px 18px -6px var(--y);
+            }
+            .ic {
+                width: 17px;
+                height: 17px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+            @media (max-width: 700px) {
+                .kh {
+                    display: none;
+                }
+            }
+            @media (max-width: 560px) {
+                .hr {
+                    width: 100%;
+                }
+                .seg {
+                    width: 100%;
+                }
+                .seg a {
+                    flex: 1;
+                    padding: 8px 6px;
+                    font-size: 12px;
+                }
+            }
+            .bento {
+                display: grid;
+                grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+                gap: 26px;
+                align-items: start;
+            }
+            .col {
+                display: flex;
+                flex-direction: column;
+                gap: 26px;
+                min-width: 0;
+            }
+            @media (min-width: 901px) {
+                .col.l {
+                    position: sticky;
+                    top: 12px;
+                }
+                .col.r > .card:first-child {
+                    border-top: 0;
+                    padding-top: 0;
+                }
+            }
+            @media (max-width: 900px) {
+                .bento {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+            }
+            .card {
+                border-top: 1px solid var(--ln);
+                padding: 22px 0 0;
+                min-width: 0;
+            }
+            .stage {
+                border-top: 0;
+                padding-top: 0;
+            }
+            @media (max-width: 560px) {
+                .shell {
+                    padding: 12px;
+                }
+            }
+            h2 {
+                margin: 0 0 4px;
+                font-size: 15px;
+                font-weight: 700;
+            }
+            .mu {
+                color: var(--mu);
+            }
+            .sm {
+                font-size: 12.5px;
+            }
+            .lab {
+                font-size: 11.5px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                font-weight: 600;
+            }
+            .stage .hd {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 10px;
+                flex-wrap: wrap;
+            }
+            canvas.cv {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 10/7;
+                border-radius: 16px;
+                background: var(--c1);
+                border: 1px solid var(--ln);
+                touch-action: none;
+                overscroll-behavior: contain;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-tap-highlight-color: transparent;
+                display: block;
+            }
+            canvas.cv.t0 {
+                cursor: crosshair;
+            }
+            .zctrl {
+                align-items: center;
+                margin: 0 0 10px;
+            }
+            .zctrl .btn {
+                padding: 7px 10px;
+            }
+            .zctrl .mu {
+                flex: 1;
+                min-width: 180px;
+            }
+            @media (max-width: 560px) {
+                .zctrl .mu {
+                    flex-basis: 100%;
+                    min-width: 0;
+                }
+                .zctrl .btn {
+                    flex: 1;
+                    justify-content: center;
+                }
+            }
+            body.nos {
+                overflow: hidden !important;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos .col.l {
+                position: static !important;
+            }
+            .stage.full {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                z-index: 999999 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                border: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                background: var(--bg) !important;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 16px
+                    calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+                animation: pop 0.25s ease both;
+                max-width: none !important;
+                max-height: none !important;
+                overflow: hidden !important;
+            }
+            .stage.full canvas.cv {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                height: 100% !important;
+                width: 100% !important;
+                aspect-ratio: auto !important;
+            }
+            @keyframes pop {
+                from {
+                    opacity: 0;
+                    transform: scale(0.97);
+                }
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
+            }
+            .big {
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 700;
+                font-size: clamp(22px, 5vw, 38px);
+                letter-spacing: -0.03em;
+                color: var(--y);
+                line-height: 1.15;
+                margin: 6px 0 10px;
+                overflow-wrap: anywhere;
+            }
+            .tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 11px;
+                border-radius: 99px;
+                background: var(--y);
+                color: #000;
+                font-size: 12px;
+                font-weight: 700;
+            }
+            .tag.o {
+                background: transparent;
+                color: var(--mu);
+                border: 1px solid var(--ln);
+                font-weight: 500;
+                font-family: "JetBrains Mono", monospace;
+            }
+            .tag.cy {
+                background: transparent;
+                color: var(--b2);
+                border: 1px solid rgba(56, 189, 248, 0.35);
+                font-family: "JetBrains Mono", monospace;
+            }
+            .tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 7px;
+                margin-top: 8px;
+            }
+            .btn {
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                border: 1px solid var(--ln);
+                background: var(--c2);
+                color: var(--tx);
+                border-radius: 12px;
+                padding: 9px 11px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                transition: 0.15s;
+            }
+            .btn:hover {
+                border-color: var(--lh);
+            }
+            .btn:active {
+                transform: scale(0.96);
+            }
+            .btn[aria-pressed="true"] {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+            }
+            .btn.p {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+            }
+            .btn.p:hover {
+                background: #fff;
+                border-color: #fff;
+            }
+            .chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 10px;
+            }
+            .sl {
+                margin-top: 14px;
+            }
+            .sl:first-child {
+                margin-top: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                font-weight: 600;
+                font-size: 13px;
+                align-items: baseline;
+                gap: 8px;
+                color: var(--tx);
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 14px;
+                font-weight: 700;
+            }
+            .sl .row {
+                display: grid;
+                grid-template-columns: 44px 1fr 80px;
+                gap: 8px;
+                align-items: center;
+                margin-top: 6px;
+            }
+            .sl .row > span {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                color: var(--mu);
+            }
+            .sl input[type="number"] {
+                width: 80px;
+                text-align: right;
+                background: var(--c2);
+                border: 1px solid var(--ln);
+                color: var(--y);
+                border-radius: 8px;
+                padding: 6px 8px;
+                font: inherit;
+                font-size: 12.5px;
+                font-family: "JetBrains Mono", monospace;
+                outline: none;
+                font-weight: 600;
+            }
+            .sl input[type="number"]:focus {
+                border-color: var(--y);
+                box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.2);
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 8px 0 0;
+                height: 24px;
+                cursor: pointer;
+            }
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+                border-radius: 6px;
+            }
+            .frm {
+                background: var(--c1);
+                border: 1px solid var(--ln);
+                border-radius: 14px;
+                padding: 10px 12px;
+                margin-top: 8px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                overflow-x: auto;
+                white-space: nowrap;
+                color: var(--tx);
+            }
+            .frm.s {
+                color: var(--y);
+                font-weight: 700;
+            }
+            .frm.mute {
+                color: var(--mu);
+                white-space: normal;
+            }
+            .res {
+                display: grid;
+                gap: 0;
+            }
+            .res-item {
+                padding: 9px 0;
+                border-top: 1px solid var(--ln);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                overflow-wrap: anywhere;
+            }
+            .res-item:first-child {
+                border-top: 0;
+                padding-top: 0;
+            }
+            .res-item .k {
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                font-weight: 600;
+                font-family: Inter, sans-serif;
+                margin-bottom: 2px;
+            }
+            .res-item .v {
+                color: var(--y);
+                font-weight: 700;
+                font-size: 14px;
+            }
+            .res-item .m {
+                color: var(--mu);
+                font-size: 11.5px;
+                margin-top: 2px;
+            }
+            .res-item.cy .v {
+                color: var(--b2);
+            }
+            .res-item.pk .v {
+                color: var(--pk);
+            }
+            .res-item.pu .v {
+                color: var(--pu);
+            }
+            .res-item.gr .v {
+                color: var(--gr);
+            }
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 12px;
+                padding: 20px 0 8px;
+            }
+            a:focus-visible,
+            .btn:focus-visible,
+            .seg a:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+            }
+            .fchip {
+                display: none;
+            }
+            .stage.full .fchip {
+                display: inline-flex;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <a class="brand" href="#" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div><b>TOOLMENT</b><small>by Vinay Kuntal</small></div>
+                </a>
+                <div class="hr">
+                    <span class="kh"><kbd>/</kbd> full screen</span>
+                    <nav class="seg" id="nav">
+                        <a data-mode="arith" aria-current="page">
+                            <svg class="ic" viewBox="0 0 24 24">
+                                <path d="M12 4v16M4 12h16" /></svg
+                            >Arithmetic</a
+                        >
+                        <a data-mode="polar">
+                            <svg class="ic" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="8" />
+                                <path d="M12 12l6-6M12 12h8" /></svg
+                            >Polar</a
+                        >
+                    </nav>
+                </div>
+            </header>
+
+            <div class="bento">
+                <div class="col l">
+                    <section class="card stage">
+                        <div class="hd">
+                            <div>
+                                <h2 id="stageTitle">Argand Plane</h2>
+                                <span class="mu sm" id="stageHint"
+                                    >Drag points to move them.</span
+                                >
+                            </div>
+                            <button
+                                class="btn fchip"
+                                id="fchip"
+                                aria-hidden="true"
+                            >
+                                Full view
+                            </button>
+                            <button class="btn" data-fv>
+                                <svg class="ic" viewBox="0 0 24 24">
+                                    <path
+                                        d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                                    /></svg
+                                ><span>Full view</span>
+                            </button>
+                        </div>
+                        <div class="zctrl chips" aria-label="Zoom controls">
+                            <button class="btn" type="button" data-zoom="-">
+                                − Zoom
+                            </button>
+                            <button class="btn" type="button" data-zoom="+">
+                                + Zoom
+                            </button>
+                            <button class="btn" type="button" data-zoom="reset">
+                                Reset view
+                            </button>
+                            <span class="mu sm"
+                                >Drag a point to move it · drag empty space to
+                                pan · wheel to zoom</span
+                            >
+                        </div>
+                        <canvas
+                            class="cv t0"
+                            id="cv"
+                            aria-label="Argand plane with interactive complex numbers"
+                        ></canvas>
+                    </section>
+
+                    <section class="card">
+                        <span class="lab" id="bigLabel">Product z₁ · z₂</span>
+                        <div class="big" id="bigValue">0</div>
+                        <div class="tags" id="bigTags"></div>
+                    </section>
+                </div>
+
+                <div class="col r">
+                    <section class="card">
+                        <h2>Controls</h2>
+                        <div id="controls"></div>
+                        <div class="chips" id="presets"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Live Results</h2>
+                        <div class="res" id="results"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Working</h2>
+                        <div id="working"></div>
+                    </section>
+                </div>
+            </div>
+
+            <footer>
+                © TOOLMENT · Complex Number Argand Lab · by Vinay Kuntal
+            </footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv"),
+                    ctx = cv.getContext("2d");
+
+                /* ---------- State ---------- */
+                const state = {
+                    mode: "arith",
+                    z1: { re: 2, im: 1 },
+                    z2: { re: 1, im: 2 },
+                    polar: { r: 2, th: 45 },
+                };
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-argand-3") || "null",
+                    );
+                    if (s) {
+                        if (s.mode === "arith" || s.mode === "polar")
+                            state.mode = s.mode;
+                        if (s.z1 && typeof s.z1.re === "number")
+                            state.z1 = s.z1;
+                        if (s.z2 && typeof s.z2.re === "number")
+                            state.z2 = s.z2;
+                        if (s.polar && typeof s.polar.r === "number")
+                            state.polar = s.polar;
+                    }
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-argand-3",
+                            JSON.stringify(state),
+                        );
+                    } catch (e) {}
+                };
+
+                const view = { zoom: 1, panX: 0, panY: 0 };
+
+                /* ---------- Utils ---------- */
+                const fmt = (v, d = 2) => {
+                    if (!isFinite(v)) return "—";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r === 0 ? 0 : r).replace("-", "−");
+                };
+                const fmtC = (re, im, d = 2) => {
+                    const r = fmt(re, d),
+                        i = fmt(Math.abs(im), d);
+                    const sign = im >= 0 ? " + " : " − ";
+                    if (Math.abs(im) < 1e-9) return r;
+                    if (Math.abs(re) < 1e-9)
+                        return (im >= 0 ? "" : "−") + i + "i";
+                    return r + sign + (i === "1" ? "" : i) + "i";
+                };
+                const mod = (r, i) => Math.hypot(r, i);
+                const argDeg = (r, i) => {
+                    let a = (Math.atan2(i, r) * 180) / Math.PI;
+                    return a < 0 ? a + 360 : a;
+                };
+
+                /* ---------- Canvas sizing ---------- */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+                function resize() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    render();
+                }
+                new ResizeObserver(resize).observe(cv);
+
+                /* ---------- Palette (cool theme) ---------- */
+                const C = {
+                    yellow: "#ffd60a",
+                    yellowTint: "#ffe459",
+                    cyan: "#38bdf8",
+                    blue: "#60a5fa",
+                    pink: "#f472b6",
+                    green: "#4ade80",
+                    purple: "#a78bfa",
+                    grid: "rgba(255,255,255,0.06)",
+                    axis: "rgba(255,255,255,0.24)",
+                    muted: "#6e7d99",
+                    text: "#f5f7fc",
+                };
+
+                /* ---------- Coordinates ---------- */
+                const scalePx = () => (Math.min(W, H) / 12) * view.zoom;
+                const toScreen = (re, im) => ({
+                    x: W / 2 + view.panX + re * scalePx(),
+                    y: H / 2 + view.panY - im * scalePx(),
+                });
+                const toWorld = (sx, sy) => ({
+                    re: (sx - W / 2 - view.panX) / scalePx(),
+                    im: (H / 2 + view.panY - sy) / scalePx(),
+                });
+
+                /* ---------- Draw primitives ---------- */
+                function drawGrid() {
+                    const s = scalePx();
+                    const cx = W / 2 + view.panX,
+                        cy = H / 2 + view.panY;
+                    let step = 1;
+                    while (step * s < 22) step *= 2;
+                    while (step * s > 90) step /= 2;
+                    ctx.strokeStyle = C.grid;
+                    ctx.lineWidth = 1;
+                    const xMin = -cx / s,
+                        xMax = (W - cx) / s;
+                    for (
+                        let x = Math.ceil(xMin / step) * step;
+                        x <= xMax;
+                        x += step
+                    ) {
+                        const px = cx + x * s;
+                        ctx.beginPath();
+                        ctx.moveTo(px, 0);
+                        ctx.lineTo(px, H);
+                        ctx.stroke();
+                    }
+                    const yMin = (cy - H) / s,
+                        yMax = cy / s;
+                    for (
+                        let y = Math.ceil(yMin / step) * step;
+                        y <= yMax;
+                        y += step
+                    ) {
+                        const py = cy - y * s;
+                        ctx.beginPath();
+                        ctx.moveTo(0, py);
+                        ctx.lineTo(W, py);
+                        ctx.stroke();
+                    }
+                    ctx.strokeStyle = C.axis;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, cy);
+                    ctx.lineTo(W, cy);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx, 0);
+                    ctx.lineTo(cx, H);
+                    ctx.stroke();
+                    ctx.font = "600 12px Inter, sans-serif";
+                    ctx.fillStyle = "rgba(255,255,255,0.6)";
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "bottom";
+                    ctx.fillText("Re", W - 8, cy - 6);
+                    ctx.textAlign = "left";
+                    ctx.fillText("Im", cx + 8, 16);
+                    /* tick labels */
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = C.muted;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    for (
+                        let x = Math.ceil(xMin / step) * step;
+                        x <= xMax;
+                        x += step
+                    ) {
+                        if (Math.abs(x) < step / 2) continue;
+                        ctx.fillText(fmt(x, 0), cx + x * s, cy + 4);
+                    }
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    for (
+                        let y = Math.ceil(yMin / step) * step;
+                        y <= yMax;
+                        y += step
+                    ) {
+                        if (Math.abs(y) < step / 2) continue;
+                        ctx.fillText(fmt(y, 0), cx - 4, cy - y * s);
+                    }
+                    /* origin */
+                    ctx.fillStyle = "#fff";
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                function drawUnitCircle() {
+                    const cx = W / 2 + view.panX,
+                        cy = H / 2 + view.panY,
+                        s = scalePx();
+                    ctx.strokeStyle = "rgba(56,189,248,0.22)";
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([4, 5]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, s, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                function drawArrow(re, im, color, opts) {
+                    opts = opts || {};
+                    const p = toScreen(re, im);
+                    const cx = W / 2 + view.panX,
+                        cy = H / 2 + view.panY;
+                    const w = opts.width || 2.4,
+                        alpha = opts.alpha == null ? 1 : opts.alpha;
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = color;
+                    ctx.fillStyle = color;
+                    ctx.lineWidth = w;
+                    ctx.lineCap = "round";
+                    if (opts.dash) ctx.setLineDash(opts.dash);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    const dx = p.x - cx,
+                        dy = p.y - cy,
+                        L = Math.hypot(dx, dy);
+                    if (L > 8) {
+                        const ang = Math.atan2(dy, dx);
+                        const hs = Math.min(11, Math.max(7, L * 0.18));
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(
+                            p.x - hs * Math.cos(ang - 0.42),
+                            p.y - hs * Math.sin(ang - 0.42),
+                        );
+                        ctx.lineTo(
+                            p.x - hs * Math.cos(ang + 0.42),
+                            p.y - hs * Math.sin(ang + 0.42),
+                        );
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                function drawPoint(re, im, color, label, opts) {
+                    opts = opts || {};
+                    const p = toScreen(re, im);
+                    const r = opts.radius || 6;
+                    ctx.save();
+                    ctx.globalAlpha = 0.3;
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    if (label) {
+                        ctx.font = '700 12px "JetBrains Mono", monospace';
+                        ctx.textBaseline = "middle";
+                        ctx.textAlign = "left";
+                        const lx = p.x + r + 6,
+                            ly = p.y - r - 4;
+                        ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                        ctx.lineWidth = 4;
+                        ctx.lineJoin = "round";
+                        ctx.strokeText(label, lx, ly);
+                        ctx.fillStyle = "#fff";
+                        ctx.fillText(label, lx, ly);
+                    }
+                    ctx.restore();
+                }
+
+                function drawArc(radius, a1, a2, color, opts) {
+                    opts = opts || {};
+                    const cx = W / 2 + view.panX,
+                        cy = H / 2 + view.panY,
+                        s = scalePx();
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = opts.width || 1.5;
+                    ctx.globalAlpha = opts.alpha == null ? 0.9 : opts.alpha;
+                    if (opts.dash) ctx.setLineDash(opts.dash);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, s * radius, -a2, -a1, true);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawDash(x1, y1, x2, y2, color) {
+                    const p1 = toScreen(x1, y1),
+                        p2 = toScreen(x2, y2);
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.3;
+                    ctx.setLineDash([4, 5]);
+                    ctx.globalAlpha = 0.75;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                /* ---------- Render per mode ---------- */
+                function renderArith() {
+                    const z1 = state.z1,
+                        z2 = state.z2;
+                    const sum = { re: z1.re + z2.re, im: z1.im + z2.im };
+                    const prod = {
+                        re: z1.re * z2.re - z1.im * z2.im,
+                        im: z1.re * z2.im + z1.im * z2.re,
+                    };
+                    /* parallelogram guide */
+                    const p1 = toScreen(z1.re, z1.im),
+                        p2 = toScreen(z2.re, z2.im),
+                        ps = toScreen(sum.re, sum.im);
+                    ctx.save();
+                    ctx.globalAlpha = 0.22;
+                    ctx.strokeStyle = C.blue;
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(ps.x, ps.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                    ctx.restore();
+                    /* rotation arc from z1 */
+                    drawArc(
+                        mod(z1.re, z1.im),
+                        0,
+                        Math.atan2(z1.im, z1.re),
+                        "rgba(255,214,10,0.55)",
+                        { dash: [3, 4] },
+                    );
+                    /* vectors */
+                    drawArrow(z1.re, z1.im, C.yellow, { width: 3 });
+                    drawArrow(z2.re, z2.im, C.cyan, { width: 3 });
+                    drawArrow(sum.re, sum.im, C.blue, {
+                        width: 2.5,
+                        alpha: 0.85,
+                        dash: [7, 4],
+                    });
+                    drawArrow(prod.re, prod.im, C.pink, { width: 2.8 });
+                    /* points */
+                    drawPoint(z1.re, z1.im, C.yellow, "z₁");
+                    drawPoint(z2.re, z2.im, C.cyan, "z₂");
+                    drawPoint(sum.re, sum.im, C.blue, "z₁+z₂", { radius: 5 });
+                    drawPoint(prod.re, prod.im, C.pink, "z₁·z₂", { radius: 6 });
+                }
+
+                function renderPolar() {
+                    const r = state.polar.r,
+                        thRad = (state.polar.th * Math.PI) / 180;
+                    const re = r * Math.cos(thRad),
+                        im = r * Math.sin(thRad);
+                    drawDash(re, im, re, 0, C.cyan);
+                    drawDash(re, im, 0, im, C.cyan);
+                    drawArc(
+                        Math.min(r, 1.8),
+                        0,
+                        thRad,
+                        "rgba(255,214,10,0.6)",
+                        { width: 1.8 },
+                    );
+                    drawArrow(re, im, C.yellow, { width: 3.2 });
+                    drawPoint(re, im, C.yellow, "z");
+                    drawPoint(re, 0, C.cyan, "a", { radius: 4.5 });
+                    drawPoint(0, im, C.cyan, "b", { radius: 4.5 });
+                    /* r label */
+                    const mid = toScreen(re / 2, im / 2);
+                    const nx = Math.cos(thRad + Math.PI / 2) * 16;
+                    const ny = -Math.sin(thRad + Math.PI / 2) * 16;
+                    ctx.save();
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 4;
+                    ctx.strokeText("r = " + fmt(r), mid.x + nx, mid.y + ny);
+                    ctx.fillStyle = C.yellowTint;
+                    ctx.fillText("r = " + fmt(r), mid.x + nx, mid.y + ny);
+                    /* theta label */
+                    const arcP = toScreen(
+                        Math.cos(thRad / 2) * 0.55,
+                        Math.sin(thRad / 2) * 0.55,
+                    );
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 4;
+                    ctx.strokeText("θ", arcP.x, arcP.y);
+                    ctx.fillStyle = C.yellowTint;
+                    ctx.fillText("θ", arcP.x, arcP.y);
+                    ctx.restore();
+                }
+
+                /* ---------- Render dispatch ---------- */
+                function render() {
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    drawGrid();
+                    drawUnitCircle();
+                    if (state.mode === "arith") renderArith();
+                    else if (state.mode === "polar") renderPolar();
+                }
+
+                /* ---------- Controls builder ---------- */
+                function buildControls() {
+                    const box = $("controls");
+                    box.innerHTML = "";
+                    if (state.mode === "arith") {
+                        box.appendChild(
+                            sliderGroup("z₁ real", "z1.re", -6, 6, 0.1),
+                        );
+                        box.appendChild(
+                            sliderGroup("z₁ imag", "z1.im", -6, 6, 0.1),
+                        );
+                        box.appendChild(
+                            sliderGroup("z₂ real", "z2.re", -6, 6, 0.1),
+                        );
+                        box.appendChild(
+                            sliderGroup("z₂ imag", "z2.im", -6, 6, 0.1),
+                        );
+                    } else if (state.mode === "polar") {
+                        box.appendChild(
+                            sliderGroup("Modulus r", "polar.r", 0, 6, 0.05),
+                        );
+                        box.appendChild(
+                            sliderGroup("Argument θ°", "polar.th", 0, 360, 1),
+                        );
+                    }
+                    buildPresets();
+                }
+
+                function sliderGroup(label, path, mn, mx, st) {
+                    const [grp, key] = path.split(".");
+                    const val = state[grp][key];
+                    const g = document.createElement("div");
+                    g.className = "sl";
+                    g.innerHTML = `<label for="sl_${path}">${label} <b>${fmt(val, 2)}</b></label>
+    <div class="row"><span>${mn}</span>
+    <input type="range" id="sl_${path}" min="${mn}" max="${mx}" step="${st}" value="${val}" data-path="${path}">
+    <input type="number" min="${mn}" max="${mx}" step="${st}" value="${val}" data-path="${path}">
+    </div>`;
+                    return g;
+                }
+
+                function buildPresets() {
+                    const box = $("presets");
+                    box.innerHTML = "";
+                    const presets = {
+                        arith: [
+                            { label: "z = 2 + i", z1: [2, 1], z2: [1, 2] },
+                            { label: "Pure real × i", z1: [3, 0], z2: [0, 1] },
+                            { label: "3 – 4 – 5", z1: [3, 4], z2: [3, -4] },
+                            { label: "Rotate 90°", z1: [2, 0], z2: [0, 1] },
+                        ],
+                        polar: [
+                            { label: "r = 2, θ = 45°", r: 2, th: 45 },
+                            { label: "r = 1, θ = 0°", r: 1, th: 0 },
+                            { label: "r = 3, θ = 90°", r: 3, th: 90 },
+                            { label: "r = 2, θ = 180°", r: 2, th: 180 },
+                        ],
+                    };
+                    presets[state.mode].forEach((p) => {
+                        const b = document.createElement("button");
+                        b.className = "btn";
+                        b.textContent = p.label;
+                        b.onclick = () => {
+                            if (state.mode === "arith") {
+                                state.z1 = { re: p.z1[0], im: p.z1[1] };
+                                state.z2 = { re: p.z2[0], im: p.z2[1] };
+                            } else if (state.mode === "polar") {
+                                state.polar.r = p.r;
+                                state.polar.th = p.th;
+                            }
+                            syncControls();
+                            updateBig();
+                            updateResults();
+                            updateWorking();
+                            render();
+                            save();
+                        };
+                        box.appendChild(b);
+                    });
+                }
+
+                /* ---------- Input events ---------- */
+                $("controls").addEventListener("input", (e) => {
+                    const el = e.target;
+                    if (!el.dataset.path) return;
+                    const [grp, key] = el.dataset.path.split(".");
+                    let v = parseFloat(el.value);
+                    if (!isFinite(v)) return;
+                    state[grp][key] = v;
+                    document
+                        .querySelectorAll(`[data-path="${el.dataset.path}"]`)
+                        .forEach((sib) => {
+                            if (sib !== el) sib.value = el.value;
+                        });
+                    const parentLabel = el
+                        .closest(".sl")
+                        ?.querySelector("label b");
+                    if (parentLabel) parentLabel.textContent = fmt(v, 2);
+                    render();
+                    updateBig();
+                    updateResults();
+                    updateWorking();
+                    save();
+                });
+
+                /* ---------- Big value + tags per mode ---------- */
+                function updateBig() {
+                    const label = $("bigLabel"),
+                        value = $("bigValue"),
+                        tags = $("bigTags");
+                    if (state.mode === "arith") {
+                        const z1 = state.z1,
+                            z2 = state.z2;
+                        const prod = {
+                            re: z1.re * z2.re - z1.im * z2.im,
+                            im: z1.re * z2.im + z1.im * z2.re,
+                        };
+                        const sum = { re: z1.re + z2.re, im: z1.im + z2.im };
+                        label.textContent = "Product z₁ · z₂";
+                        value.textContent = fmtC(prod.re, prod.im);
+                        tags.innerHTML = `
+      <span class="tag">z₁ + z₂ = ${fmtC(sum.re, sum.im)}</span>
+      <span class="tag o">|z₁z₂| = ${fmt(mod(z1.re, z1.im) * mod(z2.re, z2.im))}</span>
+      <span class="tag o">arg = ${fmt(argDeg(prod.re, prod.im))}°</span>`;
+                    } else if (state.mode === "polar") {
+                        const r = state.polar.r,
+                            thRad = (state.polar.th * Math.PI) / 180;
+                        const re = r * Math.cos(thRad),
+                            im = r * Math.sin(thRad);
+                        label.textContent = "Cartesian form z = a + bi";
+                        value.textContent = fmtC(re, im);
+                        tags.innerHTML = `
+      <span class="tag">r = ${fmt(r)}</span>
+      <span class="tag o">θ = ${fmt(state.polar.th)}°</span>
+      <span class="tag o">${fmt(r)}·(cos θ + i·sin θ)</span>`;
+                    }
+                }
+
+                /* ---------- Results panel ---------- */
+                function updateResults() {
+                    const box = $("results");
+                    box.innerHTML = "";
+                    if (state.mode === "arith") {
+                        const z1 = state.z1,
+                            z2 = state.z2;
+                        const sum = { re: z1.re + z2.re, im: z1.im + z2.im };
+                        const diff = { re: z1.re - z2.re, im: z1.im - z2.im };
+                        const prod = {
+                            re: z1.re * z2.re - z1.im * z2.im,
+                            im: z1.re * z2.im + z1.im * z2.re,
+                        };
+                        const den = z2.re * z2.re + z2.im * z2.im;
+                        const quot =
+                            den > 1e-9
+                                ? {
+                                      re: (z1.re * z2.re + z1.im * z2.im) / den,
+                                      im: (z1.im * z2.re - z1.re * z2.im) / den,
+                                  }
+                                : null;
+                        addRes(
+                            box,
+                            "z₁",
+                            fmtC(z1.re, z1.im),
+                            "|z₁| = " +
+                                fmt(mod(z1.re, z1.im)) +
+                                " · arg = " +
+                                fmt(argDeg(z1.re, z1.im)) +
+                                "°",
+                            "",
+                        );
+                        addRes(
+                            box,
+                            "z₂",
+                            fmtC(z2.re, z2.im),
+                            "|z₂| = " +
+                                fmt(mod(z2.re, z2.im)) +
+                                " · arg = " +
+                                fmt(argDeg(z2.re, z2.im)) +
+                                "°",
+                            "cy",
+                        );
+                        addRes(
+                            box,
+                            "z₁ + z₂",
+                            fmtC(sum.re, sum.im),
+                            "parallelogram sum",
+                            "pu",
+                        );
+                        addRes(
+                            box,
+                            "z₁ − z₂",
+                            fmtC(diff.re, diff.im),
+                            "",
+                            "pu",
+                        );
+                        addRes(
+                            box,
+                            "z₁ · z₂",
+                            fmtC(prod.re, prod.im),
+                            "|z₁z₂| = " +
+                                fmt(mod(z1.re, z1.im) * mod(z2.re, z2.im)) +
+                                " · arg = " +
+                                fmt(argDeg(prod.re, prod.im)) +
+                                "°",
+                            "pk",
+                        );
+                        if (quot)
+                            addRes(
+                                box,
+                                "z₁ / z₂",
+                                fmtC(quot.re, quot.im),
+                                "",
+                                "",
+                            );
+                        addRes(box, "conj(z₁)", fmtC(z1.re, -z1.im), "", "");
+                    } else if (state.mode === "polar") {
+                        const r = state.polar.r,
+                            thRad = (state.polar.th * Math.PI) / 180;
+                        const re = r * Math.cos(thRad),
+                            im = r * Math.sin(thRad);
+                        addRes(box, "Cartesian", fmtC(re, im), "a + bi", "");
+                        addRes(box, "Modulus", fmt(r), "r = √(a² + b²)", "cy");
+                        addRes(
+                            box,
+                            "Argument (deg)",
+                            fmt(state.polar.th) + "°",
+                            "θ = atan2(b, a)",
+                            "cy",
+                        );
+                        addRes(box, "Argument (rad)", fmt(thRad, 3), "", "cy");
+                        addRes(
+                            box,
+                            "Polar form",
+                            fmt(r) +
+                                "(cos " +
+                                fmt(state.polar.th) +
+                                "° + i·sin " +
+                                fmt(state.polar.th) +
+                                "°)",
+                            "r(cos θ + i sin θ)",
+                            "pu",
+                        );
+                        addRes(
+                            box,
+                            "Euler form",
+                            fmt(r) + " · e^(i·" + fmt(thRad, 3) + ")",
+                            "r · e^(iθ)",
+                            "pk",
+                        );
+                    }
+                }
+
+                function addRes(box, k, v, m, cls) {
+                    const d = document.createElement("div");
+                    d.className = "res-item" + (cls ? " " + cls : "");
+                    d.innerHTML = `<div class="k">${k}</div>${v ? `<div class="v">${v}</div>` : ""}${m ? `<div class="m">${m}</div>` : ""}`;
+                    box.appendChild(d);
+                }
+
+                /* ---------- Working panel ---------- */
+                function updateWorking() {
+                    const box = $("working");
+                    box.innerHTML = "";
+                    if (state.mode === "arith") {
+                        const z1 = state.z1,
+                            z2 = state.z2;
+                        const sum = { re: z1.re + z2.re, im: z1.im + z2.im };
+                        const prod = {
+                            re: z1.re * z2.re - z1.im * z2.im,
+                            im: z1.re * z2.im + z1.im * z2.re,
+                        };
+                        box.innerHTML = `
+      <div class="frm">(a+bi) + (c+di) = (a+c) + (b+d)i</div>
+      <div class="frm">(${fmt(z1.re)} + ${fmt(z1.im)}i) + (${fmt(z2.re)} + ${fmt(z2.im)}i)</div>
+      <div class="frm">= (${fmt(z1.re)}+${fmt(z2.re)}) + (${fmt(z1.im)}+${fmt(z2.im)})i</div>
+      <div class="frm s">= ${fmtC(sum.re, sum.im)}</div>
+      <div class="frm">(a+bi)(c+di) = (ac−bd) + (ad+bc)i</div>
+      <div class="frm">= (${fmt(z1.re)}·${fmt(z2.re)} − ${fmt(z1.im)}·${fmt(z2.im)}) + (${fmt(z1.re)}·${fmt(z2.im)} + ${fmt(z1.im)}·${fmt(z2.re)})i</div>
+      <div class="frm s">= ${fmtC(prod.re, prod.im)}</div>
+      <div class="frm mute">|z₁z₂| = |z₁| · |z₂|  ·  arg(z₁z₂) = arg(z₁) + arg(z₂)</div>`;
+                    } else if (state.mode === "polar") {
+                        const r = state.polar.r,
+                            thRad = (state.polar.th * Math.PI) / 180;
+                        const re = r * Math.cos(thRad),
+                            im = r * Math.sin(thRad);
+                        box.innerHTML = `
+      <div class="frm">Cartesian: z = a + bi</div>
+      <div class="frm">Polar: z = r (cos θ + i sin θ)</div>
+      <div class="frm">Euler: z = r · e^(iθ)</div>
+      <div class="frm">a = r cos θ = ${fmt(r)} · cos ${fmt(state.polar.th)}° = ${fmt(re)}</div>
+      <div class="frm">b = r sin θ = ${fmt(r)} · sin ${fmt(state.polar.th)}° = ${fmt(im)}</div>
+      <div class="frm s">z = ${fmtC(re, im)}</div>
+      <div class="frm mute">r = √(a² + b²)  ·  θ = atan2(b, a)</div>`;
+                    }
+                }
+
+                /* ---------- Sync controls ---------- */
+                function syncControls() {
+                    document.querySelectorAll("[data-path]").forEach((el) => {
+                        const [grp, key] = el.dataset.path.split(".");
+                        const v = state[grp][key];
+                        el.value = v;
+                        const l = el.closest(".sl")?.querySelector("label b");
+                        if (l) l.textContent = fmt(v, 2);
+                    });
+                }
+
+                /* ---------- Mode switching ---------- */
+                function setMode(m) {
+                    state.mode = m;
+                    document.querySelectorAll("#nav a").forEach((a) => {
+                        if (a.dataset.mode === m)
+                            a.setAttribute("aria-current", "page");
+                        else a.removeAttribute("aria-current");
+                    });
+                    const titles = {
+                        arith: ["Argand Plane", "Drag z₁ or z₂ to move them."],
+                        polar: [
+                            "Argand Plane",
+                            "Drag the point or use the sliders.",
+                        ],
+                    };
+                    $("stageTitle").textContent = titles[m][0];
+                    $("stageHint").textContent = titles[m][1];
+                    view.zoom = 1;
+                    view.panX = 0;
+                    view.panY = 0;
+                    buildControls();
+                    syncControls();
+                    updateBig();
+                    updateResults();
+                    updateWorking();
+                    render();
+                    save();
+                }
+
+                document.querySelectorAll("#nav a").forEach((a) => {
+                    a.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        setMode(a.dataset.mode);
+                    });
+                });
+
+                /* ---------- Zoom buttons ---------- */
+                document.querySelectorAll("[data-zoom]").forEach((b) => {
+                    b.onclick = () => {
+                        const z = b.dataset.zoom;
+                        if (z === "reset") {
+                            view.zoom = 1;
+                            view.panX = 0;
+                            view.panY = 0;
+                        } else if (z === "+")
+                            view.zoom = Math.min(view.zoom * 1.25, 4);
+                        else if (z === "-")
+                            view.zoom = Math.max(view.zoom / 1.25, 0.4);
+                        render();
+                    };
+                });
+
+                /* ---------- Canvas interactions ---------- */
+                let drag = null;
+                function getDraggablePoints() {
+                    if (state.mode === "arith") {
+                        return [
+                            { id: "z1", re: state.z1.re, im: state.z1.im },
+                            { id: "z2", re: state.z2.re, im: state.z2.im },
+                        ];
+                    }
+                    if (state.mode === "polar") {
+                        const tr = (state.polar.th * Math.PI) / 180;
+                        return [
+                            {
+                                id: "polar",
+                                re: state.polar.r * Math.cos(tr),
+                                im: state.polar.r * Math.sin(tr),
+                            },
+                        ];
+                    }
+                    return [];
+                }
+
+                function canvasMouse(e) {
+                    const r = cv.getBoundingClientRect();
+                    return { x: e.clientX - r.left, y: e.clientY - r.top };
+                }
+
+                cv.addEventListener("pointerdown", (e) => {
+                    const p = canvasMouse(e);
+                    for (const dp of getDraggablePoints()) {
+                        const sp = toScreen(dp.re, dp.im);
+                        if (Math.hypot(sp.x - p.x, sp.y - p.y) < 22) {
+                            drag = { type: "point", id: dp.id };
+                            cv.setPointerCapture(e.pointerId);
+                            cv.style.cursor = "grabbing";
+                            return;
+                        }
+                    }
+                    drag = {
+                        type: "pan",
+                        mx: p.x,
+                        my: p.y,
+                        panX: view.panX,
+                        panY: view.panY,
+                    };
+                    cv.setPointerCapture(e.pointerId);
+                    cv.style.cursor = "grabbing";
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    const p = canvasMouse(e);
+                    if (!drag) {
+                        let hov = false;
+                        for (const dp of getDraggablePoints()) {
+                            const sp = toScreen(dp.re, dp.im);
+                            if (Math.hypot(sp.x - p.x, sp.y - p.y) < 22) {
+                                hov = true;
+                                break;
+                            }
+                        }
+                        cv.style.cursor = hov ? "grab" : "crosshair";
+                        return;
+                    }
+                    if (drag.type === "point") {
+                        const w = toWorld(p.x, p.y);
+                        const re = Math.round(w.re * 10) / 10,
+                            im = Math.round(w.im * 10) / 10;
+                        if (drag.id === "z1") {
+                            state.z1.re = re;
+                            state.z1.im = im;
+                        } else if (drag.id === "z2") {
+                            state.z2.re = re;
+                            state.z2.im = im;
+                        } else if (drag.id === "polar") {
+                            state.polar.r = Math.min(Math.hypot(re, im), 6);
+                            state.polar.th = argDeg(re, im);
+                        }
+                        syncControls();
+                        updateBig();
+                        updateResults();
+                        updateWorking();
+                        render();
+                        save();
+                    } else if (drag.type === "pan") {
+                        view.panX = drag.panX + (p.x - drag.mx);
+                        view.panY = drag.panY + (p.y - drag.my);
+                        render();
+                    }
+                });
+
+                const endDrag = () => {
+                    drag = null;
+                    cv.style.cursor = "crosshair";
+                };
+                cv.addEventListener("pointerup", endDrag);
+                cv.addEventListener("pointercancel", endDrag);
+
+                cv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        view.zoom = Math.max(
+                            0.4,
+                            Math.min(
+                                view.zoom * Math.exp(-e.deltaY * 0.0012),
+                                4,
+                            ),
+                        );
+                        render();
+                    },
+                    { passive: false },
+                );
+
+                /* ---------- Fullscreen (triangle visualizer behaviour) ---------- */
+                function toggleFull(stage, on) {
+                    stage.classList.toggle("full", on);
+                    document.body.classList.toggle("nos", on);
+                    const s = stage.querySelector("[data-fv] span");
+                    if (s) s.textContent = on ? "Exit" : "Full view";
+                    setTimeout(resize, 60);
+                }
+                document.addEventListener("click", (e) => {
+                    const b = e.target.closest("[data-fv]");
+                    if (b) {
+                        const st = b.closest(".stage");
+                        toggleFull(st, !st.classList.contains("full"));
+                    }
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "Escape") {
+                        const st = document.querySelector(".stage.full");
+                        if (st) toggleFull(st, false);
+                    }
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        const st = document.querySelector(".stage");
+                        if (st) toggleFull(st, !st.classList.contains("full"));
+                    }
+                });
+
+                /* ---------- Init ---------- */
+                resize();
+                setMode(state.mode || "arith");
+            })();
+        </script>
+    </body>
+</html>

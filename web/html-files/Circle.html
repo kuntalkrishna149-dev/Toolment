@@ -1,0 +1,2530 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Circle &amp; Ellipse Lab</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --card: #050608;
+                --card2: #08090c;
+                --ln: rgba(255, 255, 255, 0.055);
+                --ln2: rgba(255, 255, 255, 0.1);
+                --tx: #f5f7fc;
+                --mu: #6b7994;
+                --y: #ffd60a;
+                --eb: #00d4ff;
+                --pu: #a78bfa;
+                --rd: #f43f5e;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                --or: #fb923c;
+                --te: #22d3ee;
+                color-scheme: dark;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+                position: relative;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                background:
+                    radial-gradient(
+                        40% 30% at 50% 0%,
+                        rgba(0, 212, 255, 0.055),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 0% 45%,
+                        rgba(0, 212, 255, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 100% 45%,
+                        rgba(255, 214, 10, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        35% 30% at 0% 100%,
+                        rgba(167, 139, 250, 0.042),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        30% 26% at 100% 100%,
+                        rgba(244, 63, 94, 0.028),
+                        transparent 70%
+                    );
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+            .shell {
+                position: relative;
+                z-index: 1;
+                max-width: 1900px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 20px clamp(20px, 2.4vw, 44px);
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 18px;
+                padding-bottom: 14px;
+                position: relative;
+            }
+            header::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(244, 63, 94, 0) 0%,
+                    rgba(244, 63, 94, 0.45) 8%,
+                    rgba(167, 139, 250, 0.5) 22%,
+                    rgba(0, 212, 255, 0.55) 50%,
+                    rgba(255, 214, 10, 0.5) 85%,
+                    rgba(255, 214, 10, 0) 100%
+                );
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 38px;
+                height: 38px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.35));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .mute-btn,
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                flex: none;
+                background: transparent;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: 0.2s;
+                padding: 0;
+            }
+            .mute-btn:hover,
+            .icon-btn:hover {
+                border-color: var(--pu);
+                color: var(--pu);
+                box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+            }
+            .mute-btn.muted {
+                color: #3b4a5f;
+            }
+            .mute-btn svg,
+            .icon-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            /* Animated dropdown */
+            .dropdown-wrap {
+                position: relative;
+                margin-bottom: 16px;
+                z-index: 50;
+            }
+            .dropdown-trigger {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                background: var(--card);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                padding: 14px 18px;
+                cursor: pointer;
+                transition: 0.2s;
+                text-align: left;
+                color: var(--tx);
+                font-family: inherit;
+            }
+            .dropdown-trigger:hover {
+                border-color: var(--pu);
+                background: var(--card2);
+            }
+            .dropdown-trigger.open {
+                border-color: var(--y);
+                box-shadow:
+                    0 0 0 1px rgba(255, 214, 10, 0.25),
+                    0 0 24px rgba(255, 214, 10, 0.1);
+            }
+            .dd-icon {
+                width: 46px;
+                height: 46px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                transition: 0.2s;
+            }
+            .dropdown-trigger.open .dd-icon {
+                box-shadow: 0 0 14px rgba(255, 214, 10, 0.3);
+            }
+            .dd-trigger-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-trigger-label {
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 600;
+                margin-bottom: 2px;
+            }
+            .dd-trigger-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--tx);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-chev {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--mu);
+                fill: none;
+                stroke-width: 2.2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                transition:
+                    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    stroke 0.2s;
+            }
+            .dropdown-trigger.open .dd-chev {
+                transform: rotate(180deg);
+                stroke: var(--y);
+            }
+
+            .dropdown-panel {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                right: 0;
+                background: var(--card);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                padding: 8px;
+                opacity: 0;
+                transform: translateY(-8px);
+                visibility: hidden;
+                pointer-events: none;
+                transition:
+                    opacity 0.2s ease,
+                    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    visibility 0s 0.28s;
+                z-index: 200;
+                box-shadow:
+                    0 16px 50px rgba(0, 0, 0, 0.85),
+                    0 0 0 1px rgba(255, 214, 10, 0.06);
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 4px;
+            }
+            .dropdown-panel.open {
+                opacity: 1;
+                transform: translateY(0);
+                visibility: visible;
+                pointer-events: auto;
+                transition:
+                    opacity 0.2s ease,
+                    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    visibility 0s 0s;
+            }
+            .dd-option {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                background: transparent;
+                border: 0;
+                border-radius: 10px;
+                padding: 10px 12px;
+                cursor: pointer;
+                text-align: left;
+                font-family: inherit;
+                color: var(--tx);
+                transition: 0.15s;
+            }
+            .dd-option:hover {
+                background: rgba(255, 255, 255, 0.04);
+            }
+            .dd-option.active {
+                background: rgba(255, 214, 10, 0.08);
+                box-shadow: inset 0 0 0 1px rgba(255, 214, 10, 0.28);
+            }
+            .dd-opt-icon {
+                width: 36px;
+                height: 36px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid var(--ln2);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                font-weight: 800;
+            }
+            .dd-option.active .dd-opt-icon {
+                background: rgba(255, 214, 10, 0.15);
+                border-color: rgba(255, 214, 10, 0.4);
+            }
+            .dd-opt-preview {
+                width: 56px;
+                height: 32px;
+                flex: none;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 6px;
+                overflow: hidden;
+            }
+            .dd-opt-preview svg {
+                width: 100%;
+                height: 100%;
+            }
+            .dd-opt-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-opt-label {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--tx);
+                margin-bottom: 2px;
+            }
+            .dd-opt-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-option.active .dd-opt-label {
+                color: var(--y);
+            }
+
+            /* Main layout */
+            .main {
+                display: grid;
+                grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+                gap: 18px;
+                margin-bottom: 16px;
+                align-items: stretch;
+            }
+            @media (max-width: 1000px) {
+                .main {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .graph-wrap {
+                min-height: 560px;
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #000;
+                border: 1px solid var(--ln);
+                box-shadow:
+                    inset 0 0 60px rgba(0, 212, 255, 0.03),
+                    inset 0 0 100px rgba(167, 139, 250, 0.02);
+            }
+            .graph-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                touch-action: none;
+                cursor: crosshair;
+            }
+            @media (max-width: 1000px) {
+                .graph-wrap {
+                    height: 520px;
+                    min-height: 0;
+                }
+            }
+
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                min-width: 0;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: 16px;
+                padding: 16px;
+            }
+            .card h2 {
+                font-size: 11.5px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0 0 12px 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 8px var(--y);
+            }
+
+            .sl {
+                margin-bottom: 12px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 4px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+            }
+            .sl .hint {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                color: var(--mu);
+                margin-top: 2px;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 0;
+                height: 20px;
+                cursor: pointer;
+            }
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+
+            .live-grid {
+                display: grid;
+                gap: 6px;
+            }
+            .live-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 8px 12px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                gap: 8px;
+                transition: 0.15s;
+                overflow-wrap: anywhere;
+            }
+            .live-row span {
+                color: var(--mu);
+                font-weight: 500;
+                flex: none;
+            }
+            .live-row b {
+                color: var(--y);
+                font-weight: 700;
+                font-size: 13.5px;
+                text-align: right;
+                overflow-wrap: anywhere;
+            }
+            .live-row.cy b {
+                color: var(--eb);
+            }
+            .live-row.gr b {
+                color: var(--gr);
+            }
+            .live-row.pk b {
+                color: var(--pk);
+            }
+            .live-row.pu b {
+                color: var(--pu);
+            }
+            .live-row.rd b {
+                color: var(--rd);
+            }
+            .live-row.pt {
+                border-color: rgba(255, 214, 10, 0.22);
+                background: rgba(255, 214, 10, 0.03);
+            }
+
+            .formula {
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                padding: 10px 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                line-height: 1.75;
+                color: var(--mu);
+                overflow-wrap: anywhere;
+            }
+            .formula b {
+                color: var(--y);
+                font-weight: 700;
+            }
+            .formula .cy {
+                color: var(--eb);
+            }
+            .formula .pu {
+                color: var(--pu);
+            }
+            .formula .gr {
+                color: var(--gr);
+            }
+            .formula .pk {
+                color: var(--pk);
+            }
+            .formula .rd {
+                color: var(--rd);
+            }
+
+            .chip-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 8px;
+            }
+            .pattern-chip {
+                padding: 6px 11px;
+                background: #020203;
+                border: 1px solid var(--ln2);
+                border-radius: 9px;
+                color: var(--mu);
+                font: inherit;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.15s;
+                letter-spacing: 0.02em;
+            }
+            .pattern-chip:hover {
+                color: var(--tx);
+                border-color: rgba(167, 139, 250, 0.4);
+            }
+            .pattern-chip.active {
+                background: rgba(255, 214, 10, 0.1);
+                border-color: rgba(255, 214, 10, 0.4);
+                color: var(--y);
+            }
+
+            .note {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px 18px;
+                background: rgba(167, 139, 250, 0.05);
+                border: 1px solid rgba(167, 139, 250, 0.22);
+                border-radius: 14px;
+                margin-bottom: 16px;
+                font-size: 13px;
+                color: var(--mu);
+                line-height: 1.55;
+            }
+            .note svg {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--pu);
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                margin-top: 1px;
+            }
+            .note a {
+                color: var(--y);
+                font-weight: 600;
+                text-decoration: none;
+                border-bottom: 1px dashed rgba(255, 214, 10, 0.4);
+                padding-bottom: 1px;
+                transition: 0.15s;
+            }
+            .note a:hover {
+                color: #fff;
+                border-bottom-color: #fff;
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 20px 0 8px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.05em;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos footer {
+                display: none !important;
+            }
+
+            a:focus-visible,
+            .btn:focus-visible,
+            .icon-btn:focus-visible,
+            .mute-btn:focus-visible,
+            .dropdown-trigger:focus-visible,
+            .dd-option:focus-visible,
+            .pattern-chip:focus-visible,
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <b>TOOLMENT</b><small>Circle &amp; Ellipse Lab</small>
+                    </div>
+                </div>
+                <div class="hdr-right">
+                    <button
+                        class="mute-btn"
+                        id="muteBtn"
+                        aria-label="Toggle sound"
+                        title="Sound"
+                    >
+                        <svg id="soundOn" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg
+                            id="soundOff"
+                            viewBox="0 0 24 24"
+                            style="display: none"
+                        >
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+                    <button
+                        class="icon-btn"
+                        id="fsBtn"
+                        aria-label="Fullscreen (/)"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dropdown-wrap">
+                <button
+                    class="dropdown-trigger"
+                    id="ddTrigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                >
+                    <div class="dd-icon" id="ddIcon">○</div>
+                    <div class="dd-trigger-text">
+                        <div class="dd-trigger-label" id="ddLabel">Mode</div>
+                        <div class="dd-trigger-formula" id="ddFormula">
+                            Circle
+                        </div>
+                    </div>
+                    <svg class="dd-chev" viewBox="0 0 24 24">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
+                <div class="dropdown-panel" id="ddPanel" role="listbox"></div>
+            </div>
+
+            <div class="main">
+                <div class="graph-wrap">
+                    <canvas id="cv"></canvas>
+                </div>
+                <div class="sidebar" id="sidebar"></div>
+            </div>
+
+            <div class="note">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div>
+                    For <b style="color: var(--tx)">parabola</b> and
+                    <b style="color: var(--tx)">hyperbola</b>, open the
+                    <a href="MATH PROJECT/conic-section.html"
+                        >Conic Sections Studio</a
+                    >. That tool also shows the 3D cone-and-cutting-plane view
+                    of all four conics together.
+                </div>
+            </div>
+
+            <footer>© TOOLMENT · Circle &amp; Ellipse Lab</footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv");
+                const ctx = cv.getContext("2d");
+
+                /* ============================================================
+   PREMIUM SOUND ENGINE
+============================================================ */
+                const Sound = (() => {
+                    let actx = null,
+                        master = null,
+                        comp = null,
+                        reverbSend = null;
+                    let enabled = true,
+                        lastTick = 0;
+                    function init() {
+                        if (actx) return true;
+                        try {
+                            actx = new (
+                                window.AudioContext || window.webkitAudioContext
+                            )();
+                            master = actx.createGain();
+                            master.gain.value = 0.42;
+                            comp = actx.createDynamicsCompressor();
+                            comp.threshold.value = -22;
+                            comp.knee.value = 24;
+                            comp.ratio.value = 8;
+                            comp.attack.value = 0.004;
+                            comp.release.value = 0.22;
+                            master.connect(comp);
+                            comp.connect(actx.destination);
+                            const dL = actx.createDelay(1.0),
+                                dR = actx.createDelay(1.0);
+                            dL.delayTime.value = 0.113;
+                            dR.delayTime.value = 0.179;
+                            const fbL = actx.createGain(),
+                                fbR = actx.createGain();
+                            fbL.gain.value = 0.28;
+                            fbR.gain.value = 0.24;
+                            const mgr = actx.createChannelMerger(2);
+                            dL.connect(mgr, 0, 0);
+                            dR.connect(mgr, 0, 1);
+                            dL.connect(fbL);
+                            fbL.connect(dR);
+                            dR.connect(fbR);
+                            fbR.connect(dL);
+                            const ret = actx.createGain();
+                            ret.gain.value = 0.16;
+                            mgr.connect(ret);
+                            ret.connect(comp);
+                            reverbSend = actx.createGain();
+                            reverbSend.gain.value = 0.35;
+                            master.connect(reverbSend);
+                            reverbSend.connect(dL);
+                            reverbSend.connect(dR);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                    function ready() {
+                        if (!enabled) return false;
+                        if (!init()) return false;
+                        if (actx.state === "suspended")
+                            actx.resume().catch(() => {});
+                        return true;
+                    }
+                    function tone(freq, dur, opts) {
+                        if (!ready()) return;
+                        opts = opts || {};
+                        const type = opts.type || "sine";
+                        const vol = opts.vol == null ? 0.32 : opts.vol;
+                        const delay = opts.delay || 0;
+                        const attack =
+                            opts.attack != null ? opts.attack : 0.008;
+                        const harmonics = opts.harmonics || [];
+                        const t0 = actx.currentTime + delay;
+                        const osc = actx.createOscillator();
+                        const g = actx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + attack);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        osc.connect(g);
+                        g.connect(master);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.05);
+                        harmonics.forEach((h) => {
+                            const hOsc = actx.createOscillator(),
+                                hG = actx.createGain();
+                            hOsc.type = "sine";
+                            hOsc.frequency.setValueAtTime(freq * h.ratio, t0);
+                            hG.gain.setValueAtTime(0, t0);
+                            hG.gain.linearRampToValueAtTime(
+                                vol * h.gain,
+                                t0 + attack,
+                            );
+                            hG.gain.exponentialRampToValueAtTime(
+                                0.0006,
+                                t0 + dur * (h.decay || 1),
+                            );
+                            hOsc.connect(hG);
+                            hG.connect(master);
+                            hOsc.start(t0);
+                            hOsc.stop(t0 + dur * (h.decay || 1) + 0.05);
+                        });
+                    }
+                    function noise(dur, vol, freq, Q) {
+                        if (!ready()) return;
+                        const t0 = actx.currentTime;
+                        const len = Math.max(
+                            1,
+                            Math.floor(actx.sampleRate * dur),
+                        );
+                        const buf = actx.createBuffer(1, len, actx.sampleRate);
+                        const d = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++)
+                            d[i] = Math.random() * 2 - 1;
+                        const src = actx.createBufferSource();
+                        src.buffer = buf;
+                        const filter = actx.createBiquadFilter();
+                        filter.type = "bandpass";
+                        filter.frequency.value = freq;
+                        filter.Q.value = Q || 2;
+                        const g = actx.createGain();
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        src.connect(filter);
+                        filter.connect(g);
+                        g.connect(master);
+                        src.start(t0);
+                        src.stop(t0 + dur + 0.01);
+                    }
+                    return {
+                        click: () => {
+                            tone(1200, 0.045, {
+                                type: "sine",
+                                vol: 0.22,
+                                attack: 0.001,
+                            });
+                            tone(2400, 0.03, {
+                                type: "sine",
+                                vol: 0.08,
+                                delay: 0.001,
+                            });
+                        },
+                        pop: () => {
+                            tone(523.25, 0.14, {
+                                type: "sine",
+                                vol: 0.24,
+                                harmonics: [{ ratio: 2, gain: 0.12 }],
+                            });
+                            tone(659.25, 0.14, {
+                                type: "sine",
+                                vol: 0.2,
+                                delay: 0.05,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(783.99, 0.2, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.1,
+                                harmonics: [{ ratio: 2, gain: 0.09 }],
+                            });
+                        },
+                        tick: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 50) return;
+                            lastTick = now;
+                            noise(0.006, 0.06, 3200, 4);
+                            tone(1600, 0.018, { type: "sine", vol: 0.05 });
+                        },
+                        toggle: (on) => {
+                            if (on) {
+                                tone(880, 0.09, { type: "sine", vol: 0.18 });
+                                tone(1318.5, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            } else {
+                                tone(659.25, 0.09, { type: "sine", vol: 0.18 });
+                                tone(440, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            }
+                        },
+                        success: () => {
+                            tone(523.25, 0.55, {
+                                type: "sine",
+                                vol: 0.16,
+                                harmonics: [
+                                    { ratio: 2, gain: 0.08 },
+                                    { ratio: 3, gain: 0.04 },
+                                ],
+                            });
+                            tone(659.25, 0.55, {
+                                type: "sine",
+                                vol: 0.14,
+                                delay: 0.015,
+                                harmonics: [{ ratio: 2, gain: 0.07 }],
+                            });
+                            tone(783.99, 0.55, {
+                                type: "sine",
+                                vol: 0.14,
+                                delay: 0.03,
+                                harmonics: [{ ratio: 2, gain: 0.07 }],
+                            });
+                        },
+                        setEnabled: (v) => {
+                            enabled = !!v;
+                        },
+                        isEnabled: () => enabled,
+                    };
+                })();
+
+                const muteBtn = $("muteBtn");
+                function updateMuteIcon() {
+                    const on = Sound.isEnabled();
+                    muteBtn.classList.toggle("muted", !on);
+                    $("soundOn").style.display = on ? "block" : "none";
+                    $("soundOff").style.display = on ? "none" : "block";
+                    muteBtn.title = on ? "Mute sound" : "Enable sound";
+                }
+                muteBtn.addEventListener("click", () => {
+                    Sound.setEnabled(!Sound.isEnabled());
+                    updateMuteIcon();
+                    Sound.toggle(Sound.isEnabled());
+                });
+                updateMuteIcon();
+
+                /* ============================================================
+   HELPERS
+============================================================ */
+                const fmt = (v, d = 2) => {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r).replace("-", "−");
+                };
+                const fmtParen = (v) => (v < 0 ? `(${fmt(v)})` : fmt(v));
+                const sup = (n) =>
+                    String(n)
+                        .split("")
+                        .map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c])
+                        .join("");
+
+                /* ============================================================
+   STATE
+============================================================ */
+                const state = {
+                    mode: "circle",
+                    circle: { h: 0, k: 0, r: 3, theta: Math.PI / 4 },
+                    ellipse: { h: 0, k: 0, a: 4, b: 2.5, theta: Math.PI / 4 },
+                    intuition: { a: 3, c: 1.5, theta: Math.PI / 4 },
+                    view: { cx: 0, cy: 0, spanY: 12 },
+                };
+
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-circlelab-1") || "null",
+                    );
+                    if (s) {
+                        if (
+                            s.mode &&
+                            ["circle", "ellipse", "intuition"].includes(s.mode)
+                        )
+                            state.mode = s.mode;
+                        if (s.circle) Object.assign(state.circle, s.circle);
+                        if (s.ellipse) Object.assign(state.ellipse, s.ellipse);
+                        if (s.intuition)
+                            Object.assign(state.intuition, s.intuition);
+                    }
+                } catch (e) {}
+
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-circlelab-1",
+                            JSON.stringify({
+                                mode: state.mode,
+                                circle: state.circle,
+                                ellipse: state.ellipse,
+                                intuition: state.intuition,
+                            }),
+                        );
+                    } catch (e) {}
+                };
+
+                /* ============================================================
+   VIEW (equal aspect: 1 unit = same px in x and y)
+============================================================ */
+                function getView() {
+                    const aspect = W / H;
+                    const spanY = state.view.spanY;
+                    const spanX = spanY * aspect;
+                    return {
+                        xmin: state.view.cx - spanX / 2,
+                        xmax: state.view.cx + spanX / 2,
+                        ymin: state.view.cy - spanY / 2,
+                        ymax: state.view.cy + spanY / 2,
+                        aspect,
+                    };
+                }
+
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+                const PAD = { l: 24, r: 24, t: 24, b: 24 };
+
+                function resizeCanvas() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    autoFit();
+                    draw();
+                }
+                new ResizeObserver(resizeCanvas).observe(cv);
+
+                function toScreen(x, y) {
+                    const v = getView();
+                    return {
+                        x: ((x - v.xmin) / (v.xmax - v.xmin)) * W,
+                        y: (1 - (y - v.ymin) / (v.ymax - v.ymin)) * H,
+                    };
+                }
+                function fromScreen(sx, sy) {
+                    const v = getView();
+                    return {
+                        x: v.xmin + (sx / W) * (v.xmax - v.xmin),
+                        y: v.ymax - (sy / H) * (v.ymax - v.ymin),
+                    };
+                }
+
+                function autoFit() {
+                    if (!W || !H) return;
+                    if (state.mode === "circle") {
+                        const { h, k, r } = state.circle;
+                        const size = r * 2 + 3;
+                        state.view.cx = h;
+                        state.view.cy = k;
+                        state.view.spanY = Math.max(size, 4);
+                    } else if (state.mode === "ellipse") {
+                        const { h, k, a, b } = state.ellipse;
+                        const size = Math.max(a, b) * 2 + 3;
+                        state.view.cx = h;
+                        state.view.cy = k;
+                        state.view.spanY = Math.max(size, 4);
+                    } else {
+                        const { a } = state.intuition;
+                        state.view.cx = 0;
+                        state.view.cy = 0;
+                        state.view.spanY = Math.max(a * 2.6, 6);
+                    }
+                }
+
+                /* ============================================================
+   DRAW HELPERS
+============================================================ */
+                function drawGrid() {
+                    const v = getView();
+                    const spanX = v.xmax - v.xmin;
+                    const spanY = v.ymax - v.ymin;
+                    const pxPerUnit = W / spanX;
+                    const step = pickStep(spanX, pxPerUnit);
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    for (
+                        let gx = Math.ceil(v.xmin / step) * step;
+                        gx <= v.xmax;
+                        gx += step
+                    ) {
+                        const p = toScreen(gx, 0);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, 0);
+                        ctx.lineTo(p.x, H);
+                        ctx.stroke();
+                    }
+                    for (
+                        let gy = Math.ceil(v.ymin / step) * step;
+                        gy <= v.ymax;
+                        gy += step
+                    ) {
+                        const p = toScreen(0, gy);
+                        ctx.beginPath();
+                        ctx.moveTo(0, p.y);
+                        ctx.lineTo(W, p.y);
+                        ctx.stroke();
+                    }
+
+                    // Axes
+                    const origin = toScreen(0, 0);
+                    ctx.strokeStyle = "rgba(255,255,255,0.24)";
+                    ctx.lineWidth = 1.4;
+                    if (origin.y >= 0 && origin.y <= H) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, origin.y);
+                        ctx.lineTo(W, origin.y);
+                        ctx.stroke();
+                    }
+                    if (origin.x >= 0 && origin.x <= W) {
+                        ctx.beginPath();
+                        ctx.moveTo(origin.x, 0);
+                        ctx.lineTo(origin.x, H);
+                        ctx.stroke();
+                    }
+
+                    // Tick labels
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.32)";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    if (origin.y >= 0 && origin.y <= H) {
+                        for (
+                            let gx = Math.ceil(v.xmin / step) * step;
+                            gx <= v.xmax;
+                            gx += step
+                        ) {
+                            if (Math.abs(gx) < 1e-9) continue;
+                            const p = toScreen(gx, 0);
+                            if (p.x < 18 || p.x > W - 18) continue;
+                            ctx.fillText(
+                                fmt(gx, step < 1 ? 1 : 0),
+                                p.x,
+                                Math.min(origin.y + 4, H - 14),
+                            );
+                        }
+                    }
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    if (origin.x >= 0 && origin.x <= W) {
+                        for (
+                            let gy = Math.ceil(v.ymin / step) * step;
+                            gy <= v.ymax;
+                            gy += step
+                        ) {
+                            if (Math.abs(gy) < 1e-9) continue;
+                            const p = toScreen(0, gy);
+                            if (p.y < 14 || p.y > H - 8) continue;
+                            ctx.fillText(
+                                fmt(gy, step < 1 ? 1 : 0),
+                                Math.max(origin.x - 4, 18),
+                                p.y,
+                            );
+                        }
+                    }
+
+                    // Axis names
+                    ctx.font = "600 11px Inter, sans-serif";
+                    ctx.fillStyle = "rgba(255,255,255,0.42)";
+                    if (origin.y >= 0 && origin.y <= H) {
+                        ctx.textAlign = "right";
+                        ctx.textBaseline = "bottom";
+                        ctx.fillText("x", W - 6, Math.max(origin.y - 5, 14));
+                    }
+                    if (origin.x >= 0 && origin.x <= W) {
+                        ctx.textAlign = "left";
+                        ctx.textBaseline = "top";
+                        ctx.fillText("y", origin.x + 6, 8);
+                    }
+                }
+
+                function pickStep(span, px) {
+                    const cand = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+                    for (const c of cand) if (c * px >= 30) return c;
+                    return 200;
+                }
+
+                function drawDot(x, y, color, r, label, labelColor) {
+                    const p = toScreen(x, y);
+                    if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30)
+                        return;
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r || 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    if (label) {
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.textAlign = "left";
+                        ctx.textBaseline = "middle";
+                        const lx = p.x + (r || 5) + 6;
+                        const ly = p.y - (r || 5) - 4;
+                        ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                        ctx.lineWidth = 3.5;
+                        ctx.lineJoin = "round";
+                        ctx.strokeText(label, lx, ly);
+                        ctx.fillStyle = labelColor || color;
+                        ctx.fillText(label, lx, ly);
+                    }
+                    ctx.restore();
+                }
+
+                function drawSeg(x1, y1, x2, y2, color, width, dash) {
+                    const a = toScreen(x1, y1);
+                    const b = toScreen(x2, y2);
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width || 2;
+                    if (dash) ctx.setLineDash(dash);
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                /* ============================================================
+   CANVAS SIZE from getView — re-check W/H
+============================================================ */
+                function checkSize() {
+                    const r = cv.getBoundingClientRect();
+                    if (r.width !== W || r.height !== H) {
+                        resizeCanvas();
+                    }
+                }
+
+                /* ============================================================
+   DRAW — MODE DISPATCH
+============================================================ */
+                function draw() {
+                    checkSize();
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, W, H);
+                    const bg = ctx.createRadialGradient(
+                        W / 2,
+                        H / 2,
+                        0,
+                        W / 2,
+                        H / 2,
+                        Math.max(W, H) * 1.1,
+                    );
+                    bg.addColorStop(0, "rgba(20,30,45,0.15)");
+                    bg.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, W, H);
+
+                    drawGrid();
+
+                    if (state.mode === "circle") drawCircle();
+                    else if (state.mode === "ellipse") drawEllipse();
+                    else drawIntuition();
+                }
+
+                /* ============================================================
+   MODE 1 — CIRCLE
+============================================================ */
+                function drawCircle() {
+                    const { h, k, r, theta } = state.circle;
+                    if (r <= 0) return;
+
+                    const center = toScreen(h, k);
+                    const radPx = (r / (getView().xmax - getView().xmin)) * W;
+
+                    // Circle fill
+                    ctx.save();
+                    const grad = ctx.createRadialGradient(
+                        center.x,
+                        center.y,
+                        radPx * 0.7,
+                        center.x,
+                        center.y,
+                        radPx,
+                    );
+                    grad.addColorStop(0, "rgba(255,214,10,0.02)");
+                    grad.addColorStop(1, "rgba(255,214,10,0.10)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(center.x, center.y, radPx, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    // Circle stroke
+                    ctx.save();
+                    ctx.strokeStyle = "#ffd60a";
+                    ctx.lineWidth = 2.6;
+                    ctx.shadowColor = "#ffd60a";
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    ctx.arc(center.x, center.y, radPx, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Center + radius line to angle theta
+                    const px = h + r * Math.cos(theta);
+                    const py = k + r * Math.sin(theta);
+
+                    // Radius line
+                    drawSeg(h, k, px, py, "#00d4ff", 2.2, [6, 4]);
+                    // Tangent line at (px, py)
+                    // Tangent direction is perpendicular to radius: (-sin θ, cos θ)
+                    const tx1 = px - r * Math.sin(theta) * 2;
+                    const ty1 = py + r * Math.cos(theta) * 2;
+                    const tx2 = px + r * Math.sin(theta) * 2;
+                    const ty2 = py - r * Math.cos(theta) * 2;
+                    drawSeg(tx1, ty1, tx2, ty2, "#f472b6", 2.4);
+
+                    // Diameter (horizontal through center)
+                    drawSeg(
+                        h - r,
+                        k,
+                        h + r,
+                        k,
+                        "rgba(167,139,250,0.5)",
+                        1.5,
+                        [4, 4],
+                    );
+                    drawSeg(
+                        h,
+                        k - r,
+                        h,
+                        k + r,
+                        "rgba(167,139,250,0.5)",
+                        1.5,
+                        [4, 4],
+                    );
+
+                    // Dots
+                    drawDot(h, k, "#ffd60a", 6, `C(${fmt(h)}, ${fmt(k)})`);
+                    drawDot(
+                        px,
+                        py,
+                        "#f472b6",
+                        6,
+                        `P(${fmt(px)}, ${fmt(py)})`,
+                        "#f472b6",
+                    );
+                    drawDot(h + r, k, "#a78bfa", 4.5, null);
+                    drawDot(h - r, k, "#a78bfa", 4.5, null);
+                    drawDot(h, k + r, "#a78bfa", 4.5, null);
+                    drawDot(h, k - r, "#a78bfa", 4.5, null);
+
+                    // Radius label
+                    const midX = (h + px) / 2,
+                        midY = (k + py) / 2;
+                    const lblP = toScreen(midX, midY);
+                    ctx.save();
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 3.5;
+                    const t = "r = " + fmt(r);
+                    ctx.strokeText(t, lblP.x - 14, lblP.y - 10);
+                    ctx.fillStyle = "#00d4ff";
+                    ctx.fillText(t, lblP.x - 14, lblP.y - 10);
+                    ctx.restore();
+                }
+
+                /* ============================================================
+   MODE 2 — ELLIPSE
+============================================================ */
+                function drawEllipse() {
+                    const { h, k, a, b, theta } = state.ellipse;
+                    const majorIsHorizontal = a >= b;
+                    const A = Math.max(a, b);
+                    const B = Math.min(a, b);
+                    const c2 = A * A - B * B;
+                    const c = c2 > 0 ? Math.sqrt(c2) : 0;
+
+                    const v = getView();
+                    const center = toScreen(h, k);
+                    const aPx = (A / (v.xmax - v.xmin)) * W;
+                    const bPx = (B / (v.ymax - v.ymin)) * H;
+
+                    // Ellipse — horizontal (A is x-radius) or vertical
+                    ctx.save();
+                    const grad = ctx.createRadialGradient(
+                        center.x,
+                        center.y,
+                        Math.min(aPx, bPx) * 0.5,
+                        center.x,
+                        center.y,
+                        Math.max(aPx, bPx),
+                    );
+                    grad.addColorStop(0, "rgba(255,214,10,0.02)");
+                    grad.addColorStop(1, "rgba(255,214,10,0.10)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    if (majorIsHorizontal) {
+                        ctx.ellipse(
+                            center.x,
+                            center.y,
+                            aPx,
+                            bPx,
+                            0,
+                            0,
+                            Math.PI * 2,
+                        );
+                    } else {
+                        ctx.ellipse(
+                            center.x,
+                            center.y,
+                            bPx,
+                            aPx,
+                            0,
+                            0,
+                            Math.PI * 2,
+                        );
+                    }
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = "#ffd60a";
+                    ctx.lineWidth = 2.6;
+                    ctx.shadowColor = "#ffd60a";
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    if (majorIsHorizontal) {
+                        ctx.ellipse(
+                            center.x,
+                            center.y,
+                            aPx,
+                            bPx,
+                            0,
+                            0,
+                            Math.PI * 2,
+                        );
+                    } else {
+                        ctx.ellipse(
+                            center.x,
+                            center.y,
+                            bPx,
+                            aPx,
+                            0,
+                            0,
+                            Math.PI * 2,
+                        );
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Point P at parameter theta
+                    const px =
+                        h +
+                        A * Math.cos(theta) * (majorIsHorizontal ? 1 : 0) +
+                        B * Math.cos(theta) * (majorIsHorizontal ? 0 : 1);
+                    const py =
+                        k +
+                        B * Math.sin(theta) * (majorIsHorizontal ? 1 : 0) +
+                        A * Math.sin(theta) * (majorIsHorizontal ? 0 : 1);
+                    // Simplify:
+                    let Px, Py;
+                    if (majorIsHorizontal) {
+                        Px = h + A * Math.cos(theta);
+                        Py = k + B * Math.sin(theta);
+                    } else {
+                        Px = h + B * Math.cos(theta);
+                        Py = k + A * Math.sin(theta);
+                    }
+
+                    // Foci
+                    let F1, F2;
+                    if (majorIsHorizontal) {
+                        F1 = { x: h - c, y: k };
+                        F2 = { x: h + c, y: k };
+                    } else {
+                        F1 = { x: h, y: k - c };
+                        F2 = { x: h, y: k + c };
+                    }
+
+                    // Vertices (on major axis)
+                    let V1, V2;
+                    if (majorIsHorizontal) {
+                        V1 = { x: h - A, y: k };
+                        V2 = { x: h + A, y: k };
+                    } else {
+                        V1 = { x: h, y: k - A };
+                        V2 = { x: h, y: k + A };
+                    }
+
+                    // Co-vertices (on minor axis)
+                    let CV1, CV2;
+                    if (majorIsHorizontal) {
+                        CV1 = { x: h, y: k - B };
+                        CV2 = { x: h, y: k + B };
+                    } else {
+                        CV1 = { x: h - B, y: k };
+                        CV2 = { x: h + B, y: k };
+                    }
+
+                    // Major axis line (dashed purple)
+                    drawSeg(
+                        V1.x,
+                        V1.y,
+                        V2.x,
+                        V2.y,
+                        "rgba(167,139,250,0.55)",
+                        1.6,
+                        [5, 4],
+                    );
+                    // Minor axis line (dashed green)
+                    drawSeg(
+                        CV1.x,
+                        CV1.y,
+                        CV2.x,
+                        CV2.y,
+                        "rgba(74,222,128,0.55)",
+                        1.6,
+                        [5, 4],
+                    );
+
+                    // Tangents from P (perpendicular to radius won't work for ellipse — use the tangent formula)
+                    // Tangent to ellipse at (x₁,y₁): xx₁/a² + yy₁/b² = 1 (centered), or in centered form:
+                    // (x-h)(x₁-h)/A² + (y-k)(y₁-k)/B² = 1  (with A along x, B along y)
+                    // Slope of tangent = -((x₁-h)/A²) / ((y₁-k)/B²) * (B/A)² ... let's just compute numerically.
+                    const dx = majorIsHorizontal
+                        ? -A * Math.sin(theta)
+                        : -B * Math.sin(theta);
+                    const dy = majorIsHorizontal
+                        ? B * Math.cos(theta)
+                        : A * Math.cos(theta);
+                    const len = Math.hypot(dx, dy) || 1;
+                    const tx1 = Px - (dx / len) * Math.max(A, B) * 1.8;
+                    const ty1 = Py - (dy / len) * Math.max(A, B) * 1.8;
+                    const tx2 = Px + (dx / len) * Math.max(A, B) * 1.8;
+                    const ty2 = Py + (dy / len) * Math.max(A, B) * 1.8;
+                    drawSeg(tx1, ty1, tx2, ty2, "#f472b6", 2.4);
+
+                    // Dots
+                    drawDot(h, k, "#ffd60a", 6, `C`);
+                    drawDot(F1.x, F1.y, "#f43f5e", 6, `F₁`, "#f43f5e");
+                    drawDot(F2.x, F2.y, "#f43f5e", 6, `F₂`, "#f43f5e");
+                    drawDot(V1.x, V1.y, "#a78bfa", 5, null);
+                    drawDot(V2.x, V2.y, "#a78bfa", 5, null);
+                    drawDot(CV1.x, CV1.y, "#4ade80", 5, null);
+                    drawDot(CV2.x, CV2.y, "#4ade80", 5, null);
+                    drawDot(Px, Py, "#f472b6", 6, `P`, "#f472b6");
+
+                    // Axis labels
+                    const midMajPx = toScreen(
+                        (V1.x + V2.x) / 2,
+                        (V1.y + V2.y) / 2,
+                    );
+                    ctx.save();
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 3.5;
+                    const majLabel = "2a = " + fmt(2 * A);
+                    ctx.strokeText(majLabel, midMajPx.x, midMajPx.y - 18);
+                    ctx.fillStyle = "#a78bfa";
+                    ctx.fillText(majLabel, midMajPx.x, midMajPx.y - 18);
+                    const midMinPx = toScreen(
+                        (CV1.x + CV2.x) / 2,
+                        (CV1.y + CV2.y) / 2,
+                    );
+                    const minLabel = "2b = " + fmt(2 * B);
+                    ctx.strokeText(
+                        minLabel,
+                        midMinPx.x + (majorIsHorizontal ? 24 : 0),
+                        midMinPx.y + (majorIsHorizontal ? 0 : 20),
+                    );
+                    ctx.fillStyle = "#4ade80";
+                    ctx.fillText(
+                        minLabel,
+                        midMinPx.x + (majorIsHorizontal ? 24 : 0),
+                        midMinPx.y + (majorIsHorizontal ? 0 : 20),
+                    );
+                    ctx.restore();
+                }
+
+                /* ============================================================
+   MODE 3 — INTUITION
+   Ellipse as "circle stretched by moving foci apart"
+============================================================ */
+                function drawIntuition() {
+                    const { a, c, theta } = state.intuition;
+                    const b2 = a * a - c * c;
+                    const b = b2 > 0 ? Math.sqrt(b2) : 0;
+
+                    const v = getView();
+                    const center = toScreen(0, 0);
+                    const aPx = (a / (v.xmax - v.xmin)) * W;
+                    const bPx = (b / (v.ymax - v.ymin)) * H;
+
+                    // Ellipse
+                    ctx.save();
+                    const grad = ctx.createRadialGradient(
+                        center.x,
+                        center.y,
+                        Math.min(aPx, bPx) * 0.4,
+                        center.x,
+                        center.y,
+                        aPx,
+                    );
+                    grad.addColorStop(0, "rgba(255,214,10,0.02)");
+                    grad.addColorStop(1, "rgba(255,214,10,0.10)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        center.x,
+                        center.y,
+                        aPx,
+                        Math.max(bPx, 0.5),
+                        0,
+                        0,
+                        Math.PI * 2,
+                    );
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = "#ffd60a";
+                    ctx.lineWidth = 2.6;
+                    ctx.shadowColor = "#ffd60a";
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        center.x,
+                        center.y,
+                        aPx,
+                        Math.max(bPx, 0.5),
+                        0,
+                        0,
+                        Math.PI * 2,
+                    );
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Foci
+                    const F1 = { x: -c, y: 0 };
+                    const F2 = { x: c, y: 0 };
+
+                    // Point P at theta
+                    const Px = a * Math.cos(theta);
+                    const Py = b * Math.sin(theta);
+
+                    // Lines P → F1, P → F2
+                    drawSeg(Px, Py, F1.x, F1.y, "#f43f5e", 2.2, [5, 4]);
+                    drawSeg(Px, Py, F2.x, F2.y, "#f472b6", 2.2, [5, 4]);
+
+                    // Distance labels
+                    const r1 = Math.hypot(Px - F1.x, Py - F1.y);
+                    const r2 = Math.hypot(Px - F2.x, Py - F2.y);
+
+                    const mid1 = toScreen((Px + F1.x) / 2, (Py + F1.y) / 2);
+                    const mid2 = toScreen((Px + F2.x) / 2, (Py + F2.y) / 2);
+                    ctx.save();
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 3.5;
+                    const l1 = "r₁ = " + fmt(r1);
+                    const l2 = "r₂ = " + fmt(r2);
+                    ctx.strokeText(l1, mid1.x - 4, mid1.y - 14);
+                    ctx.fillStyle = "#f43f5e";
+                    ctx.fillText(l1, mid1.x - 4, mid1.y - 14);
+                    ctx.strokeText(l2, mid2.x + 4, mid2.y - 14);
+                    ctx.fillStyle = "#f472b6";
+                    ctx.fillText(l2, mid2.x + 4, mid2.y - 14);
+                    ctx.restore();
+
+                    // Dots
+                    drawDot(0, 0, "#ffd60a", 5, null);
+                    drawDot(F1.x, F1.y, "#f43f5e", 7, `F₁`, "#f43f5e");
+                    drawDot(F2.x, F2.y, "#f472b6", 7, `F₂`, "#f472b6");
+                    drawDot(Px, Py, "#00d4ff", 7, `P`, "#00d4ff");
+
+                    // Top label with constant r1+r2 = 2a
+                    ctx.save();
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    const label =
+                        "r₁ + r₂ = " +
+                        fmt(r1) +
+                        " + " +
+                        fmt(r2) +
+                        " = " +
+                        fmt(r1 + r2, 3) +
+                        "  (always 2a = " +
+                        fmt(2 * a) +
+                        ")";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(label, 14, 14);
+                    ctx.fillStyle = "#ffd60a";
+                    ctx.fillText(label, 14, 14);
+
+                    // Special message when c=0
+                    if (c < 0.02) {
+                        const msg =
+                            "c = 0  →  foci meet at center  →  perfect circle (e = 0)";
+                        ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                        ctx.strokeText(msg, 14, 34);
+                        ctx.fillStyle = "#00d4ff";
+                        ctx.fillText(msg, 14, 34);
+                    }
+                    ctx.restore();
+                }
+
+                /* ============================================================
+   DROPDOWN
+============================================================ */
+                const MODES = {
+                    circle: {
+                        label: "Circle",
+                        icon: "○",
+                        color: "#ffd60a",
+                        formula: "(x − h)² + (y − k)² = r²",
+                        desc: "Center, radius, tangent",
+                        preview: `<circle cx="28" cy="16" r="9" fill="none" stroke="#ffd60a" stroke-width="1.6"/><circle cx="28" cy="16" r="1.6" fill="#ffd60a"/>`,
+                    },
+                    ellipse: {
+                        label: "Ellipse",
+                        icon: "⬭",
+                        color: "#00d4ff",
+                        formula: "(x−h)²/a² + (y−k)²/b² = 1",
+                        desc: "Foci, axes, eccentricity",
+                        preview: `<ellipse cx="28" cy="16" rx="12" ry="7" fill="none" stroke="#00d4ff" stroke-width="1.6"/><circle cx="20" cy="16" r="1.3" fill="#f43f5e"/><circle cx="36" cy="16" r="1.3" fill="#f43f5e"/>`,
+                    },
+                    intuition: {
+                        label: "Intuition",
+                        icon: "F₁F₂",
+                        color: "#a78bfa",
+                        formula: "r₁ + r₂ = 2a (constant)",
+                        desc: "Why ellipse is a stretched circle",
+                        preview: `<ellipse cx="28" cy="16" rx="12" ry="7" fill="none" stroke="#a78bfa" stroke-width="1.6"/><circle cx="20" cy="16" r="1.5" fill="#f43f5e"/><circle cx="36" cy="16" r="1.5" fill="#f472b6"/><line x1="20" y1="16" x2="28" y2="8" stroke="#f43f5e" stroke-width="1" stroke-dasharray="1.5 1.5"/><line x1="36" y1="16" x2="28" y2="8" stroke="#f472b6" stroke-width="1" stroke-dasharray="1.5 1.5"/><circle cx="28" cy="8" r="1.5" fill="#00d4ff"/>`,
+                    },
+                };
+
+                const ddTrigger = $("ddTrigger");
+                const ddPanel = $("ddPanel");
+
+                function buildDropdown() {
+                    ddPanel.innerHTML = "";
+                    Object.entries(MODES).forEach(([id, m]) => {
+                        const btn = document.createElement("button");
+                        btn.className =
+                            "dd-option" + (state.mode === id ? " active" : "");
+                        btn.dataset.mode = id;
+                        btn.innerHTML = `
+      <div class="dd-opt-icon" style="color:${m.color};border-color:${m.color}44">${m.icon}</div>
+      <div class="dd-opt-preview">
+        <svg viewBox="0 0 56 32">${m.preview}</svg>
+      </div>
+      <div class="dd-opt-text">
+        <div class="dd-opt-label">${m.label}</div>
+        <div class="dd-opt-formula">${m.formula}</div>
+      </div>
+    `;
+                        btn.addEventListener("click", () => {
+                            if (state.mode === id) {
+                                closeDropdown();
+                                return;
+                            }
+                            selectMode(id);
+                            closeDropdown();
+                        });
+                        ddPanel.appendChild(btn);
+                    });
+                }
+
+                function updateTriggerUI() {
+                    const m = MODES[state.mode];
+                    $("ddIcon").textContent = m.icon;
+                    $("ddIcon").style.color = m.color;
+                    $("ddIcon").style.borderColor = m.color + "44";
+                    $("ddIcon").style.background = m.color + "14";
+                    $("ddLabel").textContent = m.label;
+                    $("ddFormula").textContent = m.formula;
+                }
+
+                function openDropdown() {
+                    ddPanel.classList.add("open");
+                    ddTrigger.classList.add("open");
+                    ddTrigger.setAttribute("aria-expanded", "true");
+                }
+                function closeDropdown() {
+                    ddPanel.classList.remove("open");
+                    ddTrigger.classList.remove("open");
+                    ddTrigger.setAttribute("aria-expanded", "false");
+                }
+                function toggleDropdown() {
+                    if (ddPanel.classList.contains("open")) closeDropdown();
+                    else {
+                        openDropdown();
+                        Sound.click();
+                    }
+                }
+                ddTrigger.addEventListener("click", toggleDropdown);
+                document.addEventListener("click", (e) => {
+                    if (!e.target.closest(".dropdown-wrap")) closeDropdown();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape") closeDropdown();
+                });
+
+                function selectMode(mode) {
+                    state.mode = mode;
+                    updateTriggerUI();
+                    buildDropdown();
+                    buildSidebar();
+                    autoFit();
+                    draw();
+                    save();
+                    Sound.pop();
+                }
+
+                /* ============================================================
+   SIDEBAR
+============================================================ */
+                function buildSidebar() {
+                    const box = $("sidebar");
+                    box.innerHTML = "";
+
+                    if (state.mode === "circle") {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>Parameters</h2>
+        <div class="sl">
+          <label>Center h <b>${fmt(state.circle.h)}</b></label>
+          <input type="range" id="cH" min="-8" max="8" step="0.1" value="${state.circle.h}">
+        </div>
+        <div class="sl">
+          <label>Center k <b>${fmt(state.circle.k)}</b></label>
+          <input type="range" id="cK" min="-8" max="8" step="0.1" value="${state.circle.k}">
+        </div>
+        <div class="sl">
+          <label>Radius r <b>${fmt(state.circle.r)}</b></label>
+          <input type="range" id="cR" min="0.5" max="8" step="0.1" value="${state.circle.r}">
+        </div>
+        <div class="sl">
+          <label>Point angle θ° <b>${fmt((state.circle.theta * 180) / Math.PI, 0)}</b></label>
+          <input type="range" id="cTh" min="0" max="360" step="1" value="${(state.circle.theta * 180) / Math.PI}">
+          <div class="hint">Moves P on the circle · tangent rotates with it</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Equation</h2>
+        <div class="formula" id="circleEq"></div>
+      </div>
+      <div class="card">
+        <h2>Measurements</h2>
+        <div class="live-grid" id="circleOut"></div>
+      </div>
+      <div class="card">
+        <h2>Tangent at P</h2>
+        <div class="formula" id="circleTan"></div>
+      </div>
+    `;
+                        $("cH").addEventListener("input", (e) => {
+                            state.circle.h = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.circle.h);
+                            autoFit();
+                            updateCircle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("cK").addEventListener("input", (e) => {
+                            state.circle.k = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.circle.k);
+                            autoFit();
+                            updateCircle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("cR").addEventListener("input", (e) => {
+                            state.circle.r = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.circle.r);
+                            autoFit();
+                            updateCircle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("cTh").addEventListener("input", (e) => {
+                            state.circle.theta =
+                                (+e.target.value * Math.PI) / 180;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(+e.target.value, 0);
+                            updateCircle();
+                            Sound.tick();
+                            save();
+                        });
+                        updateCircle();
+                    } else if (state.mode === "ellipse") {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>Parameters</h2>
+        <div class="sl">
+          <label>Center h <b>${fmt(state.ellipse.h)}</b></label>
+          <input type="range" id="eH" min="-6" max="6" step="0.1" value="${state.ellipse.h}">
+        </div>
+        <div class="sl">
+          <label>Center k <b>${fmt(state.ellipse.k)}</b></label>
+          <input type="range" id="eK" min="-6" max="6" step="0.1" value="${state.ellipse.k}">
+        </div>
+        <div class="sl">
+          <label>Semi-axis a <b>${fmt(state.ellipse.a)}</b></label>
+          <input type="range" id="eA" min="0.5" max="6" step="0.1" value="${state.ellipse.a}">
+        </div>
+        <div class="sl">
+          <label>Semi-axis b <b>${fmt(state.ellipse.b)}</b></label>
+          <input type="range" id="eB" min="0.5" max="6" step="0.1" value="${state.ellipse.b}">
+        </div>
+        <div class="sl">
+          <label>Point angle θ° <b>${fmt((state.ellipse.theta * 180) / Math.PI, 0)}</b></label>
+          <input type="range" id="eTh" min="0" max="360" step="1" value="${(state.ellipse.theta * 180) / Math.PI}">
+        </div>
+      </div>
+      <div class="card">
+        <h2>Equation</h2>
+        <div class="formula" id="ellipseEq"></div>
+      </div>
+      <div class="card">
+        <h2>Measurements</h2>
+        <div class="live-grid" id="ellipseOut"></div>
+      </div>
+      <div class="card">
+        <h2>Tangent at P</h2>
+        <div class="formula" id="ellipseTan"></div>
+      </div>
+    `;
+                        const upd = () => {
+                            autoFit();
+                            updateEllipse();
+                            Sound.tick();
+                            save();
+                        };
+                        $("eH").addEventListener("input", (e) => {
+                            state.ellipse.h = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.ellipse.h);
+                            upd();
+                        });
+                        $("eK").addEventListener("input", (e) => {
+                            state.ellipse.k = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.ellipse.k);
+                            upd();
+                        });
+                        $("eA").addEventListener("input", (e) => {
+                            state.ellipse.a = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.ellipse.a);
+                            upd();
+                        });
+                        $("eB").addEventListener("input", (e) => {
+                            state.ellipse.b = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.ellipse.b);
+                            upd();
+                        });
+                        $("eTh").addEventListener("input", (e) => {
+                            state.ellipse.theta =
+                                (+e.target.value * Math.PI) / 180;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(+e.target.value, 0);
+                            updateEllipse();
+                            Sound.tick();
+                            save();
+                        });
+                        updateEllipse();
+                    } else {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>Slide the foci</h2>
+        <div class="sl">
+          <label>Fixed length a <b>${fmt(state.intuition.a)}</b></label>
+          <input type="range" id="iA" min="1.5" max="5" step="0.1" value="${state.intuition.a}">
+          <div class="hint">Every point on the curve has r₁ + r₂ = 2a</div>
+        </div>
+        <div class="sl">
+          <label>Focal distance c <b>${fmt(state.intuition.c)}</b></label>
+          <input type="range" id="iC" min="0" max="${(state.intuition.a * 0.95).toFixed(2)}" step="0.02" value="${state.intuition.c}">
+          <div class="hint" id="iChint">c = 0 → foci meet → circle</div>
+        </div>
+        <div class="sl">
+          <label>Point angle θ° <b>${fmt((state.intuition.theta * 180) / Math.PI, 0)}</b></label>
+          <input type="range" id="iTh" min="0" max="360" step="1" value="${(state.intuition.theta * 180) / Math.PI}">
+          <div class="hint">Moves P along the ellipse</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Why is it an ellipse?</h2>
+        <div class="formula">
+          An <b>ellipse</b> is the set of all points P where<br>
+          <span class="pu">d(P, F₁) + d(P, F₂) = 2a</span><br>
+          <span style="color:rgba(255,255,255,0.55)">(a constant — twice the semi-major axis)</span>
+        </div>
+        <div class="formula" style="margin-top:8px">
+          <b>When c → 0:</b> both foci sit at the center.<br>
+          Then r₁ = r₂ = a, so every point is exactly a away from the center.<br>
+          <span class="cy">That's a circle!</span> A circle is just an ellipse with e = 0.
+        </div>
+      </div>
+      <div class="card">
+        <h2>Live values</h2>
+        <div class="live-grid" id="intOut"></div>
+      </div>
+    `;
+                        $("iA").addEventListener("input", (e) => {
+                            state.intuition.a = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.intuition.a);
+                            // Re-clamp c
+                            if (state.intuition.c > state.intuition.a * 0.95) {
+                                state.intuition.c = +(
+                                    state.intuition.a * 0.95
+                                ).toFixed(2);
+                                const slC = $("iC");
+                                slC.value = state.intuition.c;
+                                slC.parentElement.querySelector(
+                                    "label b",
+                                ).textContent = fmt(state.intuition.c);
+                            }
+                            const slC = $("iC");
+                            slC.max = (state.intuition.a * 0.95).toFixed(2);
+                            autoFit();
+                            updateIntuition();
+                            Sound.tick();
+                            save();
+                        });
+                        $("iC").addEventListener("input", (e) => {
+                            state.intuition.c = +e.target.value;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.intuition.c);
+                            updateIntuition();
+                            Sound.tick();
+                            save();
+                        });
+                        $("iTh").addEventListener("input", (e) => {
+                            state.intuition.theta =
+                                (+e.target.value * Math.PI) / 180;
+                            e.target.parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(+e.target.value, 0);
+                            updateIntuition();
+                            Sound.tick();
+                            save();
+                        });
+                        updateIntuition();
+                    }
+                }
+
+                /* ============================================================
+   UPDATE — CIRCLE
+============================================================ */
+                function updateCircle() {
+                    const { h, k, r, theta } = state.circle;
+                    const px = h + r * Math.cos(theta);
+                    const py = k + r * Math.sin(theta);
+
+                    // Equations
+                    const hStr =
+                        h === 0
+                            ? "x²"
+                            : `(x ${h > 0 ? "−" : "+"} ${fmt(Math.abs(h))})²`;
+                    const kStr =
+                        k === 0
+                            ? "y²"
+                            : `(y ${k > 0 ? "−" : "+"} ${fmt(Math.abs(k))})²`;
+                    const rSq = r * r;
+                    $("circleEq").innerHTML = `
+    <div><b>Standard form</b></div>
+    <div>${hStr} + ${kStr} = <b>${fmt(rSq)}</b></div>
+    <div style="margin-top:8px"><b>General form</b></div>
+    <div>x² + y² ${h !== 0 ? `${h > 0 ? "−" : "+"} ${fmt(2 * Math.abs(h))}x ` : ""}${k !== 0 ? `${k > 0 ? "−" : "+"} ${fmt(2 * Math.abs(k))}y ` : ""}= ${fmt(rSq - h * h - k * k)}</div>
+  `;
+
+                    // Measurements
+                    $("circleOut").innerHTML = `
+    <div class="live-row pt"><span>Center (h, k)</span><b>(${fmt(h)}, ${fmt(k)})</b></div>
+    <div class="live-row cy"><span>Radius r</span><b>${fmt(r)}</b></div>
+    <div class="live-row"><span>Diameter</span><b>${fmt(2 * r)}</b></div>
+    <div class="live-row gr"><span>Circumference 2πr</span><b>${fmt(2 * Math.PI * r, 3)}</b></div>
+    <div class="live-row pu"><span>Area πr²</span><b>${fmt(Math.PI * r * r, 3)}</b></div>
+  `;
+
+                    // Tangent line at P
+                    // (x₁-h)(x-h) + (y₁-k)(y-k) = r²
+                    const x1 = px - h,
+                        y1 = py - k;
+                    // Expand: x1*x - x1*h + y1*y - y1*k = r² - x1*h - y1*k
+                    // x1*x + y1*y = r² + x1*h + y1*k
+                    // Actually careful with signs. Let's do it directly:
+                    const A = x1; // coefficient of x
+                    const B = y1; // coefficient of y
+                    const C = r * r + x1 * h + y1 * k; // RHS before shifting center
+                    // Actually (x1)(x-h) + (y1)(y-k) = r²
+                    // x1*x - x1*h + y1*y - y1*k = r²
+                    // x1*x + y1*y = r² + x1*h + y1*k
+                    const rhs = r * r + x1 * h + y1 * k;
+                    $("circleTan").innerHTML = `
+    <div><b>Point P</b> &nbsp; (${fmt(px)}, ${fmt(py)})</div>
+    <div style="margin-top:6px"><b>Point form</b></div>
+    <div>(${fmt(x1)})(x ${h >= 0 ? "−" : "+"} ${fmt(Math.abs(h))}) + (${fmt(y1)})(y ${k >= 0 ? "−" : "+"} ${fmt(Math.abs(k))}) = ${fmt(r * r)}</div>
+    <div style="margin-top:6px"><b>Expanded</b></div>
+    <div>${fmt(A)}x ${B >= 0 ? "+" : "−"} ${fmt(Math.abs(B))}y = <span class="cy">${fmt(rhs)}</span></div>
+    <div style="margin-top:6px;color:rgba(255,255,255,0.5)">Slope of radius = ${Math.abs(Math.cos(theta)) < 1e-6 ? "undefined (vertical)" : fmt(Math.tan(theta))}</div>
+    <div style="color:rgba(255,255,255,0.5)">Slope of tangent = ${Math.abs(Math.sin(theta)) < 1e-6 ? "undefined" : fmt(-Math.cos(theta) / Math.sin(theta))}</div>
+  `;
+                    draw();
+                }
+
+                /* ============================================================
+   UPDATE — ELLIPSE
+============================================================ */
+                function updateEllipse() {
+                    const { h, k, a, b, theta } = state.ellipse;
+                    const majorIsHorizontal = a >= b;
+                    const A = Math.max(a, b);
+                    const B = Math.min(a, b);
+                    const c2 = A * A - B * B;
+                    const c = c2 > 0 ? Math.sqrt(c2) : 0;
+                    const ecc = c / A;
+
+                    // Point P
+                    let Px, Py;
+                    if (majorIsHorizontal) {
+                        Px = h + A * Math.cos(theta);
+                        Py = k + B * Math.sin(theta);
+                    } else {
+                        Px = h + B * Math.cos(theta);
+                        Py = k + A * Math.sin(theta);
+                    }
+
+                    // Foci
+                    let F1, F2;
+                    if (majorIsHorizontal) {
+                        F1 = { x: h - c, y: k };
+                        F2 = { x: h + c, y: k };
+                    } else {
+                        F1 = { x: h, y: k - c };
+                        F2 = { x: h, y: k + c };
+                    }
+
+                    // Equation
+                    const aStr = majorIsHorizontal ? "a" : "b";
+                    const bStr = majorIsHorizontal ? "b" : "a";
+                    const hStr =
+                        h === 0
+                            ? "x²"
+                            : `(x ${h > 0 ? "−" : "+"} ${fmt(Math.abs(h))})²`;
+                    const kStr =
+                        k === 0
+                            ? "y²"
+                            : `(y ${k > 0 ? "−" : "+"} ${fmt(Math.abs(k))})²`;
+                    $("ellipseEq").innerHTML = `
+    <div><b>Standard form${majorIsHorizontal ? " (horizontal major axis)" : " (vertical major axis)"}</b></div>
+    <div>${hStr}/${fmt(A * A)} + ${kStr}/${fmt(B * B)} = 1</div>
+    <div style="margin-top:6px;color:rgba(255,255,255,0.55)">
+      ${majorIsHorizontal ? "b &lt; a → major axis along x" : "a &lt; b → major axis along y"}
+    </div>
+  `;
+
+                    $("ellipseOut").innerHTML = `
+    <div class="live-row pt"><span>Semi-major a</span><b>${fmt(A)}</b></div>
+    <div class="live-row cy"><span>Semi-minor b</span><b>${fmt(B)}</b></div>
+    <div class="live-row pu"><span>Focal distance c = √(a²−b²)</span><b>${fmt(c)}</b></div>
+    <div class="live-row rd"><span>Eccentricity e = c/a</span><b>${fmt(ecc, 3)}</b></div>
+    <div class="live-row gr"><span>Latus rectum 2b²/a</span><b>${fmt((2 * B * B) / A, 3)}</b></div>
+    <div class="live-row"><span>Foci</span><b>(${fmt(F1.x)}, ${fmt(F1.y)}), (${fmt(F2.x)}, ${fmt(F2.y)})</b></div>
+    <div class="live-row"><span>Area πab</span><b>${fmt(Math.PI * A * B, 3)}</b></div>
+  `;
+
+                    // Tangent at P: (x₁-h)(x-h)/A² + (y₁-k)(y-k)/B² = 1
+                    const x1 = (majorIsHorizontal ? A : B) * Math.cos(theta);
+                    const y1 = (majorIsHorizontal ? B : A) * Math.sin(theta);
+                    const Acoef = majorIsHorizontal ? A : B;
+                    const Bcoef = majorIsHorizontal ? B : A;
+                    // (x1)(x-h)/Acoef² + (y1)(y-k)/Bcoef² = 1
+                    // Expand: (x1/Acoef²)*x - (x1*h/Acoef²) + (y1/Bcoef²)*y - (y1*k/Bcoef²) = 1
+                    // (x1/Acoef²)*x + (y1/Bcoef²)*y = 1 + (x1*h/Acoef²) + (y1*k/Bcoef²)
+                    const cx_ = x1 / (Acoef * Acoef);
+                    const cy_ = y1 / (Bcoef * Bcoef);
+                    const rhs =
+                        1 +
+                        (x1 * h) / (Acoef * Acoef) +
+                        (y1 * k) / (Bcoef * Bcoef);
+                    $("ellipseTan").innerHTML = `
+    <div><b>Point P</b> &nbsp; (${fmt(Px)}, ${fmt(Py)})</div>
+    <div style="margin-top:6px"><b>Point form</b></div>
+    <div>(${fmt(x1)})(x−${fmt(h)})/${fmt(Acoef * Acoef)} + (${fmt(y1)})(y−${fmt(k)})/${fmt(Bcoef * Bcoef)} = 1</div>
+    <div style="margin-top:6px"><b>Expanded</b></div>
+    <div>${fmt(cx_)}x + ${fmt(cy_)}y = <span class="cy">${fmt(rhs, 4)}</span></div>
+    <div style="margin-top:6px;color:rgba(255,255,255,0.5)">r₁ + r₂ at P = ${fmt(Math.hypot(Px - F1.x, Py - F1.y) + Math.hypot(Px - F2.x, Py - F2.y), 4)} = 2a</div>
+  `;
+                    draw();
+                }
+
+                /* ============================================================
+   UPDATE — INTUITION
+============================================================ */
+                function updateIntuition() {
+                    const { a, c, theta } = state.intuition;
+                    const b2 = a * a - c * c;
+                    const b = b2 > 0 ? Math.sqrt(b2) : 0;
+                    const ecc = a > 0 ? c / a : 0;
+
+                    const Px = a * Math.cos(theta);
+                    const Py = b * Math.sin(theta);
+                    const r1 = Math.hypot(Px + c, Py);
+                    const r2 = Math.hypot(Px - c, Py);
+
+                    // Hint text
+                    const hint = $("iChint");
+                    if (hint) {
+                        if (c < 0.02)
+                            hint.textContent =
+                                "✓ c = 0 → perfect circle (e = 0)";
+                        else if (c > a * 0.85)
+                            hint.textContent = "Flattened ellipse (e ≈ 1)";
+                        else hint.textContent = "Sliding foci apart → ellipse";
+                    }
+
+                    $("intOut").innerHTML = `
+    <div class="live-row pt"><span>r₁ = d(P, F₁)</span><b>${fmt(r1, 3)}</b></div>
+    <div class="live-row pk"><span>r₂ = d(P, F₂)</span><b>${fmt(r2, 3)}</b></div>
+    <div class="live-row gr"><span>r₁ + r₂</span><b>${fmt(r1 + r2, 3)}</b></div>
+    <div class="live-row cy"><span>2a (constant)</span><b>${fmt(2 * a, 3)}</b></div>
+    <div class="live-row"><span>Semi-minor b = √(a²−c²)</span><b>${fmt(b, 3)}</b></div>
+    <div class="live-row pu"><span>Eccentricity e = c/a</span><b>${fmt(ecc, 3)}</b></div>
+  `;
+                    draw();
+                }
+
+                /* ============================================================
+   POINTER DRAG FOR INTUITION POINT
+============================================================ */
+                let dragPoint = false;
+                cv.addEventListener("pointerdown", (e) => {
+                    if (state.mode !== "intuition") return;
+                    e.preventDefault();
+                    dragPoint = true;
+                    updateThetaFromPointer(e);
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+                cv.addEventListener("pointermove", (e) => {
+                    if (!dragPoint || state.mode !== "intuition") return;
+                    e.preventDefault();
+                    updateThetaFromPointer(e);
+                });
+                function endDragPointer(e) {
+                    dragPoint = false;
+                    try {
+                        cv.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+                }
+                cv.addEventListener("pointerup", endDragPointer);
+                cv.addEventListener("pointercancel", endDragPointer);
+                function updateThetaFromPointer(e) {
+                    const r = cv.getBoundingClientRect();
+                    const mx = e.clientX - r.left;
+                    const my = e.clientY - r.top;
+                    const w = fromScreen(mx, my);
+                    const { a, c } = state.intuition;
+                    const b2 = a * a - c * c;
+                    const b = b2 > 0 ? Math.sqrt(b2) : 0;
+                    // Angle of click from origin
+                    let th = Math.atan2(b > 0 ? w.y / b : 0, w.x / a);
+                    state.intuition.theta = th;
+                    const slTh = $("iTh");
+                    if (slTh) {
+                        const deg = ((th * 180) / Math.PI + 360) % 360;
+                        slTh.value = deg.toFixed(0);
+                        slTh.parentElement.querySelector(
+                            "label b",
+                        ).textContent = fmt(deg, 0);
+                    }
+                    updateIntuition();
+                    Sound.tick();
+                    save();
+                }
+
+                /* ============================================================
+   PAN / ZOOM
+============================================================ */
+                let pointers = new Map();
+                let panState = null;
+                let pinchState = null;
+                function rectOf() {
+                    return cv.getBoundingClientRect();
+                }
+
+                cv.addEventListener("pointerdown", (e) => {
+                    if (state.mode === "intuition" && e.target === cv) {
+                        // handled above for point drag
+                        // Check if click was near ellipse (drag point) or empty space (pan)
+                        const r = rectOf();
+                        const mx = e.clientX - r.left;
+                        const my = e.clientY - r.top;
+                        const w = fromScreen(mx, my);
+                        const { a, c } = state.intuition;
+                        const b2 = a * a - c * c;
+                        const b = b2 > 0 ? Math.sqrt(b2) : 0;
+                        const onCurve =
+                            Math.abs(
+                                (w.x * w.x) / (a * a) +
+                                    (w.y * w.y) / (b * b) -
+                                    1,
+                            ) < 0.15;
+                        if (onCurve) return; // already handled above
+                    }
+                    // Pan
+                    const r = rectOf();
+                    const mx = e.clientX - r.left;
+                    const my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                    if (pointers.size === 2) {
+                        panState = null;
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        pinchState = { dist, view: { ...state.view } };
+                    } else if (pointers.size === 1) {
+                        panState = {
+                            startX: mx,
+                            startY: my,
+                            view: { ...state.view },
+                            moved: false,
+                        };
+                    }
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    if (!pointers.has(e.pointerId)) return;
+                    e.preventDefault();
+                    const r = rectOf();
+                    const mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+                    if (pointers.size === 2 && pinchState) {
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        state.view.spanY = Math.max(
+                            2,
+                            Math.min(
+                                50,
+                                (pinchState.view.spanY * pinchState.dist) /
+                                    dist,
+                            ),
+                        );
+                        draw();
+                        return;
+                    }
+                    if (panState) {
+                        const dx = mx - panState.startX;
+                        const dy = my - panState.startY;
+                        if (!panState.moved && Math.hypot(dx, dy) > 3)
+                            panState.moved = true;
+                        if (!panState.moved) return;
+                        const v = getView();
+                        const unitsPerPx = (v.xmax - v.xmin) / W;
+                        state.view.cx = panState.view.cx - dx * unitsPerPx;
+                        state.view.cy = panState.view.cy + dy * unitsPerPx;
+                        draw();
+                    }
+                });
+                function endPointer(e) {
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchState = null;
+                    if (pointers.size === 0) panState = null;
+                }
+                cv.addEventListener("pointerup", endPointer);
+                cv.addEventListener("pointercancel", endPointer);
+
+                cv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        const factor = e.deltaY > 0 ? 1.12 : 0.89;
+                        state.view.spanY = Math.max(
+                            2,
+                            Math.min(50, state.view.spanY * factor),
+                        );
+                        draw();
+                    },
+                    { passive: false },
+                );
+
+                /* ============================================================
+   FULLSCREEN + "/"
+============================================================ */
+                $("fsBtn").addEventListener("click", () => {
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    Sound.click();
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                        else
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        Sound.click();
+                    }
+                    if (e.key === "Escape" && document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                });
+
+                /* ============================================================
+   INIT
+============================================================ */
+                buildDropdown();
+                updateTriggerUI();
+                buildSidebar();
+                resizeCanvas();
+            })();
+        </script>
+    </body>
+</html>

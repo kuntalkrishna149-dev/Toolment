@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Sequences & Series</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <style>
+            :root {
+                --bg: #000;
+                --c1: #04060c;
+                --c2: #0a1120;
+                --ln: rgba(255, 214, 10, 0.18);
+                --lh: #ffd60a;
+                --tx: #f5f7fc;
+                --mu: #6e7d99;
+                --b: #60a5fa;
+                --b2: #38bdf8;
+                --y: #ffd60a;
+                --pk: #f472b6;
+                --pu: #a78bfa;
+                --gr: #4ade80;
+                color-scheme: dark;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                scroll-padding-top: env(safe-area-inset-top, 0px);
+                background: var(--bg);
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--tx);
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0 0 auto;
+                height: 440px;
+                pointer-events: none;
+                background:
+                    radial-gradient(
+                        60% 100% at 50% 0,
+                        rgba(255, 214, 10, 0.1),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        50% 90% at 15% 20%,
+                        rgba(37, 99, 235, 0.06),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        50% 90% at 85% 15%,
+                        rgba(56, 189, 248, 0.05),
+                        transparent 70%
+                    );
+            }
+            svg {
+                display: block;
+            }
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+            .shell {
+                position: relative;
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 16px;
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+            }
+            .logo {
+                width: 40px;
+                height: 40px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 10px rgba(255, 214, 10, 0.45));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 17px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 12px;
+            }
+            .hr {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            kbd {
+                font:
+                    600 12px "JetBrains Mono",
+                    monospace;
+                background: var(--c2);
+                border: 1px solid var(--ln);
+                border-bottom-width: 3px;
+                border-radius: 7px;
+                padding: 1px 7px;
+                color: var(--y);
+            }
+            .kh {
+                color: var(--mu);
+                font-size: 12px;
+            }
+            .seg {
+                display: flex;
+                gap: 3px;
+                background: var(--c1);
+                border: 1px solid var(--ln);
+                padding: 4px;
+                border-radius: 16px;
+            }
+            .seg a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                padding: 8px 16px;
+                border-radius: 12px;
+                color: var(--mu);
+                font-weight: 600;
+                font-size: 13px;
+                transition: 0.15s;
+                cursor: pointer;
+                user-select: none;
+            }
+            .seg a:hover {
+                color: var(--tx);
+            }
+            .seg a[aria-current="page"] {
+                background: var(--y);
+                color: #000;
+                box-shadow: 0 6px 18px -6px var(--y);
+            }
+            .ic {
+                width: 17px;
+                height: 17px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+            @media (max-width: 700px) {
+                .kh {
+                    display: none;
+                }
+            }
+            @media (max-width: 560px) {
+                .hr {
+                    width: 100%;
+                }
+                .seg {
+                    width: 100%;
+                }
+                .seg a {
+                    flex: 1;
+                    padding: 8px 6px;
+                    font-size: 12px;
+                }
+            }
+            .bento {
+                display: grid;
+                grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+                gap: 26px;
+                align-items: start;
+            }
+            .col {
+                display: flex;
+                flex-direction: column;
+                gap: 26px;
+                min-width: 0;
+            }
+            @media (min-width: 901px) {
+                .col.l {
+                    position: sticky;
+                    top: 12px;
+                }
+            }
+            @media (max-width: 900px) {
+                .bento {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+            }
+            .card {
+                border-top: 1px solid var(--ln);
+                padding: 22px 0 0;
+                min-width: 0;
+            }
+            .stage {
+                border-top: 0;
+                padding-top: 0;
+            }
+            @media (max-width: 560px) {
+                .shell {
+                    padding: 12px;
+                }
+            }
+            h2 {
+                margin: 0 0 4px;
+                font-size: 15px;
+                font-weight: 700;
+            }
+            .mu {
+                color: var(--mu);
+            }
+            .sm {
+                font-size: 12.5px;
+            }
+            .stage .hd {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 10px;
+                flex-wrap: wrap;
+            }
+            canvas.cv {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 4/3;
+                border-radius: 16px;
+                background: var(--c1);
+                border: 1px solid var(--ln);
+                display: block;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-tap-highlight-color: transparent;
+            }
+            body.nos {
+                overflow: hidden !important;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos .col.l {
+                position: static !important;
+            }
+            .stage.full {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                z-index: 999999 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                border: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                background: var(--bg) !important;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 16px
+                    calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+                animation: pop 0.25s ease both;
+                max-width: none !important;
+                max-height: none !important;
+                overflow: hidden !important;
+            }
+            .stage.full canvas.cv {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                height: 100% !important;
+                width: 100% !important;
+                aspect-ratio: auto !important;
+            }
+            @keyframes pop {
+                from {
+                    opacity: 0;
+                    transform: scale(0.97);
+                }
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
+            }
+            .btn {
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                border: 1px solid var(--ln);
+                background: var(--c2);
+                color: var(--tx);
+                border-radius: 12px;
+                padding: 9px 11px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                transition: 0.15s;
+            }
+            .btn:hover {
+                border-color: var(--lh);
+            }
+            .btn:active {
+                transform: scale(0.96);
+            }
+            .btn.p {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+            }
+            .btn.p:hover {
+                background: #fff;
+                border-color: #fff;
+            }
+            .chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 10px;
+            }
+            .sl {
+                margin-top: 14px;
+            }
+            .sl:first-child {
+                margin-top: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                font-weight: 600;
+                font-size: 13px;
+                align-items: baseline;
+                gap: 8px;
+                color: var(--tx);
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 14px;
+                font-weight: 700;
+            }
+            .sl .row {
+                display: grid;
+                grid-template-columns: 44px 1fr 80px;
+                gap: 8px;
+                align-items: center;
+                margin-top: 6px;
+            }
+            .sl .row > span {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                color: var(--mu);
+            }
+            .sl input[type="number"] {
+                width: 80px;
+                text-align: right;
+                background: var(--c2);
+                border: 1px solid var(--ln);
+                color: var(--y);
+                border-radius: 8px;
+                padding: 6px 8px;
+                font: inherit;
+                font-size: 12.5px;
+                font-family: "JetBrains Mono", monospace;
+                outline: none;
+                font-weight: 600;
+            }
+            .sl input[type="number"]:focus {
+                border-color: var(--y);
+                box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.2);
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 8px 0 0;
+                height: 24px;
+                cursor: pointer;
+            }
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+                border-radius: 6px;
+            }
+            .eq {
+                background: var(--c1);
+                border: 1px solid var(--ln);
+                border-radius: 14px;
+                padding: 10px 12px;
+                margin-top: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                color: var(--mu);
+                line-height: 1.8;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .eq b {
+                color: var(--y);
+                font-weight: 700;
+            }
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 12px;
+                padding: 20px 0 8px;
+            }
+            a:focus-visible,
+            .btn:focus-visible,
+            .seg a:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+            }
+            .fchip {
+                display: none;
+            }
+            .stage.full .fchip {
+                display: inline-flex;
+            }
+            /* toast */
+            .toast {
+                position: fixed;
+                left: 50%;
+                bottom: 22px;
+                transform: translate(-50%, 20px);
+                background: var(--c2);
+                border: 1px solid var(--y);
+                color: var(--y);
+                padding: 10px 16px;
+                border-radius: 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                opacity: 0;
+                pointer-events: none;
+                transition:
+                    opacity 0.2s,
+                    transform 0.2s;
+                z-index: 99999;
+                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+            }
+            .toast.show {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <a class="brand" href="#" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div><b>TOOLMENT</b><small>by Vinay Kuntal</small></div>
+                </a>
+                <div class="hr">
+                    <span class="kh"><kbd>/</kbd> full screen</span>
+                    <nav class="seg" id="nav">
+                        <a data-mode="ap" aria-current="page">
+                            <svg class="ic" viewBox="0 0 24 24">
+                                <path d="M3 18l6-6 6 6M3 12h18" /></svg
+                            >AP</a
+                        >
+                        <a data-mode="gp">
+                            <svg class="ic" viewBox="0 0 24 24">
+                                <path d="M3 20c6 0 8-4 8-8s2-8 8-8" /></svg
+                            >GP</a
+                        >
+                    </nav>
+                </div>
+            </header>
+
+            <div class="bento">
+                <div class="col l">
+                    <section class="card stage">
+                        <div class="hd">
+                            <div>
+                                <h2 id="stageTitle">Arithmetic Progression</h2>
+                                <span class="mu sm" id="stageHint"
+                                    >Bars = terms aₙ · curve = partial sum
+                                    Sₙ</span
+                                >
+                            </div>
+                            <button class="btn fchip" aria-hidden="true">
+                                Full view
+                            </button>
+                            <button class="btn" data-fv>
+                                <svg class="ic" viewBox="0 0 24 24">
+                                    <path
+                                        d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                                    /></svg
+                                ><span>Full view</span>
+                            </button>
+                        </div>
+                        <canvas
+                            class="cv"
+                            id="cv"
+                            aria-label="Terms as bars and partial sums as a curve"
+                        ></canvas>
+                    </section>
+                </div>
+
+                <div class="col r">
+                    <section class="card">
+                        <h2>Parameters</h2>
+                        <div id="controls"></div>
+                        <div class="eq" id="eq"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Export</h2>
+                        <div class="chips">
+                            <button class="btn p" data-export="png">
+                                ⬇ PNG
+                            </button>
+                            <button class="btn" data-export="jpg">⬇ JPG</button>
+                            <button class="btn" data-export="pdf">⬇ PDF</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <footer>© TOOLMENT · Sequences & Series · by Vinay Kuntal</footer>
+        </div>
+
+        <div class="toast" id="toast" role="status"></div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv"),
+                    ctx = cv.getContext("2d");
+
+                /* ---------- State ---------- */
+                const state = {
+                    mode: "ap",
+                    ap: { a: 2, d: 3, n: 8 },
+                    gp: { a: 1, r: 0.6, n: 8 },
+                };
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-seq-min-1") || "null",
+                    );
+                    if (s) {
+                        if (s.mode === "ap" || s.mode === "gp")
+                            state.mode = s.mode;
+                        if (s.ap) Object.assign(state.ap, s.ap);
+                        if (s.gp) Object.assign(state.gp, s.gp);
+                    }
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-seq-min-1",
+                            JSON.stringify(state),
+                        );
+                    } catch (e) {}
+                };
+
+                /* ---------- Utils ---------- */
+                const fmt = (v, d) => {
+                    if (!isFinite(v)) return "—";
+                    if (d === undefined)
+                        d = Math.abs(v) < 0.01 ? 5 : Math.abs(v) < 1 ? 3 : 2;
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r === 0 ? 0 : r).replace("-", "−");
+                };
+
+                /* ---------- Sequences ---------- */
+                function apTerm(a, d, i) {
+                    return a + i * d;
+                }
+                function apSum(a, d, n) {
+                    return (n / 2) * (2 * a + (n - 1) * d);
+                }
+                function gpTerm(a, r, i) {
+                    return a * Math.pow(r, i);
+                }
+                function gpSum(a, r, n) {
+                    if (Math.abs(r - 1) < 1e-9) return a * n;
+                    return (a * (1 - Math.pow(r, n))) / (1 - r);
+                }
+                function gpInfinite(a, r) {
+                    if (Math.abs(r) >= 1 - 1e-9) return null;
+                    return a / (1 - r);
+                }
+                function gpRegime(r) {
+                    if (Math.abs(r - 1) < 1e-9)
+                        return { name: "Constant", color: "#4ade80" };
+                    if (Math.abs(r + 1) < 1e-9)
+                        return { name: "Oscillating", color: "#38bdf8" };
+                    if (Math.abs(r) < 1)
+                        return { name: "Convergent", color: "#4ade80" };
+                    return { name: "Divergent", color: "#f472b6" };
+                }
+
+                /* ---------- Canvas sizing ---------- */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+                function resize() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    render();
+                }
+                new ResizeObserver(resize).observe(cv);
+
+                /* ---------- Palette ---------- */
+                const C = {
+                    yellow: "#ffd60a",
+                    yellowTint: "#ffe459",
+                    cyan: "#38bdf8",
+                    blue: "#60a5fa",
+                    pink: "#f472b6",
+                    green: "#4ade80",
+                    purple: "#a78bfa",
+                    grid: "rgba(255,255,255,0.06)",
+                    axis: "rgba(255,255,255,0.28)",
+                    muted: "#6e7d99",
+                    text: "#f5f7fc",
+                    panel: "#04060c",
+                };
+
+                /* ---------- Render ---------- */
+                function render() {
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    /* solid background so exported images are opaque */
+                    ctx.fillStyle = C.panel;
+                    ctx.fillRect(0, 0, W, H);
+                    if (state.mode === "ap") renderSeq(false);
+                    else renderSeq(true);
+                }
+
+                function renderSeq(isGP) {
+                    const S = isGP ? state.gp : state.ap;
+                    const n = S.n;
+                    const terms = [],
+                        sums = [];
+                    let running = 0;
+                    for (let i = 0; i < n; i++) {
+                        const t = isGP
+                            ? gpTerm(S.a, S.r, i)
+                            : apTerm(S.a, S.d, i);
+                        terms.push(t);
+                        running += t;
+                        sums.push(running);
+                    }
+                    const limit = isGP ? gpInfinite(S.a, S.r) : null;
+                    const regime = isGP ? gpRegime(S.r) : null;
+
+                    const pad = { l: 58, r: 22, t: 46, b: 40 };
+                    const plotL = pad.l,
+                        plotR = W - pad.r;
+                    const plotT = pad.t,
+                        plotB = H - pad.b;
+                    const plotW = plotR - plotL,
+                        plotH = plotB - plotT;
+
+                    const vals = [...terms, ...sums, 0];
+                    if (limit !== null && isFinite(limit)) vals.push(limit);
+                    let dMin = Math.min(...vals);
+                    let dMax = Math.max(...vals);
+                    if (dMin === dMax) {
+                        dMin -= 1;
+                        dMax += 1;
+                    }
+                    const padV = (dMax - dMin) * 0.12 || 1;
+                    const yMin = dMin - padV,
+                        yMax = dMax + padV;
+
+                    const x = (i) => plotL + ((i + 0.5) / n) * plotW;
+                    const y = (v) =>
+                        plotB - ((v - yMin) / (yMax - yMin)) * plotH;
+                    const yZero = y(0);
+
+                    /* Grid */
+                    ctx.strokeStyle = C.grid;
+                    ctx.lineWidth = 1;
+                    const rawStep = (yMax - yMin) / 6;
+                    const mag = Math.pow(
+                        10,
+                        Math.floor(Math.log10(Math.abs(rawStep) || 1)),
+                    );
+                    const norm = rawStep / mag;
+                    const niceStep =
+                        (norm < 1.5
+                            ? 1
+                            : norm < 3.5
+                              ? 2
+                              : norm < 7.5
+                                ? 5
+                                : 10) * mag;
+                    const firstY = Math.ceil(yMin / niceStep) * niceStep;
+                    for (let v = firstY; v <= yMax; v += niceStep) {
+                        const py = y(v);
+                        ctx.beginPath();
+                        ctx.moveTo(plotL, py);
+                        ctx.lineTo(plotR, py);
+                        ctx.stroke();
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillStyle = C.muted;
+                        ctx.textAlign = "right";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(
+                            fmt(v, Math.abs(v) < 1 ? 2 : 0),
+                            plotL - 6,
+                            py,
+                        );
+                    }
+                    for (let i = 0; i < n; i++) {
+                        const px = x(i);
+                        ctx.beginPath();
+                        ctx.moveTo(px, plotT);
+                        ctx.lineTo(px, plotB);
+                        ctx.stroke();
+                    }
+
+                    /* Zero axis */
+                    ctx.strokeStyle = C.axis;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(plotL, yZero);
+                    ctx.lineTo(plotR, yZero);
+                    ctx.stroke();
+
+                    /* Bars */
+                    const barW = Math.min(38, (plotW / n) * 0.55);
+                    for (let i = 0; i < n; i++) {
+                        const v = terms[i];
+                        const px = x(i);
+                        const py = y(v);
+                        const h = Math.abs(py - yZero);
+                        const top = Math.min(py, yZero);
+                        const grad = ctx.createLinearGradient(
+                            0,
+                            top,
+                            0,
+                            top + h,
+                        );
+                        if (v >= 0) {
+                            grad.addColorStop(0, "rgba(255,214,10,0.85)");
+                            grad.addColorStop(1, "rgba(255,214,10,0.30)");
+                        } else {
+                            grad.addColorStop(0, "rgba(255,214,10,0.30)");
+                            grad.addColorStop(1, "rgba(255,214,10,0.85)");
+                        }
+                        ctx.fillStyle = grad;
+                        const bx = px - barW / 2;
+                        ctx.beginPath();
+                        roundRect(ctx, bx, top, barW, Math.max(2, h), 3);
+                        ctx.fill();
+                        ctx.strokeStyle = "rgba(255,214,10,0.55)";
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+
+                        if (n <= 14) {
+                            ctx.font = '600 10px "JetBrains Mono", monospace';
+                            ctx.fillStyle = C.yellowTint;
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = v >= 0 ? "bottom" : "top";
+                            const labelY = v >= 0 ? py - 4 : py + 4;
+                            ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                            ctx.lineWidth = 3;
+                            ctx.lineJoin = "round";
+                            const label = fmt(v, Math.abs(v) < 1 ? 3 : 2);
+                            ctx.strokeText(label, px, labelY);
+                            ctx.fillText(label, px, labelY);
+                        }
+                    }
+
+                    /* Sum curve */
+                    if (n > 0) {
+                        ctx.save();
+                        ctx.strokeStyle = C.blue;
+                        ctx.lineWidth = 2.6;
+                        ctx.lineJoin = "round";
+                        ctx.lineCap = "round";
+                        ctx.beginPath();
+                        for (let i = 0; i < n; i++) {
+                            const px = x(i),
+                                py = y(sums[i]);
+                            if (i === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+
+                        for (let i = 0; i < n; i++) {
+                            const px = x(i),
+                                py = y(sums[i]);
+                            ctx.fillStyle = C.blue;
+                            ctx.beginPath();
+                            ctx.arc(px, py, 4, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = C.panel;
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+                        }
+
+                        if (n <= 10) {
+                            ctx.font = '600 10px "JetBrains Mono", monospace';
+                            ctx.fillStyle = C.cyan;
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = "top";
+                            for (let i = 0; i < n; i++) {
+                                const px = x(i),
+                                    py = y(sums[i]) + 8;
+                                const label = fmt(
+                                    sums[i],
+                                    Math.abs(sums[i]) < 1 ? 3 : 2,
+                                );
+                                ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                                ctx.lineWidth = 3;
+                                ctx.lineJoin = "round";
+                                ctx.strokeText(label, px, py);
+                                ctx.fillText(label, px, py);
+                            }
+                        }
+                        ctx.restore();
+                    }
+
+                    /* Limit line */
+                    if (limit !== null && isFinite(limit)) {
+                        const py = y(limit);
+                        ctx.save();
+                        ctx.strokeStyle = C.cyan;
+                        ctx.lineWidth = 1.6;
+                        ctx.setLineDash([6, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(plotL, py);
+                        ctx.lineTo(plotR, py);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.fillStyle = C.cyan;
+                        ctx.textAlign = "right";
+                        ctx.textBaseline = "bottom";
+                        const label = "S∞ = " + fmt(limit);
+                        ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                        ctx.lineWidth = 4;
+                        ctx.lineJoin = "round";
+                        ctx.strokeText(label, plotR - 6, py - 6);
+                        ctx.fillText(label, plotR - 6, py - 6);
+                    }
+
+                    /* Legend */
+                    const legendY = 18,
+                        legendX = plotL;
+                    ctx.font = "600 11px Inter, sans-serif";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = C.yellow;
+                    ctx.fillRect(legendX, legendY - 6, 12, 12);
+                    ctx.fillStyle = C.text;
+                    ctx.fillText("term aₙ", legendX + 18, legendY);
+                    ctx.strokeStyle = C.blue;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(legendX + 90, legendY);
+                    ctx.lineTo(legendX + 112, legendY);
+                    ctx.stroke();
+                    ctx.fillStyle = C.text;
+                    ctx.fillText("sum Sₙ", legendX + 118, legendY);
+                    if (limit !== null && isFinite(limit)) {
+                        ctx.strokeStyle = C.cyan;
+                        ctx.lineWidth = 1.6;
+                        ctx.setLineDash([5, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(legendX + 190, legendY);
+                        ctx.lineTo(legendX + 212, legendY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = C.text;
+                        ctx.fillText("limit S∞", legendX + 218, legendY);
+                    }
+
+                    /* Regime badge */
+                    if (regime) {
+                        ctx.font = '700 10px "JetBrains Mono", monospace';
+                        const tw = ctx.measureText(regime.name).width + 20;
+                        const bx = plotR - tw - 6,
+                            by = legendY - 11;
+                        ctx.fillStyle = "rgba(4,6,12,0.92)";
+                        ctx.strokeStyle = regime.color;
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        roundRect(ctx, bx, by, tw, 20, 10);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = regime.color;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(regime.name, bx + tw / 2, by + 10);
+                    }
+
+                    /* X tick labels */
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = C.muted;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    const labelEvery = n <= 10 ? 1 : n <= 16 ? 2 : 3;
+                    for (let i = 0; i < n; i++) {
+                        if (i % labelEvery === 0)
+                            ctx.fillText(String(i + 1), x(i), plotB + 6);
+                    }
+                    ctx.textAlign = "right";
+                    ctx.fillStyle = C.muted;
+                    ctx.fillText("n", plotR, plotB + 22);
+                }
+
+                function roundRect(c, x, y, w, h, r) {
+                    c.beginPath();
+                    c.moveTo(x + r, y);
+                    c.arcTo(x + w, y, x + w, y + h, r);
+                    c.arcTo(x + w, y + h, x, y + h, r);
+                    c.arcTo(x, y + h, x, y, r);
+                    c.arcTo(x, y, x + w, y, r);
+                    c.closePath();
+                }
+
+                /* ---------- Controls ---------- */
+                function buildControls() {
+                    const box = $("controls");
+                    box.innerHTML = "";
+                    if (state.mode === "ap") {
+                        box.appendChild(
+                            sliderGroup("First term a", "ap.a", -10, 10, 0.5),
+                        );
+                        box.appendChild(
+                            sliderGroup(
+                                "Common difference d",
+                                "ap.d",
+                                -5,
+                                5,
+                                0.25,
+                            ),
+                        );
+                        box.appendChild(
+                            sliderGroup("Number of terms n", "ap.n", 1, 15, 1),
+                        );
+                    } else {
+                        box.appendChild(
+                            sliderGroup("First term a", "gp.a", -5, 5, 0.25),
+                        );
+                        box.appendChild(
+                            sliderGroup(
+                                "Common ratio r",
+                                "gp.r",
+                                -1.6,
+                                1.6,
+                                0.02,
+                            ),
+                        );
+                        box.appendChild(
+                            sliderGroup("Number of terms n", "gp.n", 1, 20, 1),
+                        );
+                    }
+                    updateEq();
+                }
+
+                function sliderGroup(label, path, mn, mx, st) {
+                    const [grp, key] = path.split(".");
+                    const val = state[grp][key];
+                    const g = document.createElement("div");
+                    g.className = "sl";
+                    g.innerHTML = `<label for="sl_${path}">${label} <b>${fmt(val, 2)}</b></label>
+    <div class="row"><span>${mn}</span>
+    <input type="range" id="sl_${path}" min="${mn}" max="${mx}" step="${st}" value="${val}" data-path="${path}">
+    <input type="number" min="${mn}" max="${mx}" step="${st}" value="${val}" data-path="${path}">
+    </div>`;
+                    return g;
+                }
+
+                function updateEq() {
+                    const box = $("eq");
+                    if (state.mode === "ap") {
+                        const S = state.ap;
+                        const Sn = apSum(S.a, S.d, S.n);
+                        const an = apTerm(S.a, S.d, S.n - 1);
+                        box.innerHTML = `aₙ = a + (n−1)d = <b>${fmt(an)}</b><br>Sₙ = n/2·(2a + (n−1)d) = <b>${fmt(Sn)}</b>`;
+                    } else {
+                        const S = state.gp;
+                        const Sn = gpSum(S.a, S.r, S.n);
+                        const Linf = gpInfinite(S.a, S.r);
+                        box.innerHTML = `aₙ = a·rⁿ⁻¹ = <b>${fmt(gpTerm(S.a, S.r, S.n - 1), 4)}</b><br>Sₙ = <b>${fmt(Sn)}</b>${Linf !== null ? ` · S∞ = <b>${fmt(Linf)}</b>` : " · diverges"}`;
+                    }
+                }
+
+                /* ---------- Input events ---------- */
+                $("controls").addEventListener("input", (e) => {
+                    const el = e.target;
+                    if (!el.dataset.path) return;
+                    const [grp, key] = el.dataset.path.split(".");
+                    let v = parseFloat(el.value);
+                    if (!isFinite(v)) return;
+                    if (key === "n") v = Math.max(1, Math.round(v));
+                    state[grp][key] = v;
+                    document
+                        .querySelectorAll(`[data-path="${el.dataset.path}"]`)
+                        .forEach((sib) => {
+                            if (sib !== el) sib.value = el.value;
+                        });
+                    const parentLabel = el
+                        .closest(".sl")
+                        ?.querySelector("label b");
+                    if (parentLabel) parentLabel.textContent = fmt(v, 2);
+                    render();
+                    updateEq();
+                    save();
+                });
+
+                function syncControls() {
+                    document.querySelectorAll("[data-path]").forEach((el) => {
+                        const [grp, key] = el.dataset.path.split(".");
+                        const v = state[grp][key];
+                        el.value = v;
+                        const l = el.closest(".sl")?.querySelector("label b");
+                        if (l) l.textContent = fmt(v, 2);
+                    });
+                }
+
+                /* ---------- Mode switching ---------- */
+                function setMode(m) {
+                    state.mode = m;
+                    document.querySelectorAll("#nav a").forEach((a) => {
+                        if (a.dataset.mode === m)
+                            a.setAttribute("aria-current", "page");
+                        else a.removeAttribute("aria-current");
+                    });
+                    $("stageTitle").textContent =
+                        m === "ap"
+                            ? "Arithmetic Progression"
+                            : "Geometric Progression";
+                    $("stageHint").textContent =
+                        m === "ap"
+                            ? "aₙ = a + (n−1)d · Sₙ = n/2 · (2a + (n−1)d)"
+                            : "aₙ = a·rⁿ⁻¹ · Sₙ = a(1−rⁿ)/(1−r), S∞ = a/(1−r) if |r|<1";
+                    buildControls();
+                    syncControls();
+                    render();
+                    save();
+                }
+
+                document.querySelectorAll("#nav a").forEach((a) => {
+                    a.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        setMode(a.dataset.mode);
+                    });
+                });
+
+                /* ---------- Export ---------- */
+                function toast(msg) {
+                    const t = $("toast");
+                    t.textContent = msg;
+                    t.classList.add("show");
+                    clearTimeout(toast._id);
+                    toast._id = setTimeout(
+                        () => t.classList.remove("show"),
+                        2200,
+                    );
+                }
+                function filename(ext) {
+                    const S = state.mode === "ap" ? state.ap : state.gp;
+                    const parts =
+                        state.mode === "ap"
+                            ? `a${S.a}_d${S.d}_n${S.n}`
+                            : `a${S.a}_r${S.r}_n${S.n}`;
+                    return `toolment-${state.mode}-${parts}.${ext}`;
+                }
+                function download(blob, name) {
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = name;
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        URL.revokeObjectURL(a.href);
+                        a.remove();
+                    }, 400);
+                }
+
+                async function exportImage(type) {
+                    render();
+                    const mime = type === "jpg" ? "image/jpeg" : "image/png";
+                    cv.toBlob(
+                        (blob) => {
+                            if (!blob) {
+                                toast("Could not create image");
+                                return;
+                            }
+                            download(blob, filename(type));
+                            toast("Saved " + type.toUpperCase());
+                        },
+                        mime,
+                        0.92,
+                    );
+                }
+
+                async function exportPDF() {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        toast("PDF library still loading…");
+                        return;
+                    }
+                    render();
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({
+                        orientation: "landscape",
+                        unit: "mm",
+                        format: "a4",
+                    });
+                    const pageW = doc.internal.pageSize.getWidth();
+                    const pageH = doc.internal.pageSize.getHeight();
+                    const S = state.mode === "ap" ? state.ap : state.gp;
+
+                    /* Header */
+                    doc.setFillColor(4, 6, 12);
+                    doc.rect(0, 0, pageW, pageH, "F");
+
+                    doc.setTextColor(255, 214, 10);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(18);
+                    doc.text("TOOLMENT", 14, 16);
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(9);
+                    doc.setTextColor(200, 200, 200);
+                    doc.text("by Vinay Kuntal · Sequences & Series", 14, 22);
+
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(13);
+                    doc.text(
+                        state.mode === "ap"
+                            ? "Arithmetic Progression"
+                            : "Geometric Progression",
+                        14,
+                        32,
+                    );
+
+                    doc.setFont("courier", "normal");
+                    doc.setFontSize(10);
+                    doc.setTextColor(255, 214, 10);
+                    const paramLine =
+                        state.mode === "ap"
+                            ? `a = ${S.a}    d = ${S.d}    n = ${S.n}`
+                            : `a = ${S.a}    r = ${S.r}    n = ${S.n}`;
+                    doc.text(paramLine, 14, 39);
+
+                    const Sn =
+                        state.mode === "ap"
+                            ? apSum(S.a, S.d, S.n)
+                            : gpSum(S.a, S.r, S.n);
+                    const Linf =
+                        state.mode === "gp" ? gpInfinite(S.a, S.r) : null;
+                    doc.setTextColor(200, 200, 200);
+                    doc.text(
+                        `S${state.mode === "ap" ? "n" : "∞"} = ${fmt(Sn)}${Linf !== null ? "    S∞ = " + fmt(Linf) : ""}`,
+                        14,
+                        45,
+                    );
+
+                    /* Image */
+                    const imgData = cv.toDataURL("image/png");
+                    const imgW = pageW - 28;
+                    const imgH = imgW * (cv.height / cv.width);
+                    doc.addImage(
+                        imgData,
+                        "PNG",
+                        14,
+                        50,
+                        imgW,
+                        Math.min(imgH, pageH - 70),
+                    );
+
+                    /* Footer */
+                    doc.setFontSize(8);
+                    doc.setTextColor(120, 120, 120);
+                    doc.text("toolment-tools.netlify.app", 14, pageH - 8);
+                    doc.text(
+                        new Date().toLocaleDateString(),
+                        pageW - 14,
+                        pageH - 8,
+                        { align: "right" },
+                    );
+
+                    doc.save(filename("pdf"));
+                    toast("Saved PDF");
+                }
+
+                document.querySelectorAll("[data-export]").forEach((b) => {
+                    b.addEventListener("click", () => {
+                        const t = b.dataset.export;
+                        if (t === "pdf") exportPDF();
+                        else exportImage(t);
+                    });
+                });
+
+                /* ---------- Fullscreen ---------- */
+                function toggleFull(stage, on) {
+                    stage.classList.toggle("full", on);
+                    document.body.classList.toggle("nos", on);
+                    const s = stage.querySelector("[data-fv] span");
+                    if (s) s.textContent = on ? "Exit" : "Full view";
+                    setTimeout(resize, 60);
+                }
+                document.addEventListener("click", (e) => {
+                    const b = e.target.closest("[data-fv]");
+                    if (b) {
+                        const st = b.closest(".stage");
+                        toggleFull(st, !st.classList.contains("full"));
+                    }
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "Escape") {
+                        const st = document.querySelector(".stage.full");
+                        if (st) toggleFull(st, false);
+                    }
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        const st = document.querySelector(".stage");
+                        if (st) toggleFull(st, !st.classList.contains("full"));
+                    }
+                });
+
+                /* ---------- Init ---------- */
+                resize();
+                setMode(state.mode || "ap");
+            })();
+        </script>
+    </body>
+</html>

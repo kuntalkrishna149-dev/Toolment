@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Inverse Trigonometric Functions</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --card: #050608;
+                --card2: #08090c;
+                --ln: rgba(255, 255, 255, 0.055);
+                --ln2: rgba(255, 255, 255, 0.1);
+                --tx: #f5f7fc;
+                --mu: #6b7994;
+                --y: #ffd60a;
+                --eb: #00d4ff;
+                --pu: #a78bfa;
+                --rd: #f43f5e;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                --or: #fb923c;
+                --te: #22d3ee;
+                color-scheme: dark;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+                position: relative;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                background:
+                    radial-gradient(
+                        40% 30% at 50% 0%,
+                        rgba(0, 212, 255, 0.055),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 0% 45%,
+                        rgba(0, 212, 255, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 100% 45%,
+                        rgba(255, 214, 10, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        35% 30% at 0% 100%,
+                        rgba(167, 139, 250, 0.042),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        30% 26% at 100% 100%,
+                        rgba(244, 63, 94, 0.028),
+                        transparent 70%
+                    );
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+            .shell {
+                position: relative;
+                z-index: 1;
+                max-width: 1900px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 20px clamp(20px, 2.4vw, 44px);
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 20px;
+                padding-bottom: 16px;
+                position: relative;
+            }
+            header::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(244, 63, 94, 0) 0%,
+                    rgba(244, 63, 94, 0.45) 8%,
+                    rgba(167, 139, 250, 0.5) 22%,
+                    rgba(0, 212, 255, 0.55) 50%,
+                    rgba(255, 214, 10, 0.5) 85%,
+                    rgba(255, 214, 10, 0) 100%
+                );
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 38px;
+                height: 38px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.35));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .mute-btn,
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                flex: none;
+                background: transparent;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: 0.2s;
+                padding: 0;
+            }
+            .mute-btn:hover,
+            .icon-btn:hover {
+                border-color: var(--pu);
+                color: var(--pu);
+                box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+            }
+            .mute-btn.muted {
+                color: #3b4a5f;
+            }
+            .mute-btn svg,
+            .icon-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            .viz-row {
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 18px;
+                margin-bottom: 18px;
+            }
+            .graph-wrap,
+            .circle-wrap {
+                height: clamp(340px, 55vh, 560px);
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #000;
+                border: 1px solid var(--ln);
+                box-shadow:
+                    inset 0 0 60px rgba(0, 212, 255, 0.03),
+                    inset 0 0 100px rgba(167, 139, 250, 0.02);
+            }
+            .graph-wrap canvas,
+            .circle-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                touch-action: none;
+            }
+            .graph-wrap canvas {
+                cursor: crosshair;
+            }
+            @media (max-width: 900px) {
+                .viz-row {
+                    grid-template-columns: 1fr;
+                    gap: 12px;
+                }
+                .graph-wrap,
+                .circle-wrap {
+                    height: 320px;
+                }
+            }
+
+            .controls {
+                display: grid;
+                grid-template-columns: 1.3fr 1fr;
+                gap: 18px;
+                margin-bottom: 18px;
+            }
+            @media (max-width: 900px) {
+                .controls {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: 16px;
+                padding: 18px;
+            }
+            .card h2 {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0 0 14px 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 8px var(--y);
+            }
+
+            .fn-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                margin-bottom: 18px;
+            }
+            .fn-grid button {
+                padding: 12px 6px;
+                background: #020203;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.2s;
+                letter-spacing: 0.02em;
+                white-space: nowrap;
+            }
+            .fn-grid button:hover {
+                color: var(--tx);
+                border-color: rgba(167, 139, 250, 0.35);
+            }
+            .fn-grid button.active {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+                font-weight: 800;
+                box-shadow:
+                    0 0 20px rgba(255, 214, 10, 0.25),
+                    0 0 0 1px rgba(167, 139, 250, 0.25),
+                    0 0 24px rgba(167, 139, 250, 0.15);
+            }
+            @media (max-width: 500px) {
+                .fn-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            .sl {
+                margin-bottom: 16px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 4px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+            }
+            .sl .hint {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                color: var(--mu);
+                margin-top: 2px;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 0;
+                height: 20px;
+                cursor: pointer;
+            }
+            .num-row {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .num-row input[type="number"] {
+                flex: 1;
+                background: #020203;
+                color: var(--tx);
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                padding: 9px 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 600;
+                outline: none;
+                transition: 0.15s;
+            }
+            .num-row input[type="number"]:focus {
+                border-color: var(--pu);
+            }
+            .num-row .unit {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                color: var(--mu);
+                flex: none;
+            }
+
+            .live-grid {
+                display: grid;
+                gap: 6px;
+            }
+            .live-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 9px 12px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                gap: 8px;
+                transition: 0.15s;
+            }
+            .live-row span {
+                color: var(--mu);
+                font-weight: 500;
+            }
+            .live-row b {
+                color: var(--y);
+                font-weight: 700;
+                font-size: 13.5px;
+            }
+            .live-row.cy b {
+                color: var(--eb);
+            }
+            .live-row.gr b {
+                color: var(--gr);
+            }
+            .live-row.pk b {
+                color: var(--pk);
+            }
+            .live-row.pu b {
+                color: var(--pu);
+            }
+            .live-row.rd b {
+                color: var(--rd);
+            }
+            .live-row.id {
+                border-color: rgba(74, 222, 128, 0.22);
+                background: rgba(74, 222, 128, 0.035);
+            }
+            .live-row.id b {
+                color: var(--gr);
+            }
+            .live-row.deg {
+                border-color: rgba(167, 139, 250, 0.25);
+                background: rgba(167, 139, 250, 0.04);
+            }
+            .live-row.check {
+                border-color: rgba(74, 222, 128, 0.28);
+                background: rgba(74, 222, 128, 0.055);
+            }
+            .live-row.check b {
+                color: var(--gr);
+            }
+
+            /* Domain/range table */
+            .table-card {
+                margin-bottom: 0;
+            }
+            .tb-wrap {
+                overflow-x: auto;
+                border-radius: 12px;
+                border: 1px solid var(--ln);
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+            }
+            table th {
+                text-align: left;
+                padding: 11px 14px;
+                background: rgba(167, 139, 250, 0.05);
+                border-bottom: 1px solid var(--ln2);
+                color: var(--mu);
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+            table th:first-child {
+                color: var(--y);
+            }
+            table td {
+                padding: 11px 14px;
+                border-bottom: 1px solid var(--ln);
+                color: var(--tx);
+            }
+            table tr:last-child td {
+                border-bottom: 0;
+            }
+            table tbody tr {
+                transition: background 0.15s;
+            }
+            table tbody tr:hover {
+                background: rgba(255, 255, 255, 0.02);
+            }
+            table tbody tr.active {
+                background: rgba(255, 214, 10, 0.06);
+            }
+            table tbody tr.active td:first-child {
+                color: var(--y);
+                font-weight: 700;
+            }
+            table .fn-cell {
+                color: var(--tx);
+                font-weight: 600;
+                white-space: nowrap;
+            }
+            table .dom-cell {
+                color: var(--eb);
+                font-weight: 500;
+            }
+            table .ran-cell {
+                color: var(--gr);
+                font-weight: 500;
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 24px 0 8px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.05em;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos footer {
+                display: none !important;
+            }
+
+            a:focus-visible,
+            .btn:focus-visible,
+            .icon-btn:focus-visible,
+            .mute-btn:focus-visible,
+            .fn-grid button:focus-visible,
+            input[type="range"]:focus-visible,
+            input[type="number"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <b>TOOLMENT</b><small>Inverse Trigonometry</small>
+                    </div>
+                </div>
+                <div class="hdr-right">
+                    <button
+                        class="mute-btn"
+                        id="muteBtn"
+                        aria-label="Toggle sound"
+                        title="Sound"
+                    >
+                        <svg id="soundOn" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg
+                            id="soundOff"
+                            viewBox="0 0 24 24"
+                            style="display: none"
+                        >
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+                    <button
+                        class="icon-btn"
+                        id="fsBtn"
+                        aria-label="Fullscreen (/)"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="viz-row">
+                <div class="graph-wrap"><canvas id="graph"></canvas></div>
+                <div class="circle-wrap"><canvas id="circle"></canvas></div>
+            </div>
+
+            <div class="controls">
+                <div class="card">
+                    <h2>Function</h2>
+                    <div class="fn-grid" id="fnGrid">
+                        <button data-fn="asin" class="active">sin⁻¹(x)</button>
+                        <button data-fn="acos">cos⁻¹(x)</button>
+                        <button data-fn="atan">tan⁻¹(x)</button>
+                        <button data-fn="acot">cot⁻¹(x)</button>
+                        <button data-fn="asec">sec⁻¹(x)</button>
+                        <button data-fn="acsc">csc⁻¹(x)</button>
+                    </div>
+                    <div class="sl">
+                        <label>x <b id="vX">0.50</b></label>
+                        <input
+                            type="range"
+                            id="slX"
+                            min="-1"
+                            max="1"
+                            step="0.01"
+                            value="0.5"
+                        />
+                        <div class="hint" id="hintX">Domain: x ∈ [−1, 1]</div>
+                    </div>
+                    <div class="sl">
+                        <label style="margin-bottom: 6px"
+                            >Or type x directly</label
+                        >
+                        <div class="num-row">
+                            <input
+                                type="number"
+                                id="xInput"
+                                step="0.01"
+                                value="0.5"
+                                aria-label="x value"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Result</h2>
+                    <div class="live-grid">
+                        <div class="live-row deg">
+                            <span>θ (degrees)</span><b id="vDeg">30.0°</b>
+                        </div>
+                        <div class="live-row">
+                            <span>θ (radians)</span><b id="vRad">0.5236</b>
+                        </div>
+                        <div class="live-row pu">
+                            <span>θ (π-form)</span><b id="vPi">π/6</b>
+                        </div>
+                        <div class="live-row cy">
+                            <span>input x</span><b id="vXi">0.50</b>
+                        </div>
+                        <div class="live-row check">
+                            <span id="vCheckLabel">sin(θ) = ?</span
+                            ><b id="vCheck">0.5000</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="card table-card">
+                <h2>Domain &amp; principal value branches</h2>
+                <div class="tb-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Function</th>
+                                <th>Domain</th>
+                                <th>Principal value (range)</th>
+                                <th>Quadrants</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer>© TOOLMENT · Inverse Trigonometric Functions</footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const gCv = $("graph");
+                const cCv = $("circle");
+                const gCtx = gCv.getContext("2d");
+                const cCtx = cCv.getContext("2d");
+
+                /* ============================================================
+   PREMIUM SOUND ENGINE
+============================================================ */
+                const Sound = (() => {
+                    let actx = null,
+                        master = null,
+                        comp = null,
+                        reverbSend = null;
+                    let enabled = true,
+                        lastTick = 0;
+                    function init() {
+                        if (actx) return true;
+                        try {
+                            actx = new (
+                                window.AudioContext || window.webkitAudioContext
+                            )();
+                            master = actx.createGain();
+                            master.gain.value = 0.42;
+                            comp = actx.createDynamicsCompressor();
+                            comp.threshold.value = -22;
+                            comp.knee.value = 24;
+                            comp.ratio.value = 8;
+                            comp.attack.value = 0.004;
+                            comp.release.value = 0.22;
+                            master.connect(comp);
+                            comp.connect(actx.destination);
+                            const dL = actx.createDelay(1.0),
+                                dR = actx.createDelay(1.0);
+                            dL.delayTime.value = 0.113;
+                            dR.delayTime.value = 0.179;
+                            const fbL = actx.createGain(),
+                                fbR = actx.createGain();
+                            fbL.gain.value = 0.28;
+                            fbR.gain.value = 0.24;
+                            const mgr = actx.createChannelMerger(2);
+                            dL.connect(mgr, 0, 0);
+                            dR.connect(mgr, 0, 1);
+                            dL.connect(fbL);
+                            fbL.connect(dR);
+                            dR.connect(fbR);
+                            fbR.connect(dL);
+                            const ret = actx.createGain();
+                            ret.gain.value = 0.16;
+                            mgr.connect(ret);
+                            ret.connect(comp);
+                            reverbSend = actx.createGain();
+                            reverbSend.gain.value = 0.35;
+                            master.connect(reverbSend);
+                            reverbSend.connect(dL);
+                            reverbSend.connect(dR);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                    function ready() {
+                        if (!enabled) return false;
+                        if (!init()) return false;
+                        if (actx.state === "suspended")
+                            actx.resume().catch(() => {});
+                        return true;
+                    }
+                    function tone(freq, dur, opts) {
+                        if (!ready()) return;
+                        opts = opts || {};
+                        const type = opts.type || "sine";
+                        const vol = opts.vol == null ? 0.32 : opts.vol;
+                        const delay = opts.delay || 0;
+                        const attack =
+                            opts.attack != null ? opts.attack : 0.008;
+                        const harmonics = opts.harmonics || [];
+                        const t0 = actx.currentTime + delay;
+                        const osc = actx.createOscillator();
+                        const g = actx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + attack);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        osc.connect(g);
+                        g.connect(master);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.05);
+                        harmonics.forEach((h) => {
+                            const hOsc = actx.createOscillator(),
+                                hG = actx.createGain();
+                            hOsc.type = "sine";
+                            hOsc.frequency.setValueAtTime(freq * h.ratio, t0);
+                            hG.gain.setValueAtTime(0, t0);
+                            hG.gain.linearRampToValueAtTime(
+                                vol * h.gain,
+                                t0 + attack,
+                            );
+                            hG.gain.exponentialRampToValueAtTime(
+                                0.0006,
+                                t0 + dur * (h.decay || 1),
+                            );
+                            hOsc.connect(hG);
+                            hG.connect(master);
+                            hOsc.start(t0);
+                            hOsc.stop(t0 + dur * (h.decay || 1) + 0.05);
+                        });
+                    }
+                    function noise(dur, vol, freq, Q) {
+                        if (!ready()) return;
+                        const t0 = actx.currentTime;
+                        const len = Math.max(
+                            1,
+                            Math.floor(actx.sampleRate * dur),
+                        );
+                        const buf = actx.createBuffer(1, len, actx.sampleRate);
+                        const d = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++)
+                            d[i] = Math.random() * 2 - 1;
+                        const src = actx.createBufferSource();
+                        src.buffer = buf;
+                        const filter = actx.createBiquadFilter();
+                        filter.type = "bandpass";
+                        filter.frequency.value = freq;
+                        filter.Q.value = Q || 2;
+                        const g = actx.createGain();
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        src.connect(filter);
+                        filter.connect(g);
+                        g.connect(master);
+                        src.start(t0);
+                        src.stop(t0 + dur + 0.01);
+                    }
+                    return {
+                        click: () => {
+                            tone(1200, 0.045, {
+                                type: "sine",
+                                vol: 0.22,
+                                attack: 0.001,
+                            });
+                            tone(2400, 0.03, {
+                                type: "sine",
+                                vol: 0.08,
+                                delay: 0.001,
+                            });
+                        },
+                        pop: () => {
+                            tone(523.25, 0.14, {
+                                type: "sine",
+                                vol: 0.24,
+                                harmonics: [{ ratio: 2, gain: 0.12 }],
+                            });
+                            tone(659.25, 0.14, {
+                                type: "sine",
+                                vol: 0.2,
+                                delay: 0.05,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(783.99, 0.2, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.1,
+                                harmonics: [{ ratio: 2, gain: 0.09 }],
+                            });
+                        },
+                        tick: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 50) return;
+                            lastTick = now;
+                            noise(0.006, 0.06, 3200, 4);
+                            tone(1600, 0.018, { type: "sine", vol: 0.05 });
+                        },
+                        toggle: (on) => {
+                            if (on) {
+                                tone(880, 0.09, { type: "sine", vol: 0.18 });
+                                tone(1318.5, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            } else {
+                                tone(659.25, 0.09, { type: "sine", vol: 0.18 });
+                                tone(440, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            }
+                        },
+                        setEnabled: (v) => {
+                            enabled = !!v;
+                        },
+                        isEnabled: () => enabled,
+                    };
+                })();
+
+                const muteBtn = $("muteBtn");
+                function updateMuteIcon() {
+                    const on = Sound.isEnabled();
+                    muteBtn.classList.toggle("muted", !on);
+                    $("soundOn").style.display = on ? "block" : "none";
+                    $("soundOff").style.display = on ? "none" : "block";
+                    muteBtn.title = on ? "Mute sound" : "Enable sound";
+                }
+                muteBtn.addEventListener("click", () => {
+                    Sound.setEnabled(!Sound.isEnabled());
+                    updateMuteIcon();
+                    Sound.toggle(Sound.isEnabled());
+                });
+                updateMuteIcon();
+
+                /* ============================================================
+   INVERSE FUNCTION DEFINITIONS
+============================================================ */
+                const FUNCS = {
+                    asin: {
+                        label: "sin⁻¹(x)",
+                        plain: "arcsin(x)",
+                        color: "#00d4ff",
+                        f: (x) => Math.asin(x),
+                        domain: (x) => x >= -1 && x <= 1,
+                        xPlot: [-1.4, 1.4],
+                        yPlot: [-Math.PI - 0.3, Math.PI + 0.3],
+                        yTicks: [
+                            -Math.PI,
+                            -Math.PI / 2,
+                            0,
+                            Math.PI / 2,
+                            Math.PI,
+                        ],
+                        yAsym: [],
+                        yEnd: [-Math.PI / 2, Math.PI / 2],
+                        xEnd: [-1, 1],
+                        sliderMin: -1,
+                        sliderMax: 1,
+                        sliderStep: 0.01,
+                        xDefault: 0.5,
+                        domainDesc: "x ∈ [−1, 1]",
+                        rangeDesc: "θ ∈ [−π/2, π/2]",
+                        quadrants: "I and IV (including endpoints)",
+                        check: { f: Math.sin, name: "sin" },
+                        branchNote: "Principal branch: [−π/2, π/2]",
+                    },
+                    acos: {
+                        label: "cos⁻¹(x)",
+                        plain: "arccos(x)",
+                        color: "#4ade80",
+                        f: (x) => Math.acos(x),
+                        domain: (x) => x >= -1 && x <= 1,
+                        xPlot: [-1.4, 1.4],
+                        yPlot: [-0.5, Math.PI + 0.5],
+                        yTicks: [0, Math.PI / 2, Math.PI],
+                        yAsym: [],
+                        yEnd: [0, Math.PI],
+                        xEnd: [-1, 1],
+                        sliderMin: -1,
+                        sliderMax: 1,
+                        sliderStep: 0.01,
+                        xDefault: 0.5,
+                        domainDesc: "x ∈ [−1, 1]",
+                        rangeDesc: "θ ∈ [0, π]",
+                        quadrants: "I and II (including endpoints)",
+                        check: { f: Math.cos, name: "cos" },
+                        branchNote: "Principal branch: [0, π]",
+                    },
+                    atan: {
+                        label: "tan⁻¹(x)",
+                        plain: "arctan(x)",
+                        color: "#f472b6",
+                        f: (x) => Math.atan(x),
+                        domain: (x) => true,
+                        xPlot: [-6, 6],
+                        yPlot: [-Math.PI / 2 - 0.5, Math.PI / 2 + 0.5],
+                        yTicks: [
+                            -Math.PI / 2,
+                            -Math.PI / 4,
+                            0,
+                            Math.PI / 4,
+                            Math.PI / 2,
+                        ],
+                        yAsym: [-Math.PI / 2, Math.PI / 2],
+                        yEnd: [],
+                        xEnd: [],
+                        sliderMin: -6,
+                        sliderMax: 6,
+                        sliderStep: 0.01,
+                        xDefault: 1,
+                        domainDesc: "x ∈ ℝ",
+                        rangeDesc: "θ ∈ (−π/2, π/2)",
+                        quadrants: "I (x > 0) and IV (x < 0)",
+                        check: { f: Math.tan, name: "tan" },
+                        branchNote:
+                            "Principal branch: (−π/2, π/2) — open interval",
+                    },
+                    acot: {
+                        label: "cot⁻¹(x)",
+                        plain: "arccot(x)",
+                        color: "#a78bfa",
+                        f: (x) => Math.PI / 2 - Math.atan(x),
+                        domain: (x) => true,
+                        xPlot: [-6, 6],
+                        yPlot: [-0.5, Math.PI + 0.5],
+                        yTicks: [
+                            0,
+                            Math.PI / 4,
+                            Math.PI / 2,
+                            (3 * Math.PI) / 4,
+                            Math.PI,
+                        ],
+                        yAsym: [0, Math.PI],
+                        yEnd: [],
+                        xEnd: [],
+                        sliderMin: -6,
+                        sliderMax: 6,
+                        sliderStep: 0.01,
+                        xDefault: 1,
+                        domainDesc: "x ∈ ℝ",
+                        rangeDesc: "θ ∈ (0, π)",
+                        quadrants: "I (x > 0) and II (x < 0)",
+                        check: { f: (v) => 1 / Math.tan(v), name: "cot" },
+                        branchNote: "Principal branch: (0, π) — open interval",
+                    },
+                    asec: {
+                        label: "sec⁻¹(x)",
+                        plain: "arcsec(x)",
+                        color: "#fb923c",
+                        f: (x) => Math.acos(1 / x),
+                        domain: (x) => x <= -1 || x >= 1,
+                        xPlot: [-5, 5],
+                        yPlot: [-0.4, Math.PI + 0.4],
+                        yTicks: [0, Math.PI / 2, Math.PI],
+                        yAsym: [Math.PI / 2],
+                        yEnd: [0, Math.PI],
+                        xEnd: [-1, 1],
+                        sliderMin: -5,
+                        sliderMax: 5,
+                        sliderStep: 0.01,
+                        xDefault: 2,
+                        domainDesc: "x ∈ (−∞, −1] ∪ [1, ∞)",
+                        rangeDesc: "θ ∈ [0, π] \\ {π/2}",
+                        quadrants: "I (x ≥ 1) and II (x ≤ −1)",
+                        check: { f: (v) => 1 / Math.cos(v), name: "sec" },
+                        branchNote: "Principal branch: [0, π] excluding π/2",
+                    },
+                    acsc: {
+                        label: "csc⁻¹(x)",
+                        plain: "arccsc(x)",
+                        color: "#22d3ee",
+                        f: (x) => Math.asin(1 / x),
+                        domain: (x) => x <= -1 || x >= 1,
+                        xPlot: [-5, 5],
+                        yPlot: [-Math.PI / 2 - 0.4, Math.PI / 2 + 0.4],
+                        yTicks: [
+                            -Math.PI / 2,
+                            -Math.PI / 4,
+                            0,
+                            Math.PI / 4,
+                            Math.PI / 2,
+                        ],
+                        yAsym: [0],
+                        yEnd: [-Math.PI / 2, Math.PI / 2],
+                        xEnd: [-1, 1],
+                        sliderMin: -5,
+                        sliderMax: 5,
+                        sliderStep: 0.01,
+                        xDefault: 2,
+                        domainDesc: "x ∈ (−∞, −1] ∪ [1, ∞)",
+                        rangeDesc: "θ ∈ [−π/2, π/2] \\ {0}",
+                        quadrants: "I (x ≥ 1) and IV (x ≤ −1)",
+                        check: { f: (v) => 1 / Math.sin(v), name: "csc" },
+                        branchNote: "Principal branch: [−π/2, π/2] excluding 0",
+                    },
+                };
+
+                /* ============================================================
+   STATE
+============================================================ */
+                const state = {
+                    fn: "asin",
+                    x: 0.5,
+                };
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-invtrig-1") || "null",
+                    );
+                    if (s) {
+                        if (s.fn && FUNCS[s.fn]) state.fn = s.fn;
+                        if (typeof s.x === "number") state.x = s.x;
+                    }
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-invtrig-1",
+                            JSON.stringify({ fn: state.fn, x: state.x }),
+                        );
+                    } catch (e) {}
+                };
+
+                /* ============================================================
+   HELPERS
+============================================================ */
+                const fmt = (v, d = 4) => {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r).replace("-", "−");
+                };
+                const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+                function gcd(a, b) {
+                    while (b) {
+                        [a, b] = [b, a % b];
+                    }
+                    return a || 1;
+                }
+
+                function toPiFraction(rad) {
+                    if (!isFinite(rad)) return null;
+                    const PI = Math.PI;
+                    for (const d of [1, 2, 3, 4, 6, 8, 12]) {
+                        const n = (rad * d) / PI;
+                        if (Math.abs(n - Math.round(n)) < 1e-9) {
+                            const nn = Math.round(n);
+                            let numStr;
+                            if (nn === 0) return "0";
+                            if (nn === 1) numStr = "π";
+                            else if (nn === -1) numStr = "−π";
+                            else numStr = nn + "π";
+                            if (d === 1) return numStr;
+                            return numStr + "/" + d;
+                        }
+                    }
+                    return null;
+                }
+
+                function formatPiLabel(rad) {
+                    const PI = Math.PI;
+                    const frac = rad / PI;
+                    if (Math.abs(frac) < 1e-9) return "0";
+                    const num = Math.round(frac * 12),
+                        den = 12;
+                    const g = gcd(Math.abs(num), den);
+                    const n = num / g,
+                        d = den / g;
+                    let ns;
+                    if (n === 0) return "0";
+                    if (n === 1) ns = "π";
+                    else if (n === -1) ns = "−π";
+                    else ns = n + "π";
+                    return d === 1 ? ns : ns + "/" + d;
+                }
+
+                function clampToDomain(x, F) {
+                    if (F.domain(x)) return { x, clamped: false };
+                    if (F.sliderMin === -1 && F.sliderMax === 1) {
+                        return { x: x >= 0 ? 1 : -1, clamped: true };
+                    }
+                    // asec / acsc: |x| >= 1
+                    if (Math.abs(x) < 1) {
+                        return { x: x >= 0 ? 1 : -1, clamped: true };
+                    }
+                    return { x, clamped: false };
+                }
+
+                /* ============================================================
+   GRAPH CANVAS
+============================================================ */
+                let GWW = 0,
+                    GWH = 0,
+                    GWDPR = 1;
+                const GRAPH_PAD = { l: 56, r: 20, t: 20, b: 40 };
+
+                function resizeGraph() {
+                    const r = gCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    GWDPR = Math.min(window.devicePixelRatio || 1, 2);
+                    GWW = r.width;
+                    GWH = r.height;
+                    gCv.width = Math.round(GWW * GWDPR);
+                    gCv.height = Math.round(GWH * GWDPR);
+                    drawGraph();
+                }
+                new ResizeObserver(resizeGraph).observe(gCv);
+
+                function plotArea() {
+                    return {
+                        x0: GRAPH_PAD.l,
+                        y0: GRAPH_PAD.t,
+                        x1: GWW - GRAPH_PAD.r,
+                        y1: GWH - GRAPH_PAD.b,
+                        w: GWW - GRAPH_PAD.l - GRAPH_PAD.r,
+                        h: GWH - GRAPH_PAD.t - GRAPH_PAD.b,
+                    };
+                }
+
+                function gToScreen(x, y, F) {
+                    const a = plotArea();
+                    const xmin = F.xPlot[0],
+                        xmax = F.xPlot[1];
+                    const ymin = F.yPlot[0],
+                        ymax = F.yPlot[1];
+                    return {
+                        x: a.x0 + ((x - xmin) / (xmax - xmin)) * a.w,
+                        y: a.y1 - ((y - ymin) / (ymax - ymin)) * a.h,
+                    };
+                }
+                function gFromSx(sx, F) {
+                    const a = plotArea();
+                    const xmin = F.xPlot[0],
+                        xmax = F.xPlot[1];
+                    return xmin + ((sx - a.x0) / a.w) * (xmax - xmin);
+                }
+
+                function drawGraph() {
+                    if (!GWW || !GWH) return;
+                    const F = FUNCS[state.fn];
+                    const ctx = gCtx;
+                    ctx.setTransform(GWDPR, 0, 0, GWDPR, 0, 0);
+                    ctx.clearRect(0, 0, GWW, GWH);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, GWW, GWH);
+
+                    const a = plotArea();
+                    const { x0, y0, x1, y1, w, h } = a;
+                    const xmin = F.xPlot[0],
+                        xmax = F.xPlot[1];
+                    const ymin = F.yPlot[0],
+                        ymax = F.yPlot[1];
+
+                    // Clips the plot area
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(x0, y0, w, h);
+                    ctx.clip();
+
+                    /* Grid */
+                    const xStep =
+                        xmax - xmin > 8 ? 2 : xmax - xmin > 4 ? 1 : 0.5;
+                    const yStep = Math.PI / 4;
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    for (
+                        let gx = Math.ceil(xmin / xStep) * xStep;
+                        gx <= xmax;
+                        gx += xStep
+                    ) {
+                        const p = gToScreen(gx, 0, F);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, y0);
+                        ctx.lineTo(p.x, y1);
+                        ctx.stroke();
+                    }
+                    for (
+                        let gy = Math.ceil(ymin / yStep) * yStep;
+                        gy <= ymax;
+                        gy += yStep
+                    ) {
+                        const p = gToScreen(0, gy, F);
+                        ctx.beginPath();
+                        ctx.moveTo(x0, p.y);
+                        ctx.lineTo(x1, p.y);
+                        ctx.stroke();
+                    }
+
+                    /* Axes */
+                    const origin = gToScreen(0, 0, F);
+                    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+                    ctx.lineWidth = 1.4;
+                    if (origin.y >= y0 && origin.y <= y1) {
+                        ctx.beginPath();
+                        ctx.moveTo(x0, origin.y);
+                        ctx.lineTo(x1, origin.y);
+                        ctx.stroke();
+                    }
+                    if (origin.x >= x0 && origin.x <= x1) {
+                        ctx.beginPath();
+                        ctx.moveTo(origin.x, y0);
+                        ctx.lineTo(origin.x, y1);
+                        ctx.stroke();
+                    }
+
+                    /* Domain boundaries (vertical dashed) */
+                    if (F.xEnd && F.xEnd.length) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(167,139,250,0.45)";
+                        ctx.lineWidth = 1.2;
+                        ctx.setLineDash([4, 4]);
+                        F.xEnd.forEach((xb) => {
+                            const p = gToScreen(xb, 0, F);
+                            if (p.x >= x0 && p.x <= x1) {
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, y0);
+                                ctx.lineTo(p.x, y1);
+                                ctx.stroke();
+                            }
+                        });
+                        ctx.restore();
+                    }
+
+                    /* Range boundaries (horizontal dashed) */
+                    if (F.yEnd && F.yEnd.length) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(74,222,128,0.45)";
+                        ctx.lineWidth = 1.2;
+                        ctx.setLineDash([4, 4]);
+                        F.yEnd.forEach((yb) => {
+                            const p = gToScreen(0, yb, F);
+                            if (p.y >= y0 && p.y <= y1) {
+                                ctx.beginPath();
+                                ctx.moveTo(x0, p.y);
+                                ctx.lineTo(x1, p.y);
+                                ctx.stroke();
+                            }
+                        });
+                        ctx.restore();
+                    }
+
+                    /* Asymptotes (horizontal red dashed) */
+                    if (F.yAsym && F.yAsym.length) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(244,63,94,0.5)";
+                        ctx.lineWidth = 1.3;
+                        ctx.setLineDash([6, 4]);
+                        F.yAsym.forEach((ya) => {
+                            const p = gToScreen(0, ya, F);
+                            if (p.y >= y0 && p.y <= y1) {
+                                ctx.beginPath();
+                                ctx.moveTo(x0, p.y);
+                                ctx.lineTo(x1, p.y);
+                                ctx.stroke();
+                            }
+                        });
+                        ctx.restore();
+                    }
+
+                    /* Curve */
+                    ctx.save();
+                    ctx.strokeStyle = F.color;
+                    ctx.lineWidth = 2.6;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = F.color;
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    let started = false;
+                    let prevPx = null,
+                        prevPy = null;
+                    const N = Math.min(1200, Math.round(w * 2.5));
+                    for (let i = 0; i <= N; i++) {
+                        const x = xmin + (i / N) * (xmax - xmin);
+                        if (!F.domain(x)) {
+                            started = false;
+                            prevPx = null;
+                            prevPy = null;
+                            continue;
+                        }
+                        let y;
+                        try {
+                            y = F.f(x);
+                        } catch (e) {
+                            started = false;
+                            continue;
+                        }
+                        if (!isFinite(y)) {
+                            started = false;
+                            continue;
+                        }
+                        const p = gToScreen(x, y, F);
+                        // detect a jump
+                        if (prevPx !== null && Math.abs(p.y - prevPy) > 60)
+                            started = false;
+                        if (!started) {
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else ctx.lineTo(p.x, p.y);
+                        prevPx = p.x;
+                        prevPy = p.y;
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    /* Endpoint dots (closed) */
+                    if (F.xEnd && F.xEnd.length) {
+                        F.xEnd.forEach((xb) => {
+                            if (!F.domain(xb)) return;
+                            const yv = F.f(xb);
+                            if (!isFinite(yv)) return;
+                            const p = gToScreen(xb, yv, F);
+                            if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1)
+                                return;
+                            ctx.save();
+                            ctx.fillStyle = F.color;
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = "#000";
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+                            ctx.restore();
+                        });
+                    }
+
+                    /* Current point crosshairs */
+                    const cur = clampToDomain(state.x, F);
+                    const xv = cur.x;
+                    if (F.domain(xv)) {
+                        const yv = F.f(xv);
+                        if (isFinite(yv)) {
+                            const cp = gToScreen(xv, yv, F);
+                            if (
+                                cp.x >= x0 &&
+                                cp.x <= x1 &&
+                                cp.y >= y0 &&
+                                cp.y <= y1
+                            ) {
+                                ctx.save();
+                                ctx.strokeStyle = "rgba(255,214,10,0.35)";
+                                ctx.lineWidth = 1;
+                                ctx.setLineDash([3, 4]);
+                                ctx.beginPath();
+                                ctx.moveTo(cp.x, y0);
+                                ctx.lineTo(cp.x, y1);
+                                ctx.stroke();
+                                ctx.beginPath();
+                                ctx.moveTo(x0, cp.y);
+                                ctx.lineTo(x1, cp.y);
+                                ctx.stroke();
+                                ctx.restore();
+
+                                ctx.save();
+                                ctx.fillStyle = "#ffd60a";
+                                ctx.shadowColor = "#ffd60a";
+                                ctx.shadowBlur = 16;
+                                ctx.beginPath();
+                                ctx.arc(cp.x, cp.y, 6, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.shadowBlur = 0;
+                                ctx.strokeStyle = "#000";
+                                ctx.lineWidth = 2;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                        }
+                    }
+
+                    ctx.restore(); // end clip
+
+                    /* Y-axis labels (π fractions) */
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.4)";
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    F.yTicks.forEach((yt) => {
+                        if (yt < ymin - 1e-9 || yt > ymax + 1e-9) return;
+                        const p = gToScreen(0, yt, F);
+                        if (p.y < y0 - 1 || p.y > y1 + 1) return;
+                        const label = formatPiLabel(yt);
+                        ctx.fillText(label, x0 - 6, p.y);
+                    });
+
+                    /* X-axis labels */
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    for (
+                        let gx = Math.ceil(xmin / xStep) * xStep;
+                        gx <= xmax;
+                        gx += xStep
+                    ) {
+                        if (Math.abs(gx) < 1e-9) continue;
+                        const p = gToScreen(gx, 0, F);
+                        if (p.x < x0 + 10 || p.x > x1 - 10) continue;
+                        if (origin.y < y0 || origin.y > y1) continue;
+                        ctx.fillText(
+                            String(Math.round(gx * 100) / 100).replace(
+                                "-",
+                                "−",
+                            ),
+                            p.x,
+                            origin.y + 4,
+                        );
+                    }
+
+                    /* Axis labels */
+                    ctx.fillStyle = "rgba(255,255,255,0.45)";
+                    ctx.font = "600 11px Inter, sans-serif";
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "bottom";
+                    if (origin.y >= y0 && origin.y <= y1)
+                        ctx.fillText("x", x1 - 4, origin.y - 4);
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    if (origin.x >= x0 && origin.x <= x1)
+                        ctx.fillText("θ", origin.x + 6, y0 + 4);
+
+                    /* Function title */
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 3.5;
+                    const title = `y = ${F.plain}`;
+                    ctx.strokeText(title, x0 + 8, y0 + 6);
+                    ctx.fillStyle = F.color;
+                    ctx.fillText(title, x0 + 8, y0 + 6);
+                }
+
+                /* ============================================================
+   CIRCLE CANVAS
+============================================================ */
+                let CWW = 0,
+                    CWH = 0,
+                    CWDPR = 1;
+                function resizeCircle() {
+                    const r = cCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    CWDPR = Math.min(window.devicePixelRatio || 1, 2);
+                    CWW = r.width;
+                    CWH = r.height;
+                    cCv.width = Math.round(CWW * CWDPR);
+                    cCv.height = Math.round(CWH * CWDPR);
+                    drawCircle();
+                }
+                new ResizeObserver(resizeCircle).observe(cCv);
+
+                function drawCircle() {
+                    if (!CWW || !CWH) return;
+                    const ctx = cCtx;
+                    ctx.setTransform(CWDPR, 0, 0, CWDPR, 0, 0);
+                    ctx.clearRect(0, 0, CWW, CWH);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, CWW, CWH);
+
+                    const cx = CWW / 2,
+                        cy = CWH / 2 + 8;
+                    const R = Math.min(CWW, CWH) * 0.36;
+
+                    /* Grid */
+                    ctx.strokeStyle = "rgba(255,255,255,0.04)";
+                    ctx.lineWidth = 1;
+                    const step = R / 4;
+                    for (let gx = cx - R; gx <= cx + R; gx += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(gx, cy - R);
+                        ctx.lineTo(gx, cy + R);
+                        ctx.stroke();
+                    }
+                    for (let gy = cy - R; gy <= cy + R; gy += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx - R, gy);
+                        ctx.lineTo(cx + R, gy);
+                        ctx.stroke();
+                    }
+
+                    /* Axes */
+                    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - R - 12, cy);
+                    ctx.lineTo(cx + R + 12, cy);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - R - 12);
+                    ctx.lineTo(cx, cy + R + 12);
+                    ctx.stroke();
+
+                    /* Unit circle — electric blue */
+                    ctx.save();
+                    ctx.shadowColor = "rgba(0,212,255,0.5)";
+                    ctx.shadowBlur = 12;
+                    ctx.strokeStyle = "rgba(0,212,255,0.8)";
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const F = FUNCS[state.fn];
+                    const cur = clampToDomain(state.x, F);
+                    const xv = cur.x;
+                    let theta = 0;
+                    if (F.domain(xv)) {
+                        const t = F.f(xv);
+                        if (isFinite(t)) theta = t;
+                    }
+                    const cosT = Math.cos(theta);
+                    const sinT = Math.sin(theta);
+                    const px = cx + cosT * R;
+                    const py = cy - sinT * R;
+
+                    /* Angle arc */
+                    if (Math.abs(theta) > 0.001) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(255,214,10,0.6)";
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, R * 0.22, 0, -theta, theta > 0);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    /* Sin projection */
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(244,114,182,0.6)";
+                    ctx.lineWidth = 1.3;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    /* Cos projection */
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(74,222,128,0.6)";
+                    ctx.lineWidth = 1.3;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(cx, py);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    /* Radius */
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,214,10,0.85)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(px, py);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    /* Point */
+                    ctx.save();
+                    ctx.fillStyle = F.color;
+                    ctx.shadowColor = F.color;
+                    ctx.shadowBlur = 16;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    /* θ label */
+                    const deg = (theta * 180) / Math.PI;
+                    const degText = fmt(deg, 1) + "°";
+                    ctx.save();
+                    ctx.font = '800 16px "JetBrains Mono", monospace';
+                    const degW = ctx.measureText(degText).width;
+                    ctx.fillStyle = "rgba(167,139,250,0.08)";
+                    ctx.strokeStyle = "rgba(167,139,250,0.4)";
+                    ctx.lineWidth = 1.2;
+                    const bw = degW + 24,
+                        bh = 34;
+                    const bx = 10,
+                        by = 10;
+                    ctx.beginPath();
+                    const r0 = 8;
+                    ctx.moveTo(bx + r0, by);
+                    ctx.arcTo(bx + bw, by, bx + bw, by + bh, r0);
+                    ctx.arcTo(bx + bw, by + bh, bx, by + bh, r0);
+                    ctx.arcTo(bx, by + bh, bx, by, r0);
+                    ctx.arcTo(bx, by, bx + bw, by, r0);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = "#a78bfa";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(degText, bx + 12, by + bh / 2 + 1);
+                    ctx.restore();
+                }
+
+                /* ============================================================
+   TABLE
+============================================================ */
+                function buildTable() {
+                    const tb = $("tbBody");
+                    const rows = [
+                        {
+                            key: "asin",
+                            label: "sin⁻¹(x)",
+                            dom: "[−1, 1]",
+                            ran: "[−π/2, π/2]",
+                            q: "I, IV",
+                        },
+                        {
+                            key: "acos",
+                            label: "cos⁻¹(x)",
+                            dom: "[−1, 1]",
+                            ran: "[0, π]",
+                            q: "I, II",
+                        },
+                        {
+                            key: "atan",
+                            label: "tan⁻¹(x)",
+                            dom: "ℝ",
+                            ran: "(−π/2, π/2)",
+                            q: "I, IV",
+                        },
+                        {
+                            key: "acot",
+                            label: "cot⁻¹(x)",
+                            dom: "ℝ",
+                            ran: "(0, π)",
+                            q: "I, II",
+                        },
+                        {
+                            key: "asec",
+                            label: "sec⁻¹(x)",
+                            dom: "(−∞, −1] ∪ [1, ∞)",
+                            ran: "[0, π] \\ {π/2}",
+                            q: "I, II",
+                        },
+                        {
+                            key: "acsc",
+                            label: "csc⁻¹(x)",
+                            dom: "(−∞, −1] ∪ [1, ∞)",
+                            ran: "[−π/2, π/2] \\ {0}",
+                            q: "I, IV",
+                        },
+                    ];
+                    tb.innerHTML = rows
+                        .map(
+                            (r) => `
+    <tr data-row="${r.key}">
+      <td class="fn-cell">${r.label}</td>
+      <td class="dom-cell">${r.dom}</td>
+      <td class="ran-cell">${r.ran}</td>
+      <td>${r.q}</td>
+    </tr>
+  `,
+                        )
+                        .join("");
+                    // click handlers
+                    tb.querySelectorAll("tr").forEach((tr) => {
+                        tr.addEventListener("click", () => {
+                            const k = tr.dataset.row;
+                            if (k && FUNCS[k]) {
+                                state.fn = k;
+                                state.x = FUNCS[k].xDefault;
+                                Sound.pop();
+                                syncAfterSwitch();
+                                save();
+                            }
+                        });
+                        tr.style.cursor = "pointer";
+                    });
+                    highlightRow();
+                }
+
+                function highlightRow() {
+                    document.querySelectorAll("#tbBody tr").forEach((tr) => {
+                        tr.classList.toggle(
+                            "active",
+                            tr.dataset.row === state.fn,
+                        );
+                    });
+                }
+
+                /* ============================================================
+   READOUTS
+============================================================ */
+                function updateReadouts() {
+                    const F = FUNCS[state.fn];
+                    const cur = clampToDomain(state.x, F);
+                    const xv = cur.x;
+
+                    $("vXi").textContent = fmt(xv, 2);
+                    $("vX").textContent = fmt(xv, 2);
+                    $("slX").value = xv;
+                    $("xInput").value = String(Math.round(xv * 100) / 100);
+
+                    if (!F.domain(xv)) {
+                        $("vDeg").textContent = "undefined";
+                        $("vRad").textContent = "—";
+                        $("vPi").textContent = "—";
+                        $("vCheck").textContent = "—";
+                        return;
+                    }
+
+                    const yv = F.f(xv);
+                    if (!isFinite(yv)) {
+                        $("vDeg").textContent = "undefined";
+                        $("vRad").textContent = "—";
+                        $("vPi").textContent = "—";
+                        $("vCheck").textContent = "—";
+                        return;
+                    }
+
+                    const deg = (yv * 180) / Math.PI;
+                    $("vDeg").textContent = fmt(deg, 2) + "°";
+                    $("vRad").textContent = fmt(yv, 4);
+
+                    const piForm = toPiFraction(yv);
+                    $("vPi").textContent = piForm || "—";
+
+                    // Verification: apply the original trig to θ
+                    const checkVal = F.check.f(yv);
+                    $("vCheckLabel").textContent = `${F.check.name}(θ) = ?`;
+                    $("vCheck").textContent = fmt(checkVal, 4);
+                }
+
+                /* ============================================================
+   UI SYNC
+============================================================ */
+                function syncAfterSwitch() {
+                    const F = FUNCS[state.fn];
+                    $("slX").min = F.sliderMin;
+                    $("slX").max = F.sliderMax;
+                    $("slX").step = F.sliderStep;
+                    $("xInput").step = F.sliderStep;
+                    $("hintX").textContent = "Domain: " + F.domainDesc;
+                    document.querySelectorAll("#fnGrid button").forEach((b) => {
+                        b.classList.toggle("active", b.dataset.fn === state.fn);
+                    });
+                    highlightRow();
+                    updateReadouts();
+                    drawGraph();
+                    drawCircle();
+                }
+
+                /* ============================================================
+   EVENTS
+============================================================ */
+                $("slX").addEventListener("input", (e) => {
+                    const v = parseFloat(e.target.value);
+                    const cur = clampToDomain(v, FUNCS[state.fn]);
+                    state.x = cur.x;
+                    if (cur.clamped) {
+                        // snap slider visually
+                        $("slX").value = state.x;
+                        Sound.error();
+                    } else {
+                        Sound.tick();
+                    }
+                    updateReadouts();
+                    drawGraph();
+                    drawCircle();
+                    save();
+                });
+
+                $("xInput").addEventListener("input", (e) => {
+                    const v = parseFloat(e.target.value);
+                    if (!isFinite(v)) return;
+                    const cur = clampToDomain(v, FUNCS[state.fn]);
+                    state.x = cur.x;
+                    if (cur.clamped) {
+                        $("xInput").value = String(
+                            Math.round(state.x * 100) / 100,
+                        );
+                        Sound.error();
+                    }
+                    updateReadouts();
+                    drawGraph();
+                    drawCircle();
+                    save();
+                });
+
+                document.querySelectorAll("#fnGrid button").forEach((b) => {
+                    b.addEventListener("click", () => {
+                        const newFn = b.dataset.fn;
+                        if (newFn === state.fn) return;
+                        state.fn = newFn;
+                        state.x = FUNCS[newFn].xDefault;
+                        Sound.pop();
+                        syncAfterSwitch();
+                        save();
+                    });
+                });
+
+                /* Graph click → set x from click */
+                let graphDrag = false;
+                gCv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    graphDrag = true;
+                    const F = FUNCS[state.fn];
+                    const r = gCv.getBoundingClientRect();
+                    const sx = e.clientX - r.left;
+                    let x = gFromSx(sx, F);
+                    const cur = clampToDomain(x, F);
+                    state.x = cur.x;
+                    Sound.tick();
+                    updateReadouts();
+                    drawGraph();
+                    drawCircle();
+                    try {
+                        gCv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+                gCv.addEventListener("pointermove", (e) => {
+                    if (!graphDrag) return;
+                    e.preventDefault();
+                    const F = FUNCS[state.fn];
+                    const r = gCv.getBoundingClientRect();
+                    const sx = e.clientX - r.left;
+                    let x = gFromSx(sx, F);
+                    const cur = clampToDomain(x, F);
+                    state.x = cur.x;
+                    updateReadouts();
+                    drawGraph();
+                    drawCircle();
+                });
+                gCv.addEventListener("pointerup", (e) => {
+                    graphDrag = false;
+                    try {
+                        gCv.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+                    save();
+                });
+                gCv.addEventListener("pointercancel", () => {
+                    graphDrag = false;
+                });
+
+                $("fsBtn").addEventListener("click", () => {
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    Sound.click();
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                        else
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        Sound.click();
+                    }
+                    if (e.key === "Escape" && document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                });
+
+                /* ============================================================
+   INIT
+============================================================ */
+                buildTable();
+                resizeGraph();
+                resizeCircle();
+                syncAfterSwitch();
+            })();
+        </script>
+    </body>
+</html>

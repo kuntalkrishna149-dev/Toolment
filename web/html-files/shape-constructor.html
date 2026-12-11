@@ -1,0 +1,2011 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Fourier Epicycles</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --card: #050608;
+                --card2: #08090c;
+                --ln: rgba(255, 255, 255, 0.055);
+                --ln2: rgba(255, 255, 255, 0.1);
+                --tx: #f5f7fc;
+                --mu: #6b7994;
+                --y: #ffd60a;
+                --eb: #00d4ff;
+                --pu: #a78bfa;
+                --rd: #f43f5e;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                --or: #fb923c;
+                --te: #22d3ee;
+                color-scheme: dark;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+                position: relative;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                background:
+                    radial-gradient(
+                        40% 30% at 50% 0%,
+                        rgba(0, 212, 255, 0.055),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 0% 45%,
+                        rgba(0, 212, 255, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 100% 45%,
+                        rgba(255, 214, 10, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        35% 30% at 0% 100%,
+                        rgba(167, 139, 250, 0.042),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        30% 26% at 100% 100%,
+                        rgba(244, 63, 94, 0.028),
+                        transparent 70%
+                    );
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+            .shell {
+                position: relative;
+                z-index: 1;
+                max-width: 1900px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 20px clamp(20px, 2.4vw, 44px);
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 18px;
+                padding-bottom: 14px;
+                position: relative;
+            }
+            header::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(244, 63, 94, 0) 0%,
+                    rgba(244, 63, 94, 0.45) 8%,
+                    rgba(167, 139, 250, 0.5) 22%,
+                    rgba(0, 212, 255, 0.55) 50%,
+                    rgba(255, 214, 10, 0.5) 85%,
+                    rgba(255, 214, 10, 0) 100%
+                );
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 38px;
+                height: 38px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.35));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .mute-btn,
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                flex: none;
+                background: transparent;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: 0.2s;
+                padding: 0;
+            }
+            .mute-btn:hover,
+            .icon-btn:hover {
+                border-color: var(--pu);
+                color: var(--pu);
+                box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+            }
+            .mute-btn.muted {
+                color: #3b4a5f;
+            }
+            .mute-btn svg,
+            .icon-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            .dropdown-wrap {
+                position: relative;
+                margin-bottom: 16px;
+                z-index: 50;
+            }
+            .dropdown-trigger {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                background: var(--card);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                padding: 14px 18px;
+                cursor: pointer;
+                transition: 0.2s;
+                text-align: left;
+                color: var(--tx);
+                font-family: inherit;
+            }
+            .dropdown-trigger:hover {
+                border-color: var(--pu);
+                background: var(--card2);
+            }
+            .dropdown-trigger.open {
+                border-color: var(--y);
+                box-shadow:
+                    0 0 0 1px rgba(255, 214, 10, 0.25),
+                    0 0 24px rgba(255, 214, 10, 0.1);
+            }
+            .dd-icon {
+                width: 46px;
+                height: 46px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 18px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                transition: 0.2s;
+            }
+            .dropdown-trigger.open .dd-icon {
+                box-shadow: 0 0 14px rgba(255, 214, 10, 0.3);
+            }
+            .dd-trigger-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-trigger-label {
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 600;
+                margin-bottom: 2px;
+            }
+            .dd-trigger-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--tx);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-chev {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--mu);
+                fill: none;
+                stroke-width: 2.2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                transition:
+                    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    stroke 0.2s;
+            }
+            .dropdown-trigger.open .dd-chev {
+                transform: rotate(180deg);
+                stroke: var(--y);
+            }
+
+            .dropdown-panel {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                right: 0;
+                background: var(--card);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                padding: 8px;
+                opacity: 0;
+                transform: translateY(-8px);
+                visibility: hidden;
+                pointer-events: none;
+                transition:
+                    opacity 0.2s ease,
+                    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    visibility 0s 0.28s;
+                z-index: 200;
+                box-shadow:
+                    0 16px 50px rgba(0, 0, 0, 0.85),
+                    0 0 0 1px rgba(255, 214, 10, 0.06);
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 4px;
+                max-height: min(600px, 70vh);
+                overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: var(--ln2) transparent;
+            }
+            .dropdown-panel::-webkit-scrollbar {
+                width: 5px;
+            }
+            .dropdown-panel::-webkit-scrollbar-thumb {
+                background: var(--ln2);
+                border-radius: 3px;
+            }
+            .dropdown-panel.open {
+                opacity: 1;
+                transform: translateY(0);
+                visibility: visible;
+                pointer-events: auto;
+                transition:
+                    opacity 0.2s ease,
+                    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    visibility 0s 0s;
+            }
+            .dd-option {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                background: transparent;
+                border: 0;
+                border-radius: 10px;
+                padding: 10px 12px;
+                cursor: pointer;
+                text-align: left;
+                font-family: inherit;
+                color: var(--tx);
+                transition: 0.15s;
+            }
+            .dd-option:hover {
+                background: rgba(255, 255, 255, 0.04);
+            }
+            .dd-option.active {
+                background: rgba(255, 214, 10, 0.08);
+                box-shadow: inset 0 0 0 1px rgba(255, 214, 10, 0.28);
+            }
+            .dd-opt-icon {
+                width: 36px;
+                height: 36px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid var(--ln2);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 16px;
+                font-weight: 800;
+            }
+            .dd-option.active .dd-opt-icon {
+                background: rgba(255, 214, 10, 0.15);
+                border-color: rgba(255, 214, 10, 0.4);
+            }
+            .dd-opt-preview {
+                width: 56px;
+                height: 32px;
+                flex: none;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 6px;
+                overflow: hidden;
+            }
+            .dd-opt-preview svg {
+                width: 100%;
+                height: 100%;
+            }
+            .dd-opt-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-opt-label {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--tx);
+                margin-bottom: 2px;
+            }
+            .dd-opt-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-option.active .dd-opt-label {
+                color: var(--y);
+            }
+
+            .main {
+                display: grid;
+                grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+                gap: 18px;
+                margin-bottom: 16px;
+                align-items: stretch;
+            }
+            @media (max-width: 1000px) {
+                .main {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .graph-wrap {
+                min-height: 580px;
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #000;
+                border: 1px solid var(--ln);
+                box-shadow:
+                    inset 0 0 60px rgba(0, 212, 255, 0.03),
+                    inset 0 0 100px rgba(167, 139, 250, 0.02);
+            }
+            .graph-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                touch-action: none;
+                cursor: crosshair;
+            }
+            @media (max-width: 1000px) {
+                .graph-wrap {
+                    height: 520px;
+                    min-height: 0;
+                }
+            }
+
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                min-width: 0;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: 16px;
+                padding: 16px;
+            }
+            .card h2 {
+                font-size: 11.5px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0 0 12px 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 8px var(--y);
+            }
+
+            .sl {
+                margin-bottom: 12px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 4px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 0;
+                height: 20px;
+                cursor: pointer;
+            }
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+
+            .btn-row {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .btn {
+                flex: 1;
+                padding: 10px 12px;
+                background: var(--y);
+                border: 1px solid var(--y);
+                border-radius: 10px;
+                color: #000;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 700;
+                cursor: pointer;
+                transition: 0.15s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                letter-spacing: 0.03em;
+            }
+            .btn:hover {
+                background: #fff;
+                border-color: #fff;
+            }
+            .btn.ghost {
+                background: transparent;
+                color: var(--mu);
+                border-color: var(--ln2);
+            }
+            .btn.ghost:hover {
+                color: var(--tx);
+                border-color: var(--pu);
+                background: transparent;
+            }
+
+            .toggles {
+                display: grid;
+                gap: 8px;
+            }
+            .toggle-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 12px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                cursor: pointer;
+                transition: 0.15s;
+                font-size: 12.5px;
+                font-weight: 500;
+                user-select: none;
+            }
+            .toggle-row:hover {
+                border-color: var(--ln2);
+            }
+            .toggle-row.on {
+                color: var(--tx);
+            }
+            .switch {
+                flex: none;
+                width: 30px;
+                height: 16px;
+                border-radius: 99px;
+                background: rgba(255, 255, 255, 0.08);
+                position: relative;
+                transition: 0.2s;
+            }
+            .switch::after {
+                content: "";
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: var(--mu);
+                transition: 0.2s;
+            }
+            .toggle-row.on .switch {
+                background: rgba(255, 214, 10, 0.25);
+            }
+            .toggle-row.on .switch::after {
+                left: 16px;
+                background: var(--y);
+            }
+
+            .formula {
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                padding: 10px 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                line-height: 1.7;
+                color: var(--mu);
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            .formula b {
+                color: var(--y);
+                font-weight: 700;
+            }
+            .formula .cy {
+                color: var(--eb);
+            }
+            .formula .pu {
+                color: var(--pu);
+            }
+            .formula .gr {
+                color: var(--gr);
+            }
+            .formula .small {
+                font-size: 10.5px;
+                color: rgba(255, 255, 255, 0.45);
+            }
+
+            .draw-hint {
+                background: rgba(255, 214, 10, 0.08);
+                border: 1px solid rgba(255, 214, 10, 0.3);
+                border-radius: 10px;
+                padding: 10px 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                color: var(--y);
+                font-weight: 600;
+                margin-bottom: 10px;
+                display: none;
+            }
+            .draw-hint.active {
+                display: block;
+            }
+
+            .note {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px 18px;
+                background: rgba(167, 139, 250, 0.05);
+                border: 1px solid rgba(167, 139, 250, 0.22);
+                border-radius: 14px;
+                margin-bottom: 16px;
+                font-size: 13px;
+                color: var(--mu);
+                line-height: 1.55;
+            }
+            .note svg {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--pu);
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                margin-top: 1px;
+            }
+            .note b {
+                color: var(--tx);
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 20px 0 8px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.05em;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos footer {
+                display: none !important;
+            }
+
+            a:focus-visible,
+            .btn:focus-visible,
+            .icon-btn:focus-visible,
+            .mute-btn:focus-visible,
+            .dropdown-trigger:focus-visible,
+            .dd-option:focus-visible,
+            .toggle-row:focus-visible,
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div><b>TOOLMENT</b><small>Fourier Epicycles</small></div>
+                </div>
+                <div class="hdr-right">
+                    <button
+                        class="mute-btn"
+                        id="muteBtn"
+                        aria-label="Toggle sound"
+                        title="Sound"
+                    >
+                        <svg id="soundOn" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg
+                            id="soundOff"
+                            viewBox="0 0 24 24"
+                            style="display: none"
+                        >
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+                    <button
+                        class="icon-btn"
+                        id="fsBtn"
+                        aria-label="Fullscreen (/)"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dropdown-wrap">
+                <button
+                    class="dropdown-trigger"
+                    id="ddTrigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                >
+                    <div class="dd-icon" id="ddIcon">♥</div>
+                    <div class="dd-trigger-text">
+                        <div class="dd-trigger-label" id="ddLabel">Shape</div>
+                        <div class="dd-trigger-formula" id="ddFormula">
+                            Heart
+                        </div>
+                    </div>
+                    <svg class="dd-chev" viewBox="0 0 24 24">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
+                <div class="dropdown-panel" id="ddPanel" role="listbox"></div>
+            </div>
+
+            <div class="main">
+                <div class="graph-wrap">
+                    <canvas id="cv"></canvas>
+                </div>
+                <div class="sidebar" id="sidebar"></div>
+            </div>
+
+            <div class="note">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div>
+                    This is the <b>complex Fourier series</b>: the same
+                    mathematics behind MP3 audio, JPEG images, and MRI scans.
+                    Every closed shape — no matter how complex — is a sum of
+                    rotating circles. Drag the <b>epicycles</b> slider to reveal
+                    more or fewer.
+                </div>
+            </div>
+
+            <footer>© TOOLMENT · Fourier Epicycles</footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv");
+                const ctx = cv.getContext("2d");
+
+                /* ============================================================
+   PREMIUM SOUND
+============================================================ */
+                const Sound = (() => {
+                    let actx = null,
+                        master = null,
+                        comp = null,
+                        reverbSend = null;
+                    let enabled = true,
+                        lastTick = 0;
+                    function init() {
+                        if (actx) return true;
+                        try {
+                            actx = new (
+                                window.AudioContext || window.webkitAudioContext
+                            )();
+                            master = actx.createGain();
+                            master.gain.value = 0.42;
+                            comp = actx.createDynamicsCompressor();
+                            comp.threshold.value = -22;
+                            comp.knee.value = 24;
+                            comp.ratio.value = 8;
+                            comp.attack.value = 0.004;
+                            comp.release.value = 0.22;
+                            master.connect(comp);
+                            comp.connect(actx.destination);
+                            const dL = actx.createDelay(1.0),
+                                dR = actx.createDelay(1.0);
+                            dL.delayTime.value = 0.113;
+                            dR.delayTime.value = 0.179;
+                            const fbL = actx.createGain(),
+                                fbR = actx.createGain();
+                            fbL.gain.value = 0.28;
+                            fbR.gain.value = 0.24;
+                            const mgr = actx.createChannelMerger(2);
+                            dL.connect(mgr, 0, 0);
+                            dR.connect(mgr, 0, 1);
+                            dL.connect(fbL);
+                            fbL.connect(dR);
+                            dR.connect(fbR);
+                            fbR.connect(dL);
+                            const ret = actx.createGain();
+                            ret.gain.value = 0.16;
+                            mgr.connect(ret);
+                            ret.connect(comp);
+                            reverbSend = actx.createGain();
+                            reverbSend.gain.value = 0.35;
+                            master.connect(reverbSend);
+                            reverbSend.connect(dL);
+                            reverbSend.connect(dR);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                    function ready() {
+                        if (!enabled) return false;
+                        if (!init()) return false;
+                        if (actx.state === "suspended")
+                            actx.resume().catch(() => {});
+                        return true;
+                    }
+                    function tone(freq, dur, opts) {
+                        if (!ready()) return;
+                        opts = opts || {};
+                        const type = opts.type || "sine";
+                        const vol = opts.vol == null ? 0.32 : opts.vol;
+                        const delay = opts.delay || 0;
+                        const attack =
+                            opts.attack != null ? opts.attack : 0.008;
+                        const harmonics = opts.harmonics || [];
+                        const t0 = actx.currentTime + delay;
+                        const osc = actx.createOscillator();
+                        const g = actx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + attack);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        osc.connect(g);
+                        g.connect(master);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.05);
+                        harmonics.forEach((h) => {
+                            const hOsc = actx.createOscillator(),
+                                hG = actx.createGain();
+                            hOsc.type = "sine";
+                            hOsc.frequency.setValueAtTime(freq * h.ratio, t0);
+                            hG.gain.setValueAtTime(0, t0);
+                            hG.gain.linearRampToValueAtTime(
+                                vol * h.gain,
+                                t0 + attack,
+                            );
+                            hG.gain.exponentialRampToValueAtTime(
+                                0.0006,
+                                t0 + dur * (h.decay || 1),
+                            );
+                            hOsc.connect(hG);
+                            hG.connect(master);
+                            hOsc.start(t0);
+                            hOsc.stop(t0 + dur * (h.decay || 1) + 0.05);
+                        });
+                    }
+                    return {
+                        click: () => {
+                            tone(1200, 0.045, {
+                                type: "sine",
+                                vol: 0.22,
+                                attack: 0.001,
+                            });
+                            tone(2400, 0.03, {
+                                type: "sine",
+                                vol: 0.08,
+                                delay: 0.001,
+                            });
+                        },
+                        pop: () => {
+                            tone(523.25, 0.14, {
+                                type: "sine",
+                                vol: 0.24,
+                                harmonics: [{ ratio: 2, gain: 0.12 }],
+                            });
+                            tone(659.25, 0.14, {
+                                type: "sine",
+                                vol: 0.2,
+                                delay: 0.05,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(783.99, 0.2, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.1,
+                                harmonics: [{ ratio: 2, gain: 0.09 }],
+                            });
+                        },
+                        tick: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 50) return;
+                            lastTick = now;
+                            tone(1600, 0.018, { type: "sine", vol: 0.05 });
+                        },
+                        toggle: (on) => {
+                            if (on) {
+                                tone(880, 0.09, { type: "sine", vol: 0.18 });
+                                tone(1318.5, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            } else {
+                                tone(659.25, 0.09, { type: "sine", vol: 0.18 });
+                                tone(440, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            }
+                        },
+                        setEnabled: (v) => {
+                            enabled = !!v;
+                        },
+                        isEnabled: () => enabled,
+                    };
+                })();
+
+                const muteBtn = $("muteBtn");
+                function updateMuteIcon() {
+                    const on = Sound.isEnabled();
+                    muteBtn.classList.toggle("muted", !on);
+                    $("soundOn").style.display = on ? "block" : "none";
+                    $("soundOff").style.display = on ? "none" : "block";
+                    muteBtn.title = on ? "Mute sound" : "Enable sound";
+                }
+                muteBtn.addEventListener("click", () => {
+                    Sound.setEnabled(!Sound.isEnabled());
+                    updateMuteIcon();
+                    Sound.toggle(Sound.isEnabled());
+                });
+                updateMuteIcon();
+
+                /* ============================================================
+   PRESET SHAPES
+============================================================ */
+                const PRESETS = {
+                    heart: {
+                        label: "Heart",
+                        icon: "♥",
+                        desc: "x = 16sin³t, y = 13cos t − 5cos 2t − …",
+                        preview:
+                            '<path d="M 28 9 C 22 9 18 14 20 19 C 21 23 28 27 28 27 C 28 27 35 23 36 19 C 38 14 34 9 28 9 Z" fill="none" stroke="#ffd60a" stroke-width="1.3"/>',
+                        fn: (t) => {
+                            const x = 16 * Math.pow(Math.sin(t), 3);
+                            const y = -(
+                                13 * Math.cos(t) -
+                                5 * Math.cos(2 * t) -
+                                2 * Math.cos(3 * t) -
+                                Math.cos(4 * t)
+                            );
+                            return { x: x / 16, y: y / 16 };
+                        },
+                    },
+                    star: {
+                        label: "Star",
+                        icon: "★",
+                        desc: "5-pointed star",
+                        preview:
+                            '<polygon points="28,5 31,14 41,14 33,20 36,29 28,23 20,29 23,20 15,14 25,14" fill="none" stroke="#ffd60a" stroke-width="1.3"/>',
+                        fn: (t) => {
+                            const N = 10;
+                            const s =
+                                ((t % (2 * Math.PI)) + 2 * Math.PI) %
+                                (2 * Math.PI);
+                            const q = (s / (2 * Math.PI)) * N;
+                            const i = Math.floor(q);
+                            const frac = q - i;
+                            const outerR = 1,
+                                innerR = 0.382;
+                            const a1 = -Math.PI / 2 + i * ((2 * Math.PI) / N);
+                            const a2 =
+                                -Math.PI / 2 + (i + 1) * ((2 * Math.PI) / N);
+                            const r1 = i % 2 === 0 ? outerR : innerR;
+                            const r2 = (i + 1) % 2 === 0 ? outerR : innerR;
+                            const p1 = {
+                                x: r1 * Math.cos(a1),
+                                y: r1 * Math.sin(a1),
+                            };
+                            const p2 = {
+                                x: r2 * Math.cos(a2),
+                                y: r2 * Math.sin(a2),
+                            };
+                            return {
+                                x: p1.x + (p2.x - p1.x) * frac,
+                                y: p1.y + (p2.y - p1.y) * frac,
+                            };
+                        },
+                    },
+                    infinity: {
+                        label: "Infinity",
+                        icon: "∞",
+                        desc: "Lemniscate of Bernoulli",
+                        preview:
+                            '<path d="M 28 16 C 22 10 14 10 14 16 C 14 22 22 22 28 16 C 34 10 42 10 42 16 C 42 22 34 22 28 16 Z" fill="none" stroke="#ffd60a" stroke-width="1.3"/>',
+                        fn: (t) => {
+                            const denom = 1 + Math.sin(t) * Math.sin(t);
+                            return {
+                                x: Math.cos(t) / denom,
+                                y: (Math.sin(t) * Math.cos(t)) / denom,
+                            };
+                        },
+                    },
+                    square: {
+                        label: "Square",
+                        icon: "□",
+                        desc: "Shows the Gibbs phenomenon",
+                        preview:
+                            '<rect x="16" y="6" width="24" height="20" fill="none" stroke="#ffd60a" stroke-width="1.3"/>',
+                        fn: (t) => {
+                            const s =
+                                ((t % (2 * Math.PI)) + 2 * Math.PI) %
+                                (2 * Math.PI);
+                            const q = s / (Math.PI / 2);
+                            if (q < 1) return { x: 1, y: 1 - 2 * q };
+                            if (q < 2) return { x: 1 - 2 * (q - 1), y: -1 };
+                            if (q < 3) return { x: -1, y: -1 + 2 * (q - 2) };
+                            return { x: -1 + 2 * (q - 3), y: 1 };
+                        },
+                    },
+                    triangle: {
+                        label: "Triangle",
+                        icon: "△",
+                        desc: "Equilateral triangle",
+                        preview:
+                            '<polygon points="28,5 16,27 40,27" fill="none" stroke="#ffd60a" stroke-width="1.3"/>',
+                        fn: (t) => {
+                            const s =
+                                ((t % (2 * Math.PI)) + 2 * Math.PI) %
+                                (2 * Math.PI);
+                            const q = s / ((2 * Math.PI) / 3);
+                            const v1 = { x: 0, y: 1 };
+                            const v2 = { x: -0.866, y: -0.5 };
+                            const v3 = { x: 0.866, y: -0.5 };
+                            if (q < 1)
+                                return {
+                                    x: v1.x + (v2.x - v1.x) * q,
+                                    y: v1.y + (v2.y - v1.y) * q,
+                                };
+                            if (q < 2)
+                                return {
+                                    x: v2.x + (v3.x - v2.x) * (q - 1),
+                                    y: v2.y + (v3.y - v2.y) * (q - 1),
+                                };
+                            return {
+                                x: v3.x + (v1.x - v3.x) * (q - 2),
+                                y: v3.y + (v1.y - v3.y) * (q - 2),
+                            };
+                        },
+                    },
+                    rose: {
+                        label: "Rose curve",
+                        icon: "❀",
+                        desc: "r = cos(5θ) — 5 petals",
+                        preview:
+                            '<path d="M 28 16 C 30 10 32 8 34 10 C 34 13 32 15 28 16 C 34 17 38 14 38 11 C 36 9 32 12 28 16 C 30 22 36 24 38 22 C 37 19 32 16 28 16 C 22 18 20 20 22 23 C 25 23 26 20 28 16 C 24 12 22 9 20 10 C 20 13 24 14 28 16" fill="none" stroke="#ffd60a" stroke-width="1.2"/>',
+                        fn: (t) => {
+                            const r = Math.cos(5 * t);
+                            return {
+                                x: r * Math.cos(t),
+                                y: r * Math.sin(t),
+                            };
+                        },
+                    },
+                    circle: {
+                        label: "Circle",
+                        icon: "○",
+                        desc: "The simplest closed shape",
+                        preview:
+                            '<circle cx="28" cy="16" r="11" fill="none" stroke="#ffd60a" stroke-width="1.3"/>',
+                        fn: (t) => ({ x: Math.cos(t), y: Math.sin(t) }),
+                    },
+                    spiral: {
+                        label: "Spiral",
+                        icon: "◎",
+                        desc: "Archimedean, 2 loops",
+                        preview:
+                            '<path d="M 28 16 m 0 0 a 2 2 0 1 1 4 0 a 4 4 0 1 1 -8 0 a 6 6 0 1 1 12 0 a 8 8 0 1 1 -16 0" fill="none" stroke="#ffd60a" stroke-width="1.2"/>',
+                        fn: (t) => {
+                            const s =
+                                ((t % (2 * Math.PI)) + 2 * Math.PI) %
+                                (2 * Math.PI);
+                            const r = 0.2 + 0.8 * (s / (2 * Math.PI));
+                            return {
+                                x: r * Math.cos(s * 2),
+                                y: r * Math.sin(s * 2),
+                            };
+                        },
+                    },
+                };
+
+                /* ============================================================
+   MATH — Normalization, DFT, Resampling
+============================================================ */
+                function normalizePath(path) {
+                    let minX = Infinity,
+                        maxX = -Infinity,
+                        minY = Infinity,
+                        maxY = -Infinity;
+                    for (const p of path) {
+                        minX = Math.min(minX, p.x);
+                        maxX = Math.max(maxX, p.x);
+                        minY = Math.min(minY, p.y);
+                        maxY = Math.max(maxY, p.y);
+                    }
+                    const cx = (minX + maxX) / 2,
+                        cy = (minY + maxY) / 2;
+                    const maxDim = Math.max(maxX - minX, maxY - minY) || 1;
+                    const scale = 2 / maxDim;
+                    return path.map((p) => ({
+                        x: (p.x - cx) * scale,
+                        y: (p.y - cy) * scale,
+                    }));
+                }
+
+                function computeFourier(path) {
+                    const N = path.length;
+                    const coeffs = [];
+                    const M = Math.floor(N / 2);
+                    for (let k = -M; k <= M; k++) {
+                        let re = 0,
+                            im = 0;
+                        for (let n = 0; n < N; n++) {
+                            const angle = (-2 * Math.PI * k * n) / N;
+                            const c = Math.cos(angle),
+                                s = Math.sin(angle);
+                            re += path[n].x * c - path[n].y * s;
+                            im += path[n].x * s + path[n].y * c;
+                        }
+                        re /= N;
+                        im /= N;
+                        coeffs.push({
+                            k,
+                            re,
+                            im,
+                            mag: Math.hypot(re, im),
+                            phase: Math.atan2(im, re),
+                        });
+                    }
+                    coeffs.sort((a, b) => b.mag - a.mag);
+                    return coeffs;
+                }
+
+                function resample(rawPoints, N) {
+                    if (rawPoints.length < 2) return [];
+                    const closed = [...rawPoints, rawPoints[0]];
+                    const cum = [0];
+                    for (let i = 1; i < closed.length; i++) {
+                        cum.push(
+                            cum[i - 1] +
+                                Math.hypot(
+                                    closed[i].x - closed[i - 1].x,
+                                    closed[i].y - closed[i - 1].y,
+                                ),
+                        );
+                    }
+                    const total = cum[cum.length - 1];
+                    if (total === 0) return [];
+                    const out = [];
+                    for (let i = 0; i < N; i++) {
+                        const targetLen = (i / N) * total;
+                        let j = 0;
+                        while (j < cum.length - 2 && cum[j + 1] < targetLen)
+                            j++;
+                        const segLen = cum[j + 1] - cum[j];
+                        const frac =
+                            segLen > 0 ? (targetLen - cum[j]) / segLen : 0;
+                        out.push({
+                            x:
+                                closed[j].x +
+                                (closed[j + 1].x - closed[j].x) * frac,
+                            y:
+                                closed[j].y +
+                                (closed[j + 1].y - closed[j].y) * frac,
+                        });
+                    }
+                    return out;
+                }
+
+                /* ============================================================
+   STATE
+============================================================ */
+                const state = {
+                    mode: "animate",
+                    presetId: "heart",
+                    maxK: 80,
+                    speed: 1,
+                    t: 0,
+                    playing: true,
+                    showCircles: true,
+                    showTarget: true,
+                    showTrace: true,
+                    trace: [],
+                    coeffs: [],
+                    targetTrace: [],
+                    drawPoints: [],
+                    drawing: false,
+                };
+
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-fourier-1") || "null",
+                    );
+                    if (s) {
+                        if (s.presetId && PRESETS[s.presetId])
+                            state.presetId = s.presetId;
+                        if (typeof s.maxK === "number") state.maxK = s.maxK;
+                        if (typeof s.speed === "number") state.speed = s.speed;
+                        if (typeof s.showCircles === "boolean")
+                            state.showCircles = s.showCircles;
+                        if (typeof s.showTarget === "boolean")
+                            state.showTarget = s.showTarget;
+                        if (typeof s.showTrace === "boolean")
+                            state.showTrace = s.showTrace;
+                    }
+                } catch (e) {}
+
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-fourier-1",
+                            JSON.stringify({
+                                presetId: state.presetId,
+                                maxK: state.maxK,
+                                speed: state.speed,
+                                showCircles: state.showCircles,
+                                showTarget: state.showTarget,
+                                showTrace: state.showTrace,
+                            }),
+                        );
+                    } catch (e) {}
+                };
+
+                /* ============================================================
+   CANVAS
+============================================================ */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+
+                function resizeCanvas() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    draw();
+                }
+                new ResizeObserver(resizeCanvas).observe(cv);
+
+                /* ============================================================
+   LOADERS
+============================================================ */
+                function loadPreset(id) {
+                    state.presetId = id;
+                    state.mode = "animate";
+                    const fn = PRESETS[id].fn;
+                    const N = 1000;
+                    const path = [];
+                    for (let i = 0; i < N; i++) {
+                        const theta = (i / N) * 2 * Math.PI;
+                        path.push(fn(theta));
+                    }
+                    const normalized = normalizePath(path);
+                    state.coeffs = computeFourier(normalized);
+                    state.t = 0;
+                    state.trace = [];
+                    computeTargetTrace();
+                    save();
+                }
+
+                function loadCustomPath(rawPoints) {
+                    state.mode = "animate";
+                    const N = 1000;
+                    // Canvas Y grows downward, math Y grows upward — flip before analyzing
+                    const mathPoints = rawPoints.map((p) => ({
+                        x: p.x,
+                        y: -p.y,
+                    }));
+                    const sampled = resample(mathPoints, N);
+                    if (sampled.length < 10) return;
+                    const normalized = normalizePath(sampled);
+                    state.coeffs = computeFourier(normalized);
+                    state.t = 0;
+                    state.trace = [];
+                    state.presetId = "custom";
+                    computeTargetTrace();
+                    save();
+                }
+
+                function computeTargetTrace() {
+                    const trace = [];
+                    const steps = 400;
+                    for (let i = 0; i < steps; i++) {
+                        const t = i / steps;
+                        let x = 0,
+                            y = 0;
+                        for (const c of state.coeffs) {
+                            const angle = 2 * Math.PI * c.k * t + c.phase;
+                            x += c.mag * Math.cos(angle);
+                            y += c.mag * Math.sin(angle);
+                        }
+                        trace.push({ x, y });
+                    }
+                    state.targetTrace = trace;
+                }
+
+                /* ============================================================
+   DRAW
+============================================================ */
+                function draw() {
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, W, H);
+                    const bg = ctx.createRadialGradient(
+                        W / 2,
+                        H / 2,
+                        0,
+                        W / 2,
+                        H / 2,
+                        Math.max(W, H) * 1.1,
+                    );
+                    bg.addColorStop(0, "rgba(20,30,45,0.15)");
+                    bg.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, W, H);
+
+                    if (state.mode === "draw") {
+                        drawDrawMode();
+                        return;
+                    }
+
+                    const cx = W / 2;
+                    const cy = H / 2;
+                    const scale = Math.min(W, H) * 0.32;
+
+                    // Target outline
+                    if (state.showTarget && state.targetTrace.length > 1) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(167,139,250,0.28)";
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(
+                            cx + state.targetTrace[0].x * scale,
+                            cy - state.targetTrace[0].y * scale,
+                        );
+                        for (let i = 1; i < state.targetTrace.length; i++) {
+                            ctx.lineTo(
+                                cx + state.targetTrace[i].x * scale,
+                                cy - state.targetTrace[i].y * scale,
+                            );
+                        }
+                        ctx.closePath();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Compute chain
+                    const used = state.coeffs.slice(0, state.maxK);
+                    const visibleCircles = Math.min(25, used.length);
+                    const nodes = [{ x: 0, y: 0 }];
+                    let x = 0,
+                        y = 0;
+                    for (let i = 0; i < used.length; i++) {
+                        const c = used[i];
+                        const angle = 2 * Math.PI * c.k * state.t + c.phase;
+                        x += c.mag * Math.cos(angle);
+                        y += c.mag * Math.sin(angle);
+                        nodes.push({ x, y });
+                    }
+
+                    // Circles + arms
+                    if (state.showCircles) {
+                        for (let i = 0; i < visibleCircles; i++) {
+                            const c = used[i];
+                            const prev = nodes[i];
+                            const nx = nodes[i + 1];
+                            const alpha =
+                                0.15 + 0.55 * (1 - i / visibleCircles);
+                            ctx.save();
+                            ctx.strokeStyle = `rgba(0,212,255,${alpha})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.arc(
+                                cx + prev.x * scale,
+                                cy - prev.y * scale,
+                                c.mag * scale,
+                                0,
+                                Math.PI * 2,
+                            );
+                            ctx.stroke();
+                            ctx.restore();
+                            ctx.save();
+                            ctx.strokeStyle = `rgba(0,212,255,${Math.min(0.85, alpha + 0.25)})`;
+                            ctx.lineWidth = i === 0 ? 1.6 : 1.1;
+                            ctx.beginPath();
+                            ctx.moveTo(
+                                cx + prev.x * scale,
+                                cy - prev.y * scale,
+                            );
+                            ctx.lineTo(cx + nx.x * scale, cy - nx.y * scale);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    }
+
+                    // Trace
+                    if (state.showTrace && state.trace.length > 1) {
+                        ctx.save();
+                        ctx.strokeStyle = "#ffd60a";
+                        ctx.lineWidth = 2.2;
+                        ctx.lineJoin = "round";
+                        ctx.lineCap = "round";
+                        ctx.shadowColor = "#ffd60a";
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.moveTo(
+                            cx + state.trace[0].x * scale,
+                            cy - state.trace[0].y * scale,
+                        );
+                        for (let i = 1; i < state.trace.length; i++) {
+                            ctx.lineTo(
+                                cx + state.trace[i].x * scale,
+                                cy - state.trace[i].y * scale,
+                            );
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Tip
+                    const tipX = cx + x * scale;
+                    const tipY = cy - y * scale;
+                    ctx.save();
+                    ctx.fillStyle = "#ffd60a";
+                    ctx.shadowColor = "#ffd60a";
+                    ctx.shadowBlur = 18;
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Info
+                    ctx.save();
+                    ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 3.5;
+                    const info = `t = ${state.t.toFixed(3)}  ·  ${used.length} epicycles`;
+                    ctx.strokeText(info, 14, 14);
+                    ctx.fillStyle = "rgba(255,214,10,0.85)";
+                    ctx.fillText(info, 14, 14);
+                    ctx.restore();
+                }
+
+                function drawDrawMode() {
+                    const cx = W / 2;
+                    const cy = H / 2;
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,255,255,0.04)";
+                    ctx.lineWidth = 1;
+                    for (let gx = 0; gx <= W; gx += 30) {
+                        ctx.beginPath();
+                        ctx.moveTo(gx, 0);
+                        ctx.lineTo(gx, H);
+                        ctx.stroke();
+                    }
+                    for (let gy = 0; gy <= H; gy += 30) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, gy);
+                        ctx.lineTo(W, gy);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,255,255,0.15)";
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, 0);
+                    ctx.lineTo(cx, H);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(0, cy);
+                    ctx.lineTo(W, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.font = '700 14px "JetBrains Mono", monospace';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = "rgba(255,214,10,0.7)";
+                    ctx.fillText(
+                        "Draw any closed shape with your mouse",
+                        W / 2,
+                        40,
+                    );
+                    ctx.font = '500 11px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.4)";
+                    ctx.fillText(
+                        "I'll auto-close it with a straight line",
+                        W / 2,
+                        62,
+                    );
+                    ctx.restore();
+
+                    if (state.drawPoints.length > 1) {
+                        ctx.save();
+                        ctx.strokeStyle = "#ffd60a";
+                        ctx.lineWidth = 2.5;
+                        ctx.lineJoin = "round";
+                        ctx.lineCap = "round";
+                        ctx.shadowColor = "#ffd60a";
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.moveTo(
+                            state.drawPoints[0].x,
+                            state.drawPoints[0].y,
+                        );
+                        for (let i = 1; i < state.drawPoints.length; i++) {
+                            ctx.lineTo(
+                                state.drawPoints[i].x,
+                                state.drawPoints[i].y,
+                            );
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+
+                        const first = state.drawPoints[0];
+                        const last =
+                            state.drawPoints[state.drawPoints.length - 1];
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(167,139,250,0.5)";
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(last.x, last.y);
+                        ctx.lineTo(first.x, first.y);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                /* ============================================================
+   ANIMATION LOOP
+============================================================ */
+                let lastTime = 0;
+                function loop(now) {
+                    if (!lastTime) lastTime = now;
+                    const dt = Math.min((now - lastTime) / 1000, 0.05);
+                    lastTime = now;
+
+                    if (
+                        state.mode === "animate" &&
+                        state.playing &&
+                        state.coeffs.length > 0
+                    ) {
+                        state.t += dt * state.speed * 0.14;
+                        if (state.t >= 1) {
+                            state.t -= 1;
+                            state.trace = [];
+                        }
+                        const used = state.coeffs.slice(0, state.maxK);
+                        let x = 0,
+                            y = 0;
+                        for (const c of used) {
+                            const angle = 2 * Math.PI * c.k * state.t + c.phase;
+                            x += c.mag * Math.cos(angle);
+                            y += c.mag * Math.sin(angle);
+                        }
+                        state.trace.push({ x, y });
+                        if (state.trace.length > 3000) state.trace.shift();
+                    }
+
+                    draw();
+                    requestAnimationFrame(loop);
+                }
+
+                /* ============================================================
+   DROPDOWN
+============================================================ */
+                const ddTrigger = $("ddTrigger");
+                const ddPanel = $("ddPanel");
+
+                function buildDropdown() {
+                    ddPanel.innerHTML = "";
+                    Object.entries(PRESETS).forEach(([id, p]) => {
+                        const btn = document.createElement("button");
+                        btn.className =
+                            "dd-option" +
+                            (state.presetId === id ? " active" : "");
+                        btn.dataset.preset = id;
+                        btn.innerHTML = `
+      <div class="dd-opt-icon" style="color:#ffd60a;border-color:#ffd60a44">${p.icon}</div>
+      <div class="dd-opt-preview"><svg viewBox="0 0 56 32">${p.preview}</svg></div>
+      <div class="dd-opt-text">
+        <div class="dd-opt-label">${p.label}</div>
+        <div class="dd-opt-formula">${p.desc}</div>
+      </div>
+    `;
+                        btn.addEventListener("click", () => {
+                            selectPreset(id);
+                            closeDropdown();
+                        });
+                        ddPanel.appendChild(btn);
+                    });
+                }
+
+                function updateTriggerUI() {
+                    if (state.presetId === "custom") {
+                        $("ddIcon").textContent = "✎";
+                        $("ddIcon").style.color = "#ffd60a";
+                        $("ddIcon").style.borderColor = "#ffd60a44";
+                        $("ddIcon").style.background = "#ffd60a14";
+                        $("ddLabel").textContent = "Shape";
+                        $("ddFormula").textContent = "Custom drawing";
+                        return;
+                    }
+                    const p = PRESETS[state.presetId];
+                    if (!p) return;
+                    $("ddIcon").textContent = p.icon;
+                    $("ddIcon").style.color = "#ffd60a";
+                    $("ddIcon").style.borderColor = "#ffd60a44";
+                    $("ddIcon").style.background = "#ffd60a14";
+                    $("ddLabel").textContent = "Shape";
+                    $("ddFormula").textContent = p.label;
+                }
+
+                function openDropdown() {
+                    ddPanel.classList.add("open");
+                    ddTrigger.classList.add("open");
+                    ddTrigger.setAttribute("aria-expanded", "true");
+                }
+                function closeDropdown() {
+                    ddPanel.classList.remove("open");
+                    ddTrigger.classList.remove("open");
+                    ddTrigger.setAttribute("aria-expanded", "false");
+                }
+                function toggleDropdown() {
+                    if (ddPanel.classList.contains("open")) closeDropdown();
+                    else {
+                        openDropdown();
+                        Sound.click();
+                    }
+                }
+                ddTrigger.addEventListener("click", toggleDropdown);
+                document.addEventListener("click", (e) => {
+                    if (!e.target.closest(".dropdown-wrap")) closeDropdown();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape") closeDropdown();
+                });
+
+                /* ============================================================
+   MODE SELECTION
+============================================================ */
+                function selectPreset(id) {
+                    state.mode = "animate";
+                    state.presetId = id;
+                    loadPreset(id);
+                    updateTriggerUI();
+                    buildSidebar();
+                    buildDropdown();
+                    Sound.pop();
+                }
+
+                /* ============================================================
+   SIDEBAR
+============================================================ */
+                function buildSidebar() {
+                    const box = $("sidebar");
+                    box.innerHTML = "";
+
+                    if (state.mode === "draw") {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>✎ Draw your shape</h2>
+        <div class="draw-hint active">
+          Click and drag on the canvas to trace any closed path. Release to auto-close and analyze.
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn ghost" id="cancelDraw" style="width:100%">Cancel drawing</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Tips</h2>
+        <div class="formula">
+          • Draw a <b>smooth, closed loop</b> for the cleanest result<br>
+          • The path is auto-closed with a straight line<br>
+          • Simple shapes (circles, hearts, stars) work best<br>
+          • You need at least 20 points to reconstruct
+        </div>
+      </div>
+    `;
+                        $("cancelDraw").addEventListener("click", () => {
+                            state.mode = "animate";
+                            state.drawPoints = [];
+                            state.drawing = false;
+                            buildSidebar();
+                            draw();
+                            Sound.click();
+                        });
+                        return;
+                    }
+
+                    const totalCoeffs = state.coeffs.length;
+                    const maxKCap = Math.min(totalCoeffs, 200);
+                    if (state.maxK > maxKCap) state.maxK = maxKCap;
+
+                    box.innerHTML = `
+    <div class="card">
+      <h2>Playback</h2>
+      <div class="btn-row">
+        <button class="btn" id="playBtn" style="flex:1">
+          ${state.playing ? "❚❚ Pause" : "▶ Play"}
+        </button>
+        <button class="btn ghost" id="replayBtn" style="flex:0 0 auto;padding:10px 14px" title="Replay">
+          ↻
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reconstruction</h2>
+      <div class="sl">
+        <label>Epicycles <b>${state.maxK}</b></label>
+        <input type="range" id="kSlider" min="1" max="${maxKCap}" step="1" value="${state.maxK}">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mu);margin-top:2px">
+          of ${totalCoeffs} total coefficients
+        </div>
+      </div>
+      <div class="sl">
+        <label>Speed <b>${state.speed.toFixed(1)}×</b></label>
+        <input type="range" id="speedSlider" min="0.1" max="3" step="0.1" value="${state.speed}">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Display</h2>
+      <div class="toggles">
+        <div class="toggle-row ${state.showCircles ? "on" : ""}" id="togCircles" role="switch" tabindex="0">
+          <span>Epicycles</span>
+          <div class="switch"></div>
+        </div>
+        <div class="toggle-row ${state.showTarget ? "on" : ""}" id="togTarget" role="switch" tabindex="0">
+          <span>Target outline</span>
+          <div class="switch"></div>
+        </div>
+        <div class="toggle-row ${state.showTrace ? "on" : ""}" id="togTrace" role="switch" tabindex="0">
+          <span>Traced path</span>
+          <div class="switch"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Custom shape</h2>
+      <button class="btn ghost" id="drawBtn" style="width:100%;color:var(--y);border-color:rgba(255,214,10,0.35)">
+        ✎ Draw your own shape
+      </button>
+    </div>
+  `;
+
+                    $("playBtn").addEventListener("click", () => {
+                        state.playing = !state.playing;
+                        $("playBtn").textContent = state.playing
+                            ? "❚❚ Pause"
+                            : "▶ Play";
+                        Sound.click();
+                    });
+
+                    $("replayBtn").addEventListener("click", () => {
+                        state.t = 0;
+                        state.trace = [];
+                        state.playing = true;
+                        $("playBtn").textContent = "❚❚ Pause";
+                        Sound.pop();
+                    });
+
+                    $("kSlider").addEventListener("input", (e) => {
+                        state.maxK = +e.target.value;
+                        e.target.parentElement.querySelector(
+                            "label b",
+                        ).textContent = state.maxK;
+                        state.trace = [];
+                        save();
+                        Sound.tick();
+                    });
+
+                    $("speedSlider").addEventListener("input", (e) => {
+                        state.speed = +e.target.value;
+                        e.target.parentElement.querySelector(
+                            "label b",
+                        ).textContent = state.speed.toFixed(1) + "×";
+                        save();
+                    });
+
+                    $("togCircles").addEventListener("click", () => {
+                        state.showCircles = !state.showCircles;
+                        $("togCircles").classList.toggle(
+                            "on",
+                            state.showCircles,
+                        );
+                        $("togCircles").setAttribute(
+                            "aria-checked",
+                            state.showCircles,
+                        );
+                        save();
+                        Sound.click();
+                    });
+                    $("togTarget").addEventListener("click", () => {
+                        state.showTarget = !state.showTarget;
+                        $("togTarget").classList.toggle("on", state.showTarget);
+                        $("togTarget").setAttribute(
+                            "aria-checked",
+                            state.showTarget,
+                        );
+                        save();
+                        Sound.click();
+                    });
+                    $("togTrace").addEventListener("click", () => {
+                        state.showTrace = !state.showTrace;
+                        $("togTrace").classList.toggle("on", state.showTrace);
+                        $("togTrace").setAttribute(
+                            "aria-checked",
+                            state.showTrace,
+                        );
+                        save();
+                        Sound.click();
+                    });
+
+                    ["togCircles", "togTarget", "togTrace"].forEach((id) => {
+                        $(id).addEventListener("keydown", (e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                $(id).click();
+                            }
+                        });
+                    });
+
+                    $("drawBtn").addEventListener("click", () => {
+                        state.mode = "draw";
+                        state.drawPoints = [];
+                        state.drawing = false;
+                        buildSidebar();
+                        draw();
+                        Sound.click();
+                    });
+                }
+
+                /* ============================================================
+   POINTER — DRAWING
+============================================================ */
+                function canvasPos(e) {
+                    const r = cv.getBoundingClientRect();
+                    return { x: e.clientX - r.left, y: e.clientY - r.top };
+                }
+
+                cv.addEventListener("pointerdown", (e) => {
+                    if (state.mode !== "draw") return;
+                    e.preventDefault();
+                    state.drawing = true;
+                    state.drawPoints = [];
+                    state.drawPoints.push(canvasPos(e));
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    if (!state.drawing) return;
+                    e.preventDefault();
+                    const p = canvasPos(e);
+                    const last = state.drawPoints[state.drawPoints.length - 1];
+                    if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 3) {
+                        state.drawPoints.push(p);
+                        draw();
+                    }
+                });
+
+                function endDrawing(e) {
+                    if (!state.drawing) return;
+                    state.drawing = false;
+                    try {
+                        cv.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    if (state.drawPoints.length >= 20) {
+                        Sound.pop();
+                        loadCustomPath(state.drawPoints);
+                        state.mode = "animate";
+                        state.t = 0;
+                        state.trace = [];
+                        state.playing = true;
+                        updateTriggerUI();
+                        buildSidebar();
+                        draw();
+                    } else {
+                        Sound.click();
+                        draw();
+                    }
+                }
+                cv.addEventListener("pointerup", endDrawing);
+                cv.addEventListener("pointercancel", endDrawing);
+
+                /* ============================================================
+   FULLSCREEN + "/"
+============================================================ */
+                $("fsBtn").addEventListener("click", () => {
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    Sound.click();
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                        else
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        Sound.click();
+                        return;
+                    }
+                    if (e.key === "Escape" && document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                        return;
+                    }
+                    if (e.key === " " && !typing && state.mode === "animate") {
+                        e.preventDefault();
+                        state.playing = !state.playing;
+                        const btn = $("playBtn");
+                        if (btn)
+                            btn.textContent = state.playing
+                                ? "❚❚ Pause"
+                                : "▶ Play";
+                    }
+                });
+
+                /* ============================================================
+   INIT
+============================================================ */
+                buildDropdown();
+                updateTriggerUI();
+                loadPreset(state.presetId);
+                buildSidebar();
+                resizeCanvas();
+                requestAnimationFrame(loop);
+            })();
+        </script>
+    </body>
+</html>

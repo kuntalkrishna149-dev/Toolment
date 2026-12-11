@@ -1,0 +1,2523 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Equation Solver</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@400;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <style>
+            :root {
+                --bg: #000;
+                --bg-soft: #010208;
+                --card: #040710;
+                --card2: #070c16;
+                --card3: #0a1220;
+                --line: rgba(255, 255, 255, 0.055);
+                --line-strong: rgba(255, 255, 255, 0.1);
+                --tx: #e8eef7;
+                --mu: #5f7590;
+                --y: #ffd60a;
+                --y-soft: #ffe459;
+                --y-glow: rgba(255, 214, 10, 0.28);
+                --bl: #5aa8ff;
+                --bl2: #38bdf8;
+                --pu: #c9a0ff;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font-family:
+                    "Inter",
+                    "Sora",
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                background:
+                    radial-gradient(
+                        38% 30% at 15% 10%,
+                        rgba(255, 214, 10, 0.035),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        42% 34% at 85% 20%,
+                        rgba(90, 168, 255, 0.04),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        44% 40% at 75% 90%,
+                        rgba(201, 160, 255, 0.03),
+                        transparent 70%
+                    );
+            }
+            .app {
+                position: relative;
+                z-index: 1;
+                max-width: 1440px;
+                margin: 0 auto;
+                padding: 20px clamp(16px, 4vw, 40px) 40px;
+            }
+
+            /* ============ TOPBAR ============ */
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                padding-bottom: 20px;
+                margin-bottom: 24px;
+                border-bottom: 1px solid var(--line);
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                color: inherit;
+                text-decoration: none;
+            }
+            .logo {
+                width: 42px;
+                height: 42px;
+                flex: none;
+                background: var(--y);
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                box-shadow: 0 0 14px var(--y-glow);
+                transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            .brand:hover .logo {
+                transform: rotate(-8deg) scale(1.05);
+            }
+            .logo svg {
+                width: 24px;
+                height: 24px;
+                fill: #000;
+            }
+            .brand-text b {
+                display: block;
+                font-family: "Sora", sans-serif;
+                font-weight: 800;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                color: var(--y);
+            }
+            .brand-text small {
+                color: var(--mu);
+                font-size: 11.5px;
+                letter-spacing: 0.02em;
+            }
+            .kbd-hint {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 11px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+            }
+            .kbd-hint kbd {
+                display: inline-block;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                font-weight: 700;
+                background: var(--card2);
+                border: 1px solid var(--line-strong);
+                border-bottom-width: 2px;
+                border-radius: 6px;
+                padding: 2px 7px;
+                color: var(--y);
+            }
+
+            /* ============ LAYOUT ============ */
+            .lab {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+                gap: 24px;
+                align-items: start;
+            }
+
+            /* ============================================================
+   MOBILE LAYOUT — Graph first, then equations, then rest
+   Uses IDs (not :nth-child) because .sidebar becomes display:contents
+   and its children become direct flex items of .lab.
+============================================================ */
+            @media (max-width: 900px) {
+                .app {
+                    padding: 14px;
+                }
+                .topbar {
+                    margin-bottom: 16px;
+                    padding-bottom: 14px;
+                }
+                .kbd-hint {
+                    display: none;
+                }
+                .lab {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 14px;
+                }
+                .sidebar {
+                    display: contents;
+                }
+                .graph-card {
+                    order: 1;
+                }
+                #card1 {
+                    order: 2;
+                }
+                #card2 {
+                    order: 3;
+                }
+                #solutionCard {
+                    order: 4;
+                }
+                .presets-card {
+                    order: 5;
+                }
+                .export-card {
+                    order: 6;
+                }
+            }
+
+            /* ============ CARDS ============ */
+            .card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 18px;
+                box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.85);
+                min-width: 0;
+            }
+            .card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 12px;
+                flex-wrap: wrap;
+            }
+            .card-header h2 {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--tx);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card-header h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 6px var(--y);
+            }
+            .badge {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                font-weight: 600;
+                color: var(--mu);
+                background: var(--card2);
+                border: 1px solid var(--line-strong);
+                padding: 3px 9px;
+                border-radius: 99px;
+            }
+            .badge.ok {
+                color: var(--gr);
+                border-color: rgba(74, 222, 128, 0.35);
+                background: rgba(74, 222, 128, 0.06);
+            }
+            .badge.bad {
+                color: var(--pk);
+                border-color: rgba(244, 114, 182, 0.35);
+                background: rgba(244, 114, 182, 0.06);
+            }
+            .badge.info {
+                color: var(--pu);
+                border-color: rgba(201, 160, 255, 0.35);
+                background: rgba(201, 160, 255, 0.06);
+            }
+
+            /* ============ INPUT CARDS ============ */
+            .input-card {
+                background: linear-gradient(
+                    180deg,
+                    var(--card) 0%,
+                    var(--card2) 100%
+                );
+                border: 1.5px solid var(--line-strong);
+                border-radius: 18px;
+                padding: 16px 18px;
+                box-shadow: 0 6px 22px -12px rgba(0, 0, 0, 0.85);
+                transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+                min-width: 0;
+            }
+            .input-card:focus-within {
+                border-color: var(--y);
+                box-shadow: 0 6px 22px -10px var(--y-glow);
+            }
+            .input-card.invalid {
+                border-color: var(--pk);
+                box-shadow: 0 6px 22px -12px rgba(244, 114, 182, 0.3);
+            }
+            .input-label {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 8px;
+            }
+            .input-label span {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                font-weight: 700;
+                color: var(--mu);
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+            }
+            .input-label .num {
+                display: inline-grid;
+                place-items: center;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: var(--card3);
+                border: 1px solid var(--line-strong);
+                color: var(--y);
+                font-size: 11px;
+                font-weight: 800;
+                font-family: "JetBrains Mono", monospace;
+            }
+            .input-label .type {
+                font-size: 10px;
+                color: var(--mu);
+                background: var(--card3);
+                padding: 2px 8px;
+                border-radius: 99px;
+                letter-spacing: 0.06em;
+                border: 1px solid var(--line);
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 600;
+            }
+            .input-label .type.eq {
+                color: var(--bl2);
+                border-color: rgba(56, 189, 248, 0.25);
+            }
+            .input-label .type.ineq {
+                color: var(--pu);
+                border-color: rgba(201, 160, 255, 0.25);
+            }
+            .eq-input {
+                width: 100%;
+                background: rgba(0, 0, 0, 0.4);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 17px;
+                font-weight: 500;
+                padding: 12px 14px;
+                outline: none;
+                transition:
+                    background 0.15s,
+                    color 0.15s;
+            }
+            .eq-input::placeholder {
+                color: var(--mu);
+                opacity: 0.5;
+                font-size: 14px;
+                font-weight: 400;
+            }
+            .eq-input:focus {
+                background: rgba(255, 214, 10, 0.04);
+                border-color: var(--y);
+            }
+            .input-card.invalid .eq-input {
+                color: var(--pk);
+            }
+            .input-hint {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                margin-top: 8px;
+                min-height: 14px;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+            .input-hint.error {
+                color: var(--pk);
+            }
+
+            /* ============ GRAPH ============ */
+            .graph-card {
+                position: relative;
+                background: var(--bg-soft);
+                border: 1px solid var(--line);
+                border-radius: 24px;
+                overflow: hidden;
+                aspect-ratio: 1/1;
+                box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
+                min-width: 0;
+            }
+            @media (max-width: 900px) {
+                .graph-card {
+                    aspect-ratio: 1/1;
+                    border-radius: 18px;
+                }
+            }
+            #cv {
+                display: block;
+                width: 100%;
+                height: 100%;
+                touch-action: none;
+                cursor: crosshair;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            /* Graph fullscreen mode */
+            .graph-card.full {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                aspect-ratio: auto !important;
+                border-radius: 0 !important;
+                border: 0 !important;
+                z-index: 99999 !important;
+                padding: 16px !important;
+                background: var(--bg) !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+            .graph-card.full #cv {
+                flex: 1 !important;
+                height: 100% !important;
+                width: 100% !important;
+                border-radius: 12px !important;
+            }
+            body.graph-full-active {
+                overflow: hidden !important;
+            }
+
+            /* Graph fullscreen button — only one on graph (top-left) */
+            .fs-toggle-btn {
+                position: absolute;
+                top: 14px;
+                left: 14px;
+                width: 38px;
+                height: 38px;
+                background: rgba(1, 2, 8, 0.9);
+                border: 1px solid var(--line-strong);
+                border-radius: 10px;
+                color: var(--y);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                backdrop-filter: blur(8px);
+                transition: 0.15s;
+                z-index: 20;
+                touch-action: manipulation;
+            }
+            .fs-toggle-btn:hover {
+                background: var(--y);
+                color: #000;
+                border-color: var(--y);
+            }
+            .fs-toggle-btn svg {
+                width: 16px;
+                height: 16px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2.2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .fs-toggle-btn .fs-collapse {
+                display: none;
+            }
+            .graph-card.full .fs-toggle-btn .fs-expand {
+                display: none;
+            }
+            .graph-card.full .fs-toggle-btn .fs-collapse {
+                display: block;
+            }
+
+            .graph-toolbar {
+                position: absolute;
+                top: 14px;
+                right: 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                z-index: 10;
+            }
+            .tool-btn {
+                width: 36px;
+                height: 36px;
+                background: rgba(1, 2, 8, 0.9);
+                border: 1px solid var(--line-strong);
+                border-radius: 10px;
+                color: var(--y);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 700;
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                backdrop-filter: blur(8px);
+                transition: 0.15s;
+                touch-action: manipulation;
+            }
+            .tool-btn:hover {
+                background: var(--y);
+                color: #000;
+                border-color: var(--y);
+            }
+
+            .graph-legend {
+                position: absolute;
+                bottom: 14px;
+                left: 14px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 14px;
+                padding: 8px 12px;
+                background: rgba(1, 2, 8, 0.85);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+                font-size: 11px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                pointer-events: none;
+                z-index: 5;
+            }
+            .graph-legend .dot {
+                display: inline-block;
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                margin-right: 6px;
+                vertical-align: middle;
+            }
+            .graph-legend .dot.l1 {
+                background: var(--bl);
+                box-shadow: 0 0 5px var(--bl);
+            }
+            .graph-legend .dot.l2 {
+                background: var(--pu);
+                box-shadow: 0 0 5px var(--pu);
+            }
+            .graph-legend .dot.pt {
+                background: var(--y);
+                box-shadow: 0 0 5px var(--y);
+            }
+            @media (max-width: 600px) {
+                .fs-toggle-btn {
+                    width: 42px;
+                    height: 42px;
+                    top: 12px;
+                    left: 12px;
+                }
+                .fs-toggle-btn svg {
+                    width: 18px;
+                    height: 18px;
+                }
+                .tool-btn {
+                    width: 40px;
+                    height: 40px;
+                    font-size: 17px;
+                }
+                .graph-toolbar {
+                    top: 12px;
+                    right: 12px;
+                    gap: 8px;
+                }
+                .graph-legend {
+                    font-size: 10px;
+                    padding: 6px 10px;
+                    gap: 6px 10px;
+                }
+            }
+
+            /* ============ SIDEBAR ============ */
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                min-width: 0;
+            }
+            @media (min-width: 901px) {
+                .sidebar {
+                    position: sticky;
+                    top: 20px;
+                }
+            }
+
+            /* ============ SOLUTION ============ */
+            .solution-card {
+                background: linear-gradient(
+                    135deg,
+                    var(--card2) 0%,
+                    var(--card) 100%
+                );
+                border: 1.5px solid var(--line-strong);
+                border-radius: 20px;
+                padding: 18px;
+                min-width: 0;
+            }
+            .solution-main {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                padding: 14px 16px;
+                background: rgba(255, 214, 10, 0.05);
+                border: 1px solid rgba(255, 214, 10, 0.18);
+                border-radius: 14px;
+                margin-bottom: 14px;
+            }
+            .solution-main.empty {
+                background: var(--card3);
+                border-color: var(--line);
+            }
+            .solution-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--y);
+                font-weight: 700;
+            }
+            .solution-main.empty .solution-label {
+                color: var(--mu);
+            }
+            .sol-value {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 22px;
+                font-weight: 800;
+                color: var(--y);
+                letter-spacing: -0.01em;
+                overflow-wrap: anywhere;
+                margin: 2px 0;
+            }
+            .sol-value.small {
+                font-size: 16px;
+                color: var(--tx);
+            }
+            .sol-value.pk {
+                color: var(--pk);
+            }
+            .sol-value.pu {
+                color: var(--pu);
+            }
+            .sol-sub {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                color: var(--mu);
+                margin-top: 2px;
+            }
+            .sol-meta {
+                display: grid;
+                gap: 8px;
+                margin-top: 8px;
+            }
+            .sol-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                gap: 10px;
+                padding: 9px 12px;
+                background: var(--card3);
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+            }
+            .sol-row .k {
+                color: var(--mu);
+                font-weight: 600;
+                font-size: 10.5px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+            }
+            .sol-row .v {
+                color: var(--tx);
+                font-weight: 700;
+                font-size: 13px;
+            }
+
+            .verify-block {
+                margin-top: 12px;
+                padding: 12px 14px;
+                background: rgba(74, 222, 128, 0.04);
+                border: 1px solid rgba(74, 222, 128, 0.18);
+                border-radius: 11px;
+            }
+            .verify-title {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10px;
+                color: var(--gr);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                font-weight: 700;
+                margin-bottom: 6px;
+            }
+            .verify-line {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--tx);
+                line-height: 1.7;
+                overflow-wrap: anywhere;
+            }
+            .verify-line .check {
+                color: var(--gr);
+                font-weight: 800;
+                margin-left: 4px;
+            }
+
+            .steps-block {
+                margin-top: 12px;
+            }
+            .steps-toggle {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 12px;
+                background: var(--card3);
+                border-radius: 10px;
+                cursor: pointer;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                border: 1px solid var(--line);
+                transition: 0.15s;
+                user-select: none;
+            }
+            .steps-toggle:hover {
+                color: var(--y);
+                border-color: rgba(255, 214, 10, 0.35);
+            }
+            .steps-toggle svg {
+                width: 12px;
+                height: 12px;
+                fill: currentColor;
+                transition: transform 0.2s;
+            }
+            .steps-toggle.open svg {
+                transform: rotate(180deg);
+            }
+            .steps-content {
+                display: none;
+                margin-top: 8px;
+                padding: 12px;
+                background: rgba(255, 214, 10, 0.02);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                line-height: 1.9;
+                color: var(--tx);
+                overflow-wrap: anywhere;
+            }
+            .steps-content.open {
+                display: block;
+            }
+            .steps-content b {
+                color: var(--y);
+                font-weight: 700;
+            }
+            .steps-content .lbl {
+                color: var(--mu);
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+            }
+            .steps-content .row {
+                padding: 3px 0;
+            }
+            .steps-content .row.highlight {
+                color: var(--y);
+                font-weight: 700;
+            }
+
+            /* ============ PRESETS & EXPORT ============ */
+            .presets-card,
+            .export-card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 18px;
+                padding: 14px 16px;
+            }
+            .presets-title {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                color: var(--mu);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                font-weight: 700;
+                margin-bottom: 10px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .presets-title::before {
+                content: "";
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 5px var(--y);
+            }
+            .preset-chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+            .preset-chip {
+                font: inherit;
+                font-size: 11px;
+                font-weight: 600;
+                font-family: "JetBrains Mono", monospace;
+                padding: 7px 12px;
+                background: var(--card3);
+                border: 1px solid var(--line-strong);
+                border-radius: 99px;
+                color: var(--tx);
+                cursor: pointer;
+                transition: 0.2s;
+            }
+            .preset-chip:hover {
+                border-color: var(--y);
+                color: var(--y);
+                transform: translateY(-1px);
+            }
+
+            .export-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .export-btn {
+                font: inherit;
+                font-size: 11px;
+                font-weight: 700;
+                font-family: "JetBrains Mono", monospace;
+                padding: 10px 8px;
+                background: var(--card3);
+                border: 1px solid var(--line-strong);
+                border-radius: 10px;
+                color: var(--tx);
+                cursor: pointer;
+                transition: 0.2s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+            }
+            .export-btn:hover {
+                border-color: var(--y);
+                color: var(--y);
+                background: rgba(255, 214, 10, 0.05);
+                transform: translateY(-1px);
+            }
+            .export-btn svg {
+                width: 12px;
+                height: 12px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2.2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            /* ============ FOOTER ============ */
+            footer {
+                margin-top: 40px;
+                padding-top: 24px;
+                border-top: 1px solid var(--line);
+                text-align: center;
+                color: var(--mu);
+                font-size: 12px;
+            }
+            footer b {
+                color: var(--y);
+                font-weight: 800;
+            }
+
+            /* ============ TOAST ============ */
+            .toast {
+                position: fixed;
+                bottom: 24px;
+                left: 50%;
+                transform: translate(-50%, 20px);
+                background: var(--card2);
+                border: 1px solid var(--y);
+                color: var(--y);
+                padding: 10px 16px;
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                opacity: 0;
+                pointer-events: none;
+                transition:
+                    opacity 0.2s,
+                    transform 0.2s;
+                z-index: 999999;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            }
+            .toast.show {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <header class="topbar">
+                <a class="brand" href="#">
+                    <div class="logo">
+                        <svg viewBox="0 0 500 500">
+                            <path
+                                d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                            />
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <b>TOOLMENT</b>
+                        <small>Equation Solver · 2 Equations</small>
+                    </div>
+                </a>
+                <div class="kbd-hint">
+                    <kbd>/</kbd> fullscreen website · <kbd>Esc</kbd> exit
+                </div>
+            </header>
+
+            <main class="lab">
+                <section class="graph-card" id="stage">
+                    <canvas
+                        id="cv"
+                        aria-label="Graph of the two equations"
+                    ></canvas>
+
+                    <button
+                        class="fs-toggle-btn"
+                        id="fsToggleBtn"
+                        aria-label="Toggle graph fullscreen"
+                        title="Fullscreen graph"
+                    >
+                        <svg class="fs-expand" viewBox="0 0 24 24">
+                            <path
+                                d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+                            />
+                        </svg>
+                        <svg class="fs-collapse" viewBox="0 0 24 24">
+                            <path
+                                d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"
+                            />
+                        </svg>
+                    </button>
+
+                    <div class="graph-toolbar">
+                        <button
+                            class="tool-btn"
+                            data-zoom="in"
+                            title="Zoom in"
+                            aria-label="Zoom in"
+                        >
+                            +
+                        </button>
+                        <button
+                            class="tool-btn"
+                            data-zoom="out"
+                            title="Zoom out"
+                            aria-label="Zoom out"
+                        >
+                            −
+                        </button>
+                        <button
+                            class="tool-btn"
+                            data-zoom="reset"
+                            title="Reset view"
+                            aria-label="Reset view"
+                        >
+                            ⌂
+                        </button>
+                    </div>
+
+                    <div class="graph-legend">
+                        <span><span class="dot l1"></span>Line 1</span>
+                        <span><span class="dot l2"></span>Line 2</span>
+                        <span><span class="dot pt"></span>Solution</span>
+                    </div>
+                </section>
+
+                <div class="sidebar">
+                    <div class="input-card" id="card1">
+                        <div class="input-label">
+                            <span>Equation 1</span>
+                            <div
+                                style="
+                                    display: flex;
+                                    gap: 6px;
+                                    align-items: center;
+                                "
+                            >
+                                <span class="type eq" id="type1">=</span>
+                                <span class="num">1</span>
+                            </div>
+                        </div>
+                        <input
+                            class="eq-input"
+                            id="eq1"
+                            value="2x + 3y = 8"
+                            placeholder="e.g. 2x + 3y = 8"
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-label="First equation"
+                        />
+                        <div class="input-hint" id="hint1"></div>
+                    </div>
+
+                    <div class="input-card" id="card2">
+                        <div class="input-label">
+                            <span>Equation 2</span>
+                            <div
+                                style="
+                                    display: flex;
+                                    gap: 6px;
+                                    align-items: center;
+                                "
+                            >
+                                <span class="type eq" id="type2">=</span>
+                                <span class="num">2</span>
+                            </div>
+                        </div>
+                        <input
+                            class="eq-input"
+                            id="eq2"
+                            value="x − y = 1"
+                            placeholder="e.g. x − y = 1"
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-label="Second equation"
+                        />
+                        <div class="input-hint" id="hint2"></div>
+                    </div>
+
+                    <div class="solution-card" id="solutionCard">
+                        <div class="card-header">
+                            <h2>Solution</h2>
+                            <span class="badge" id="solutionBadge"
+                                >solving...</span
+                            >
+                        </div>
+                        <div class="solution-main empty" id="solutionMain">
+                            <div class="solution-label">Solution</div>
+                            <div class="sol-value" id="solValue">—</div>
+                            <div class="sol-sub" id="solSub"></div>
+                        </div>
+                        <div class="sol-meta" id="solMeta"></div>
+                        <div
+                            class="verify-block"
+                            id="verifyBlock"
+                            style="display: none"
+                        >
+                            <div class="verify-title">Check</div>
+                            <div id="verifyLines"></div>
+                        </div>
+                        <div
+                            class="steps-block"
+                            id="stepsBlock"
+                            style="display: none"
+                        >
+                            <div class="steps-toggle" id="stepsToggle">
+                                <span>Show working</span>
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M7 10l5 5 5-5z" />
+                                </svg>
+                            </div>
+                            <div class="steps-content" id="stepsContent"></div>
+                        </div>
+                    </div>
+
+                    <div class="presets-card">
+                        <div class="presets-title">Examples</div>
+                        <div class="preset-chips" id="presetChips"></div>
+                    </div>
+
+                    <div class="export-card">
+                        <div class="presets-title">Export graph</div>
+                        <div class="export-grid">
+                            <button class="export-btn" data-export="png">
+                                <svg viewBox="0 0 24 24">
+                                    <rect
+                                        x="3"
+                                        y="3"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                    />
+                                    <circle cx="8.5" cy="8.5" r="1.5" />
+                                    <path d="M21 15l-5-5L5 21" />
+                                </svg>
+                                PNG
+                            </button>
+                            <button class="export-btn" data-export="jpg">
+                                <svg viewBox="0 0 24 24">
+                                    <rect
+                                        x="3"
+                                        y="3"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                    />
+                                    <circle cx="8.5" cy="8.5" r="1.5" />
+                                    <path d="M21 15l-5-5L5 21" />
+                                </svg>
+                                JPG
+                            </button>
+                            <button class="export-btn" data-export="pdf">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                                    />
+                                    <path
+                                        d="M14 2v6h6M16 13H8M16 17H8M10 9H8"
+                                    />
+                                </svg>
+                                PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <b>TOOLMENT</b> · Equation Solver · by <b>Vinay Kuntal</b>
+            </footer>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv");
+                const ctx = cv.getContext("2d");
+
+                /* ============================================================
+   PARSER
+============================================================ */
+                function parseLinear(expr) {
+                    expr = String(expr).replace(/\s+/g, "").toLowerCase();
+                    if (!expr) return { x: 0, y: 0, c: 0 };
+                    if (expr[0] !== "+" && expr[0] !== "-") expr = "+" + expr;
+                    const terms = expr.match(/[+-][^+-]+/g) || [];
+                    let x = 0,
+                        y = 0,
+                        c = 0;
+                    for (const term of terms) {
+                        const sign = term[0] === "-" ? -1 : 1;
+                        let body = term.slice(1).replace(/\*/g, "");
+                        if (!body) continue;
+                        const hasX = body.includes("x"),
+                            hasY = body.includes("y");
+                        if (hasX && hasY) return null;
+                        if (hasX) {
+                            const s = body.replace(/x/g, "");
+                            const coef = s === "" ? 1 : parseFloat(s);
+                            if (isNaN(coef)) return null;
+                            x += sign * coef;
+                        } else if (hasY) {
+                            const s = body.replace(/y/g, "");
+                            const coef = s === "" ? 1 : parseFloat(s);
+                            if (isNaN(coef)) return null;
+                            y += sign * coef;
+                        } else {
+                            const v = parseFloat(body);
+                            if (isNaN(v)) return null;
+                            c += sign * v;
+                        }
+                    }
+                    return { x, y, c };
+                }
+
+                function parseEquation(text) {
+                    text = String(text).trim();
+                    if (!text) return { error: "Enter an equation" };
+                    text = text
+                        .replace(/≤/g, "<=")
+                        .replace(/≥/g, ">=")
+                        .replace(/−/g, "-");
+                    if (text.includes("=") && !/[<>]/.test(text)) {
+                        const i = text.indexOf("=");
+                        const lhsStr = text.slice(0, i).trim(),
+                            rhsStr = text.slice(i + 1).trim();
+                        if (!lhsStr || !rhsStr)
+                            return { error: "Missing side of =" };
+                        const lhs = parseLinear(lhsStr),
+                            rhs = parseLinear(rhsStr);
+                        if (!lhs || !rhs)
+                            return {
+                                error: "Could not parse — try 2x + 3y = 8",
+                            };
+                        const a = lhs.x - rhs.x,
+                            b = lhs.y - rhs.y,
+                            c = -(lhs.c - rhs.c);
+                        if (Math.abs(a) < 1e-10 && Math.abs(b) < 1e-10)
+                            return { error: "No x or y found" };
+                        return { a, b, c, op: "=" };
+                    }
+                    let op = null,
+                        split = null;
+                    for (const o of [">=", "<=", ">", "<"]) {
+                        if (text.includes(o)) {
+                            op = o;
+                            split = o;
+                            break;
+                        }
+                    }
+                    if (!op) return { error: "Add = or ≤ ≥ < >" };
+                    const parts = text.split(split);
+                    if (parts.length !== 2) return { error: "Bad operator" };
+                    const lhsStr = parts[0].trim(),
+                        rhsStr = parts[1].trim();
+                    if (!lhsStr || !rhsStr) return { error: "Missing side" };
+                    const lhs = parseLinear(lhsStr),
+                        rhs = parseLinear(rhsStr);
+                    if (!lhs || !rhs)
+                        return { error: "Could not parse — try 2x + 3y ≤ 8" };
+                    const a = lhs.x - rhs.x,
+                        b = lhs.y - rhs.y,
+                        c = -(lhs.c - rhs.c);
+                    if (Math.abs(a) < 1e-10 && Math.abs(b) < 1e-10)
+                        return { error: "No x or y found" };
+                    return {
+                        a,
+                        b,
+                        c,
+                        op: op === "<" ? "<=" : op === ">" ? ">=" : op,
+                    };
+                }
+
+                function formatConstraint(c) {
+                    const parts = [];
+                    const pushTerm = (coef, v) => {
+                        if (Math.abs(coef) < 1e-10) return;
+                        const r = Math.round(coef * 1000) / 1000;
+                        if (parts.length === 0) {
+                            if (r === 1) parts.push(v);
+                            else if (r === -1) parts.push("-" + v);
+                            else parts.push(r + v);
+                        } else {
+                            if (r === 1) parts.push("+ " + v);
+                            else if (r === -1) parts.push("- " + v);
+                            else if (r > 0) parts.push("+ " + r + v);
+                            else parts.push("- " + Math.abs(r) + v);
+                        }
+                    };
+                    pushTerm(c.a, "x");
+                    pushTerm(c.b, "y");
+                    let s = parts.join(" ").trim();
+                    if (!s) s = "0";
+                    const opSym =
+                        { "<=": "≤", ">=": "≥", "=": "=", "<": "<", ">": ">" }[
+                            c.op
+                        ] || c.op;
+                    const cR = Math.round(c.c * 1000) / 1000;
+                    return s + " " + opSym + " " + cR;
+                }
+
+                function normalize(c) {
+                    if (c.a < 0 || (c.a === 0 && c.b < 0)) {
+                        const flip = { "<=": ">=", ">=": "<=", "=": "=" };
+                        return { a: -c.a, b: -c.b, c: -c.c, op: flip[c.op] };
+                    }
+                    return c;
+                }
+
+                function solveSystem(c1, c2) {
+                    const D = c1.a * c2.b - c2.a * c1.b;
+                    if (Math.abs(D) < 1e-9) {
+                        const crossC = c1.a * c2.c - c2.a * c1.c;
+                        const crossC2 = c1.b * c2.c - c2.b * c1.c;
+                        if (Math.abs(crossC) < 1e-7 && Math.abs(crossC2) < 1e-7)
+                            return { type: "coincident" };
+                        return { type: "parallel" };
+                    }
+                    const Dx = c1.c * c2.b - c2.c * c1.b;
+                    const Dy = c1.a * c2.c - c2.a * c1.c;
+                    return { type: "unique", x: Dx / D, y: Dy / D, D, Dx, Dy };
+                }
+
+                function isFeasible(p, inequalities) {
+                    for (const c of inequalities) {
+                        const v = c.a * p.x + c.b * p.y;
+                        if (c.op === "<=" && v > c.c + 1e-6) return false;
+                        if (c.op === ">=" && v < c.c - 1e-6) return false;
+                    }
+                    return true;
+                }
+
+                function clipPolygon(poly, a, b, c, op) {
+                    if (!poly.length) return [];
+                    if (Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) {
+                        if ((op === "<=" && c >= 0) || (op === ">=" && c <= 0))
+                            return poly;
+                        return [];
+                    }
+                    let A = a,
+                        B = b,
+                        C = c;
+                    if (op === ">=") {
+                        A = -a;
+                        B = -b;
+                        C = -c;
+                    }
+                    const inside = (x, y) => A * x + B * y <= C + 1e-9;
+                    const out = [];
+                    const n = poly.length;
+                    for (let i = 0; i < n; i++) {
+                        const cur = poly[i],
+                            nxt = poly[(i + 1) % n];
+                        const curIn = inside(cur.x, cur.y),
+                            nxtIn = inside(nxt.x, nxt.y);
+                        if (curIn) out.push(cur);
+                        if (curIn !== nxtIn) {
+                            const d1 = A * cur.x + B * cur.y - C;
+                            const d2 = A * nxt.x + B * nxt.y - C;
+                            const t = d1 / (d1 - d2);
+                            out.push({
+                                x: cur.x + t * (nxt.x - cur.x),
+                                y: cur.y + t * (nxt.y - cur.y),
+                            });
+                        }
+                    }
+                    return out;
+                }
+
+                function cleanPolygon(poly) {
+                    if (poly.length < 2) return poly;
+                    const out = [poly[0]];
+                    for (let i = 1; i < poly.length; i++) {
+                        const p = poly[i],
+                            last = out[out.length - 1];
+                        if (Math.hypot(p.x - last.x, p.y - last.y) > 1e-6)
+                            out.push(p);
+                    }
+                    if (out.length > 1) {
+                        const first = out[0],
+                            last = out[out.length - 1];
+                        if (
+                            Math.hypot(first.x - last.x, first.y - last.y) <
+                            1e-6
+                        )
+                            out.pop();
+                    }
+                    return out;
+                }
+
+                function computeFeasibleRegion(inequalities, viewport) {
+                    if (!inequalities.length) return [];
+                    const vp = viewport;
+                    let poly = [
+                        { x: vp.xmin, y: vp.ymin },
+                        { x: vp.xmax, y: vp.ymin },
+                        { x: vp.xmax, y: vp.ymax },
+                        { x: vp.xmin, y: vp.ymax },
+                    ];
+                    for (const c of inequalities) {
+                        poly = clipPolygon(poly, c.a, c.b, c.c, c.op);
+                        if (!poly.length) return [];
+                    }
+                    return cleanPolygon(poly);
+                }
+
+                function polygonArea(poly) {
+                    if (poly.length < 3) return 0;
+                    let a = 0;
+                    for (let i = 0; i < poly.length; i++) {
+                        const p1 = poly[i],
+                            p2 = poly[(i + 1) % poly.length];
+                        a += p1.x * p2.y - p2.x * p1.y;
+                    }
+                    return Math.abs(a) / 2;
+                }
+
+                function computeVertices(inequalities) {
+                    const verts = [];
+                    for (let i = 0; i < inequalities.length; i++) {
+                        for (let j = i + 1; j < inequalities.length; j++) {
+                            const { a: a1, b: b1, c: c1 } = inequalities[i];
+                            const { a: a2, b: b2, c: c2 } = inequalities[j];
+                            const det = a1 * b2 - a2 * b1;
+                            if (Math.abs(det) < 1e-9) continue;
+                            const x = (c1 * b2 - c2 * b1) / det;
+                            const y = (a1 * c2 - a2 * c1) / det;
+                            const p = { x, y };
+                            if (isFeasible(p, inequalities)) verts.push(p);
+                        }
+                    }
+                    const dedup = [];
+                    for (const v of verts) {
+                        if (
+                            !dedup.some(
+                                (d) => Math.hypot(d.x - v.x, d.y - v.y) < 1e-5,
+                            )
+                        )
+                            dedup.push(v);
+                    }
+                    return dedup;
+                }
+
+                const state = {
+                    viewport: { xmin: -3, xmax: 8, ymin: -3, ymax: 8 },
+                    autoFitEnabled: true,
+                };
+
+                function fmt(v, d) {
+                    if (!isFinite(v)) return "—";
+                    if (d === undefined)
+                        d = Math.abs(v) < 0.01 ? 4 : Math.abs(v) < 1 ? 3 : 2;
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r === 0 ? 0 : r).replace("-", "−");
+                }
+
+                /* ============================================================
+   CANVAS
+============================================================ */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+                function resize() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    render();
+                }
+                new ResizeObserver(resize).observe(cv);
+
+                function sx(x) {
+                    const vp = state.viewport;
+                    return ((x - vp.xmin) / (vp.xmax - vp.xmin)) * W;
+                }
+                function sy(y) {
+                    const vp = state.viewport;
+                    return (1 - (y - vp.ymin) / (vp.ymax - vp.ymin)) * H;
+                }
+
+                function autoFitView(analysis) {
+                    if (!state.autoFitEnabled) return;
+                    const pts = [];
+                    if (
+                        analysis.solution &&
+                        analysis.solution.type === "unique"
+                    )
+                        pts.push({
+                            x: analysis.solution.x,
+                            y: analysis.solution.y,
+                        });
+                    if (analysis.polygon && analysis.polygon.length >= 3)
+                        pts.push(...analysis.polygon);
+                    for (const c of analysis.valid) {
+                        if (Math.abs(c.b) > 1e-9) {
+                            const yI = c.c / c.b;
+                            if (Math.abs(yI) < 50) pts.push({ x: 0, y: yI });
+                        }
+                        if (Math.abs(c.a) > 1e-9) {
+                            const xI = c.c / c.a;
+                            if (Math.abs(xI) < 50) pts.push({ x: xI, y: 0 });
+                        }
+                    }
+                    if (!pts.length) return;
+                    const xs = pts.map((p) => p.x),
+                        ys = pts.map((p) => p.y);
+                    let xmin = Math.min(...xs),
+                        xmax = Math.max(...xs);
+                    let ymin = Math.min(...ys),
+                        ymax = Math.max(...ys);
+                    if (xmax - xmin < 4) {
+                        const m = (xmax + xmin) / 2;
+                        xmin = m - 3;
+                        xmax = m + 3;
+                    }
+                    if (ymax - ymin < 4) {
+                        const m = (ymax + ymin) / 2;
+                        ymin = m - 3;
+                        ymax = m + 3;
+                    }
+                    const padX = Math.max(1.5, (xmax - xmin) * 0.3);
+                    const padY = Math.max(1.5, (ymax - ymin) * 0.3);
+                    xmin -= padX;
+                    xmax += padX;
+                    ymin -= padY;
+                    ymax += padY;
+                    const cw = xmax - xmin,
+                        ch = ymax - ymin;
+                    if (cw > ch) {
+                        const h = cw - ch;
+                        ymin -= h / 2;
+                        ymax += h / 2;
+                    } else if (ch > cw) {
+                        const w = ch - cw;
+                        xmin -= w / 2;
+                        xmax += w / 2;
+                    }
+                    state.viewport = { xmin, xmax, ymin, ymax };
+                }
+
+                function clipLineToViewport(a, b, c, vp) {
+                    const pts = [];
+                    if (Math.abs(b) > 1e-9) {
+                        let y = (c - a * vp.xmin) / b;
+                        if (y >= vp.ymin && y <= vp.ymax)
+                            pts.push({ x: vp.xmin, y });
+                        y = (c - a * vp.xmax) / b;
+                        if (y >= vp.ymin && y <= vp.ymax)
+                            pts.push({ x: vp.xmax, y });
+                    }
+                    if (Math.abs(a) > 1e-9) {
+                        let x = (c - b * vp.ymin) / a;
+                        if (x >= vp.xmin && x <= vp.xmax)
+                            pts.push({ x, y: vp.ymin });
+                        x = (c - b * vp.ymax) / a;
+                        if (x >= vp.xmin && x <= vp.xmax)
+                            pts.push({ x, y: vp.ymax });
+                    }
+                    if (pts.length < 2) return null;
+                    if (
+                        Math.hypot(
+                            pts[0].x - pts[pts.length - 1].x,
+                            pts[0].y - pts[pts.length - 1].y,
+                        ) < 1e-9
+                    )
+                        return null;
+                    return [pts[0], pts[pts.length - 1]];
+                }
+
+                function analyze() {
+                    const e1 = parseEquation($("eq1").value);
+                    const e2 = parseEquation($("eq2").value);
+                    updateCardState(1, e1);
+                    updateCardState(2, e2);
+                    const valid = [e1, e2].filter((e) => !e.error);
+                    const equations = valid.filter((e) => e.op === "=");
+                    const inequalities = valid.filter((e) => e.op !== "=");
+                    let solution = null;
+                    if (equations.length === 2)
+                        solution = solveSystem(equations[0], equations[1]);
+                    let polygon = [];
+                    if (inequalities.length > 0)
+                        polygon = computeFeasibleRegion(
+                            inequalities,
+                            state.viewport,
+                        );
+                    const verts =
+                        inequalities.length >= 2
+                            ? computeVertices(inequalities)
+                            : [];
+                    return {
+                        e1,
+                        e2,
+                        valid,
+                        equations,
+                        inequalities,
+                        solution,
+                        polygon,
+                        verts,
+                    };
+                }
+
+                function updateCardState(idx, parsed) {
+                    const card = $("card" + idx);
+                    const hint = $("hint" + idx);
+                    const typeEl = $("type" + idx);
+                    if (parsed.error) {
+                        card.classList.add("invalid");
+                        hint.textContent = parsed.error;
+                        hint.className = "input-hint error";
+                        typeEl.className = "type eq";
+                        typeEl.textContent = "?";
+                    } else {
+                        card.classList.remove("invalid");
+                        hint.textContent = `a = ${fmt(parsed.a)}, b = ${fmt(parsed.b)}, c = ${fmt(parsed.c)}`;
+                        hint.className = "input-hint ok";
+                        if (parsed.op === "=") {
+                            typeEl.className = "type eq";
+                            typeEl.textContent = "=";
+                        } else {
+                            typeEl.className = "type ineq";
+                            typeEl.textContent = {
+                                "<=": "≤",
+                                ">=": "≥",
+                                "<": "<",
+                                ">": ">",
+                            }[parsed.op];
+                        }
+                    }
+                }
+
+                let pulseT = 0,
+                    lastFrame = 0;
+                let currentAnalysis = null;
+
+                function render() {
+                    if (!W || !H) return;
+                    const a = currentAnalysis;
+                    if (!a) return;
+
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = "#010208";
+                    ctx.fillRect(0, 0, W, H);
+
+                    const bg = ctx.createRadialGradient(
+                        W / 2,
+                        H / 2,
+                        0,
+                        W / 2,
+                        H / 2,
+                        Math.max(W, H) / 1.3,
+                    );
+                    bg.addColorStop(0, "rgba(90,168,255,0.025)");
+                    bg.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, W, H);
+
+                    const vp = state.viewport;
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.035)";
+                    ctx.lineWidth = 1;
+                    for (let gx = Math.ceil(vp.xmin); gx <= vp.xmax; gx += 1) {
+                        const px = sx(gx);
+                        ctx.beginPath();
+                        ctx.moveTo(px, 0);
+                        ctx.lineTo(px, H);
+                        ctx.stroke();
+                    }
+                    for (let gy = Math.ceil(vp.ymin); gy <= vp.ymax; gy += 1) {
+                        const py = sy(gy);
+                        ctx.beginPath();
+                        ctx.moveTo(0, py);
+                        ctx.lineTo(W, py);
+                        ctx.stroke();
+                    }
+
+                    const ax0 = sx(0),
+                        ay0 = sy(0);
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+                    ctx.lineWidth = 1.4;
+                    if (ax0 >= 0 && ax0 <= W) {
+                        ctx.beginPath();
+                        ctx.moveTo(ax0, 0);
+                        ctx.lineTo(ax0, H);
+                        ctx.stroke();
+                    }
+                    if (ay0 >= 0 && ay0 <= H) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, ay0);
+                        ctx.lineTo(W, ay0);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    ctx.font = "600 11px Inter, sans-serif";
+                    ctx.fillStyle = "rgba(255,255,255,0.4)";
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "bottom";
+                    if (ay0 >= 0 && ay0 <= H)
+                        ctx.fillText("x", W - 8, Math.max(ay0 - 6, 14));
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    if (ax0 >= 0 && ax0 <= W) ctx.fillText("y", ax0 + 8, 10);
+
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.25)";
+                    for (
+                        let gx = Math.ceil(vp.xmin / 2) * 2;
+                        gx <= vp.xmax;
+                        gx += 2
+                    ) {
+                        if (gx === 0) continue;
+                        const px = sx(gx);
+                        if (px < 20 || px > W - 20) continue;
+                        if (ay0 >= 0 && ay0 <= H) {
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = "top";
+                            ctx.fillText(
+                                fmt(gx, 0),
+                                px,
+                                Math.min(ay0 + 5, H - 14),
+                            );
+                        }
+                    }
+                    for (
+                        let gy = Math.ceil(vp.ymin / 2) * 2;
+                        gy <= vp.ymax;
+                        gy += 2
+                    ) {
+                        if (gy === 0) continue;
+                        const py = sy(gy);
+                        if (py < 20 || py > H - 20) continue;
+                        if (ax0 >= 0 && ax0 <= W) {
+                            ctx.textAlign = "right";
+                            ctx.textBaseline = "middle";
+                            ctx.fillText(fmt(gy, 0), Math.max(ax0 - 5, 20), py);
+                        }
+                    }
+
+                    if (!a.valid.length) {
+                        ctx.save();
+                        ctx.font = "500 15px Inter, sans-serif";
+                        ctx.fillStyle = "rgba(255,255,255,0.25)";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(
+                            "Enter two equations to solve",
+                            W / 2,
+                            H / 2,
+                        );
+                        ctx.restore();
+                        return;
+                    }
+
+                    if (a.polygon && a.polygon.length >= 3) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(sx(a.polygon[0].x), sy(a.polygon[0].y));
+                        for (let i = 1; i < a.polygon.length; i++)
+                            ctx.lineTo(sx(a.polygon[i].x), sy(a.polygon[i].y));
+                        ctx.closePath();
+
+                        const cx0 = sx(
+                            a.polygon.reduce((s, p) => s + p.x, 0) /
+                                a.polygon.length,
+                        );
+                        const cy0 = sy(
+                            a.polygon.reduce((s, p) => s + p.y, 0) /
+                                a.polygon.length,
+                        );
+                        const r0 = Math.max(W, H) * 0.75;
+                        const g = ctx.createRadialGradient(
+                            cx0,
+                            cy0,
+                            0,
+                            cx0,
+                            cy0,
+                            r0,
+                        );
+                        g.addColorStop(0, "rgba(255,214,10,0.16)");
+                        g.addColorStop(0.5, "rgba(255,214,10,0.08)");
+                        g.addColorStop(1, "rgba(255,214,10,0.025)");
+                        ctx.fillStyle = g;
+                        ctx.fill();
+
+                        ctx.save();
+                        ctx.shadowColor = "rgba(255,214,10,0.4)";
+                        ctx.shadowBlur = 18;
+                        ctx.strokeStyle = "rgba(255,214,10,0.5)";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.restore();
+                        ctx.restore();
+                    }
+
+                    const lineColors = [
+                        { main: "#5aa8ff", glow: "rgba(90,168,255,0.4)" },
+                        { main: "#c9a0ff", glow: "rgba(201,160,255,0.4)" },
+                    ];
+                    a.valid.forEach((c, i) => {
+                        const line = clipLineToViewport(c.a, c.b, c.c, vp);
+                        if (!line) return;
+                        const col = lineColors[i % lineColors.length];
+                        ctx.save();
+                        ctx.strokeStyle = col.main;
+                        ctx.lineWidth = 3;
+                        ctx.lineCap = "round";
+                        ctx.shadowColor = col.glow;
+                        ctx.shadowBlur = 12;
+                        if (c.op !== "=") ctx.setLineDash([8, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(sx(line[0].x), sy(line[0].y));
+                        ctx.lineTo(sx(line[1].x), sy(line[1].y));
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+
+                    if (a.solution && a.solution.type === "unique") {
+                        const px = sx(a.solution.x),
+                            py = sy(a.solution.y);
+                        const pulse = (Math.sin(pulseT * 2) + 1) / 2;
+
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(255,214,10,0.18)";
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([4, 6]);
+                        ctx.beginPath();
+                        ctx.moveTo(px, 0);
+                        ctx.lineTo(px, H);
+                        ctx.moveTo(0, py);
+                        ctx.lineTo(W, py);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        ctx.save();
+                        const haloR = 18 + pulse * 9;
+                        const halo = ctx.createRadialGradient(
+                            px,
+                            py,
+                            0,
+                            px,
+                            py,
+                            haloR,
+                        );
+                        halo.addColorStop(
+                            0,
+                            `rgba(255,214,10,${0.5 + pulse * 0.18})`,
+                        );
+                        halo.addColorStop(
+                            0.6,
+                            `rgba(255,214,10,${0.12 + pulse * 0.08})`,
+                        );
+                        halo.addColorStop(1, "rgba(255,214,10,0)");
+                        ctx.fillStyle = halo;
+                        ctx.beginPath();
+                        ctx.arc(px, py, haloR, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+
+                        ctx.save();
+                        ctx.fillStyle = "#fff";
+                        ctx.shadowColor = "rgba(255,214,10,0.7)";
+                        ctx.shadowBlur = 14;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = "#ffd60a";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.restore();
+
+                        ctx.save();
+                        const label = `(${fmt(a.solution.x)}, ${fmt(a.solution.y)})`;
+                        ctx.font = '800 13px "JetBrains Mono", monospace';
+                        const tw = ctx.measureText(label).width + 20;
+                        const bx = px + 18,
+                            by = py - 32;
+                        ctx.fillStyle = "rgba(1,2,8,0.95)";
+                        ctx.strokeStyle = "#ffd60a";
+                        ctx.lineWidth = 1.4;
+                        roundRect(ctx, bx, by, tw, 26, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = "#ffd60a";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(label, bx + tw / 2, by + 13);
+                        ctx.restore();
+                    }
+
+                    if (a.verts && a.verts.length) {
+                        a.verts.forEach((v) => {
+                            const px = sx(v.x),
+                                py = sy(v.y);
+                            if (
+                                px < -20 ||
+                                px > W + 20 ||
+                                py < -20 ||
+                                py > H + 20
+                            )
+                                return;
+                            ctx.save();
+                            ctx.fillStyle = "rgba(255,214,10,0.18)";
+                            ctx.beginPath();
+                            ctx.arc(px, py, 11, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = "#fff";
+                            ctx.shadowColor = "rgba(255,214,10,0.6)";
+                            ctx.shadowBlur = 6;
+                            ctx.beginPath();
+                            ctx.arc(px, py, 5, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.shadowBlur = 0;
+                            ctx.strokeStyle = "#ffd60a";
+                            ctx.lineWidth = 1.8;
+                            ctx.stroke();
+                            ctx.restore();
+                        });
+                    }
+                }
+
+                function roundRect(c, x, y, w, h, r) {
+                    c.beginPath();
+                    c.moveTo(x + r, y);
+                    c.arcTo(x + w, y, x + w, y + h, r);
+                    c.arcTo(x + w, y + h, x, y + h, r);
+                    c.arcTo(x, y + h, x, y, r);
+                    c.arcTo(x, y, x + w, y, r);
+                    c.closePath();
+                }
+
+                function updateSolutionPanel(a) {
+                    const badge = $("solutionBadge");
+                    const main = $("solutionMain");
+                    const val = $("solValue");
+                    const sub = $("solSub");
+                    const meta = $("solMeta");
+                    const verifyBlock = $("verifyBlock");
+                    const verifyLines = $("verifyLines");
+                    const stepsBlock = $("stepsBlock");
+                    const stepsContent = $("stepsContent");
+
+                    meta.innerHTML = "";
+                    verifyBlock.style.display = "none";
+                    stepsBlock.style.display = "none";
+                    main.classList.remove("empty");
+
+                    if (!a.valid.length) {
+                        badge.textContent = "waiting";
+                        badge.className = "badge";
+                        main.classList.add("empty");
+                        val.textContent = "—";
+                        val.className = "sol-value";
+                        sub.textContent = "";
+                        return;
+                    }
+
+                    if (a.equations.length === 2) {
+                        const sol = a.solution;
+                        if (sol.type === "unique") {
+                            badge.textContent = "unique solution";
+                            badge.className = "badge ok";
+                            val.innerHTML = `x = ${fmt(sol.x, 3)}&nbsp;&nbsp; y = ${fmt(sol.y, 3)}`;
+                            sub.textContent = "intersection of both lines";
+                            meta.innerHTML = `
+        <div class="sol-row"><span class="k">x</span><span class="v">${fmt(sol.x, 4)}</span></div>
+        <div class="sol-row"><span class="k">y</span><span class="v">${fmt(sol.y, 4)}</span></div>
+        <div class="sol-row"><span class="k">D (det)</span><span class="v">${fmt(sol.D, 3)}</span></div>`;
+                            verifyBlock.style.display = "block";
+                            verifyLines.innerHTML =
+                                verifyEquation(a.equations[0], sol.x, sol.y) +
+                                verifyEquation(a.equations[1], sol.x, sol.y);
+                            stepsBlock.style.display = "block";
+                            stepsContent.innerHTML = `
+        <div class="row"><span class="lbl">Standard form</span></div>
+        <div class="row">${formatConstraint(a.equations[0])}</div>
+        <div class="row">${formatConstraint(a.equations[1])}</div>
+        <div class="row" style="margin-top:8px"><span class="lbl">Cramer's rule</span></div>
+        <div class="row">D = a₁b₂ − a₂b₁ = (${fmt(a.equations[0].a, 2)})(${fmt(a.equations[1].b, 2)}) − (${fmt(a.equations[1].a, 2)})(${fmt(a.equations[0].b, 2)}) = <b>${fmt(sol.D, 3)}</b></div>
+        <div class="row">Dx = c₁b₂ − c₂b₁ = <b>${fmt(sol.Dx, 3)}</b></div>
+        <div class="row">Dy = a₁c₂ − a₂c₁ = <b>${fmt(sol.Dy, 3)}</b></div>
+        <div class="row highlight">x = Dx/D = ${fmt(sol.Dx, 3)} / ${fmt(sol.D, 3)} = ${fmt(sol.x, 4)}</div>
+        <div class="row highlight">y = Dy/D = ${fmt(sol.Dy, 3)} / ${fmt(sol.D, 3)} = ${fmt(sol.y, 4)}</div>`;
+                        } else if (sol.type === "parallel") {
+                            badge.textContent = "no solution";
+                            badge.className = "badge bad";
+                            val.textContent = "No solution";
+                            val.className = "sol-value pk";
+                            sub.textContent = "the two lines are parallel";
+                            meta.innerHTML = `<div class="sol-row"><span class="k">Reason</span><span class="v">D = 0, lines never meet</span></div>`;
+                        } else if (sol.type === "coincident") {
+                            badge.textContent = "infinite solutions";
+                            badge.className = "badge info";
+                            val.textContent = "Infinitely many";
+                            val.className = "sol-value pu";
+                            sub.textContent =
+                                "the two equations describe the same line";
+                            meta.innerHTML = `<div class="sol-row"><span class="k">Reason</span><span class="v">Lines coincide</span></div>`;
+                        }
+                        return;
+                    }
+
+                    if (a.inequalities.length > 0) {
+                        const hasBoth = a.inequalities.length === 2;
+                        if (a.polygon && a.polygon.length >= 3) {
+                            const area = polygonArea(a.polygon);
+                            badge.textContent = hasBoth
+                                ? "feasible region"
+                                : "half-plane";
+                            badge.className = "badge ok";
+                            val.innerHTML = `Region area = ${fmt(area, 3)}`;
+                            val.className = "sol-value small";
+                            sub.textContent = hasBoth
+                                ? `${a.verts.length} vertices`
+                                : "unbounded half-plane";
+                            meta.innerHTML = a.verts
+                                .map(
+                                    (v, i) =>
+                                        `<div class="sol-row"><span class="k">Vertex ${i + 1}</span><span class="v">(${fmt(v.x, 2)}, ${fmt(v.y, 2)})</span></div>`,
+                                )
+                                .join("");
+                        } else {
+                            badge.textContent = "empty";
+                            badge.className = "badge bad";
+                            val.textContent = "No feasible region";
+                            val.className = "sol-value pk";
+                            sub.textContent =
+                                "constraints cannot be satisfied together";
+                            meta.innerHTML = "";
+                        }
+                        return;
+                    }
+
+                    badge.textContent = "mixed";
+                    badge.className = "badge info";
+                    val.textContent = "Line and region";
+                    val.className = "sol-value small";
+                    sub.textContent = "one line, one half-plane";
+                }
+
+                function verifyEquation(c, x, y) {
+                    const v = c.a * x + c.b * y;
+                    const ok = Math.abs(v - c.c) < 1e-6;
+                    return `<div class="verify-line">${formatConstraint(c)}&nbsp;&nbsp;→&nbsp;&nbsp;${fmt(c.a, 2)}(${fmt(x, 3)}) + ${fmt(c.b, 2)}(${fmt(y, 3)}) = ${fmt(v, 3)}${ok ? '<span class="check">✓</span>' : ""}</div>`;
+                }
+
+                function update() {
+                    const a = analyze();
+                    autoFitView(a);
+                    currentAnalysis = a;
+                    updateSolutionPanel(a);
+                    render();
+                    save();
+                }
+
+                function loop(now) {
+                    if (lastFrame === 0) lastFrame = now;
+                    const dt = (now - lastFrame) / 1000;
+                    lastFrame = now;
+                    pulseT += dt;
+                    render();
+                    requestAnimationFrame(loop);
+                }
+
+                $("eq1").addEventListener("input", () => {
+                    state.autoFitEnabled = true;
+                    update();
+                });
+                $("eq2").addEventListener("input", () => {
+                    state.autoFitEnabled = true;
+                    update();
+                });
+                $("eq1").addEventListener("blur", () => {
+                    const p = parseEquation($("eq1").value);
+                    if (!p.error) {
+                        $("eq1").value = formatConstraint(normalize(p));
+                        update();
+                    }
+                });
+                $("eq2").addEventListener("blur", () => {
+                    const p = parseEquation($("eq2").value);
+                    if (!p.error) {
+                        $("eq2").value = formatConstraint(normalize(p));
+                        update();
+                    }
+                });
+
+                $("stepsToggle").addEventListener("click", () => {
+                    $("stepsToggle").classList.toggle("open");
+                    $("stepsContent").classList.toggle("open");
+                });
+
+                const PRESETS = [
+                    { name: "Classic", e1: "2x + 3y = 8", e2: "x − y = 1" },
+                    { name: "Simple", e1: "x + y = 5", e2: "x − y = 1" },
+                    { name: "Coincident", e1: "x + y = 3", e2: "2x + 2y = 6" },
+                    { name: "Parallel", e1: "x + y = 2", e2: "x + y = 5" },
+                    { name: "Inequalities", e1: "x + y ≥ 3", e2: "2x − y ≤ 4" },
+                    { name: "First quadrant", e1: "x ≥ 0", e2: "y ≥ 0" },
+                    { name: "Slope form", e1: "y = 2x + 1", e2: "y = −x + 4" },
+                    {
+                        name: "Triangle region",
+                        e1: "x + y ≤ 6",
+                        e2: "x − y ≥ 0",
+                    },
+                ];
+
+                function renderPresets() {
+                    const box = $("presetChips");
+                    box.innerHTML = "";
+                    PRESETS.forEach((p) => {
+                        const btn = document.createElement("button");
+                        btn.className = "preset-chip";
+                        btn.textContent = p.name;
+                        btn.onclick = () => {
+                            $("eq1").value = p.e1;
+                            $("eq2").value = p.e2;
+                            state.autoFitEnabled = true;
+                            update();
+                        };
+                        box.appendChild(btn);
+                    });
+                }
+
+                function zoomBy(factor) {
+                    state.autoFitEnabled = false;
+                    const vp = state.viewport;
+                    const cx = (vp.xmin + vp.xmax) / 2;
+                    const cy = (vp.ymin + vp.ymax) / 2;
+                    const w = (vp.xmax - vp.xmin) * factor;
+                    const h = (vp.ymax - vp.ymin) * factor;
+                    vp.xmin = cx - w / 2;
+                    vp.xmax = cx + w / 2;
+                    vp.ymin = cy - h / 2;
+                    vp.ymax = cy + h / 2;
+                }
+                document.querySelectorAll("[data-zoom]").forEach((b) => {
+                    b.onclick = () => {
+                        const z = b.dataset.zoom;
+                        if (z === "in") zoomBy(0.8);
+                        else if (z === "out") zoomBy(1.25);
+                        else if (z === "reset") {
+                            state.autoFitEnabled = true;
+                            state.viewport = {
+                                xmin: -3,
+                                xmax: 8,
+                                ymin: -3,
+                                ymax: 8,
+                            };
+                            update();
+                        }
+                    };
+                });
+
+                const pointers = new Map();
+                let dragStart = null,
+                    startVp = null,
+                    pinchStart = null;
+                function rect() {
+                    return cv.getBoundingClientRect();
+                }
+
+                cv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    state.autoFitEnabled = false;
+                    const r = rect();
+                    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                    if (pointers.size === 2) {
+                        dragStart = null;
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        const midX = (p1.x + p2.x) / 2,
+                            midY = (p1.y + p2.y) / 2;
+                        const mx0 = (midX - r.left) / r.width,
+                            my0 = 1 - (midY - r.top) / r.height;
+                        const vp = state.viewport;
+                        pinchStart = {
+                            dist,
+                            anchorX: vp.xmin + mx0 * (vp.xmax - vp.xmin),
+                            anchorY: vp.ymin + my0 * (vp.ymax - vp.ymin),
+                            vp: { ...vp },
+                        };
+                        cv.style.cursor = "grabbing";
+                        return;
+                    }
+                    if (pointers.size === 1) {
+                        dragStart = {
+                            x: e.clientX - r.left,
+                            y: e.clientY - r.top,
+                        };
+                        startVp = { ...state.viewport };
+                        cv.style.cursor = "grabbing";
+                    }
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    if (!pointers.has(e.pointerId)) return;
+                    e.preventDefault();
+                    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    const r = rect();
+                    if (pointers.size === 2 && pinchStart) {
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        const midX = (p1.x + p2.x) / 2,
+                            midY = (p1.y + p2.y) / 2;
+                        const scale = pinchStart.dist / dist;
+                        const newW =
+                            (pinchStart.vp.xmax - pinchStart.vp.xmin) * scale;
+                        const newH =
+                            (pinchStart.vp.ymax - pinchStart.vp.ymin) * scale;
+                        const mx = (midX - r.left) / r.width,
+                            my = 1 - (midY - r.top) / r.height;
+                        const vp = state.viewport;
+                        vp.xmin = pinchStart.anchorX - mx * newW;
+                        vp.xmax = vp.xmin + newW;
+                        vp.ymin = pinchStart.anchorY - my * newH;
+                        vp.ymax = vp.ymin + newH;
+                        return;
+                    }
+                    if (dragStart) {
+                        const dx = e.clientX - r.left - dragStart.x;
+                        const dy = e.clientY - r.top - dragStart.y;
+                        const vp = state.viewport;
+                        const wPerPx = (startVp.xmax - startVp.xmin) / r.width;
+                        const hPerPx = (startVp.ymax - startVp.ymin) / r.height;
+                        vp.xmin = startVp.xmin - dx * wPerPx;
+                        vp.xmax = startVp.xmax - dx * wPerPx;
+                        vp.ymin = startVp.ymin + dy * hPerPx;
+                        vp.ymax = startVp.ymax + dy * hPerPx;
+                    }
+                });
+
+                function endPointer(e) {
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchStart = null;
+                    if (pointers.size === 0) {
+                        dragStart = null;
+                        cv.style.cursor = "crosshair";
+                    }
+                }
+                cv.addEventListener("pointerup", endPointer);
+                cv.addEventListener("pointercancel", endPointer);
+                cv.addEventListener("lostpointercapture", endPointer);
+
+                cv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        state.autoFitEnabled = false;
+                        const r = rect();
+                        const mx = (e.clientX - r.left) / r.width;
+                        const my = 1 - (e.clientY - r.top) / r.height;
+                        const vp = state.viewport;
+                        const factor = e.deltaY > 0 ? 1.12 : 0.88;
+                        const cx = vp.xmin + mx * (vp.xmax - vp.xmin);
+                        const cy = vp.ymin + my * (vp.ymax - vp.ymin);
+                        const newW = (vp.xmax - vp.xmin) * factor;
+                        const newH = (vp.ymax - vp.ymin) * factor;
+                        vp.xmin = cx - mx * newW;
+                        vp.xmax = vp.xmin + newW;
+                        vp.ymin = cy - my * newH;
+                        vp.ymax = vp.ymin + newH;
+                    },
+                    { passive: false },
+                );
+
+                /* ============================================================
+   FULLSCREEN
+   - Graph button → graph only
+   - `/` key → entire website
+============================================================ */
+                const stage = $("stage");
+
+                function updateGraphFsIcon() {
+                    const btn = $("fsToggleBtn");
+                    const isFull = stage.classList.contains("full");
+                    btn.setAttribute(
+                        "aria-label",
+                        isFull
+                            ? "Exit graph fullscreen"
+                            : "Enter graph fullscreen",
+                    );
+                    btn.title = isFull
+                        ? "Exit fullscreen (Esc)"
+                        : "Fullscreen graph";
+                }
+
+                async function enterGraphFull() {
+                    stage.classList.add("full");
+                    document.body.classList.add("graph-full-active");
+                    updateGraphFsIcon();
+                    try {
+                        if (stage.requestFullscreen)
+                            await stage.requestFullscreen();
+                        else if (stage.webkitRequestFullscreen)
+                            await stage.webkitRequestFullscreen();
+                    } catch (_) {}
+                    setTimeout(() => {
+                        resize();
+                        update();
+                    }, 120);
+                }
+
+                async function exitGraphFull() {
+                    stage.classList.remove("full");
+                    document.body.classList.remove("graph-full-active");
+                    updateGraphFsIcon();
+                    try {
+                        if (document.fullscreenElement) {
+                            if (document.exitFullscreen)
+                                await document.exitFullscreen();
+                            else if (document.webkitExitFullscreen)
+                                await document.webkitExitFullscreen();
+                        }
+                    } catch (_) {}
+                    setTimeout(() => {
+                        resize();
+                        update();
+                    }, 120);
+                }
+
+                async function toggleGraphFull() {
+                    if (stage.classList.contains("full")) await exitGraphFull();
+                    else await enterGraphFull();
+                }
+
+                $("fsToggleBtn").onclick = toggleGraphFull;
+
+                document.addEventListener("fullscreenchange", () => {
+                    if (
+                        !document.fullscreenElement &&
+                        stage.classList.contains("full")
+                    ) {
+                        stage.classList.remove("full");
+                        document.body.classList.remove("graph-full-active");
+                        updateGraphFsIcon();
+                        setTimeout(() => {
+                            resize();
+                            update();
+                        }, 120);
+                    }
+                });
+
+                async function toggleSiteFull() {
+                    try {
+                        if (
+                            document.fullscreenElement ===
+                            document.documentElement
+                        ) {
+                            await document.exitFullscreen();
+                        } else {
+                            if (document.fullscreenElement)
+                                await document.exitFullscreen();
+                            await document.documentElement.requestFullscreen();
+                        }
+                    } catch (_) {}
+                }
+
+                addEventListener("keydown", (e) => {
+                    const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !isTyping) {
+                        e.preventDefault();
+                        toggleSiteFull();
+                    }
+                    if (e.key === "Escape") {
+                        if (stage.classList.contains("full")) exitGraphFull();
+                        else if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                    }
+                });
+
+                /* ============================================================
+   EXPORT
+============================================================ */
+                function toast(msg) {
+                    const t = $("toast");
+                    t.textContent = msg;
+                    t.classList.add("show");
+                    clearTimeout(toast._id);
+                    toast._id = setTimeout(
+                        () => t.classList.remove("show"),
+                        2200,
+                    );
+                }
+
+                function downloadBlob(blob, filename) {
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        URL.revokeObjectURL(a.href);
+                        a.remove();
+                    }, 400);
+                }
+
+                function exportImage(type) {
+                    render();
+                    const mime = type === "jpg" ? "image/jpeg" : "image/png";
+                    const ext = type === "jpg" ? "jpg" : "png";
+                    cv.toBlob(
+                        (b) => {
+                            if (!b) {
+                                toast("Could not create image");
+                                return;
+                            }
+                            downloadBlob(b, `toolment-equation-graph.${ext}`);
+                            toast("Saved " + type.toUpperCase());
+                        },
+                        mime,
+                        0.92,
+                    );
+                }
+
+                function exportPDF() {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        toast("PDF library still loading…");
+                        return;
+                    }
+                    render();
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: "landscape",
+                        unit: "mm",
+                        format: "a4",
+                    });
+                    const pageW = pdf.internal.pageSize.getWidth();
+                    const pageH = pdf.internal.pageSize.getHeight();
+
+                    pdf.setFillColor(1, 2, 8);
+                    pdf.rect(0, 0, pageW, pageH, "F");
+
+                    pdf.setTextColor(255, 214, 10);
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setFontSize(16);
+                    pdf.text("TOOLMENT", 14, 16);
+
+                    pdf.setFont("helvetica", "normal");
+                    pdf.setFontSize(9);
+                    pdf.setTextColor(200, 200, 200);
+                    pdf.text("Equation Solver · by Vinay Kuntal", 14, 22);
+
+                    pdf.setFont("courier", "normal");
+                    pdf.setFontSize(10);
+                    pdf.setTextColor(90, 168, 255);
+                    pdf.text("Eq 1:  " + $("eq1").value, 14, 30);
+                    pdf.setTextColor(201, 160, 255);
+                    pdf.text("Eq 2:  " + $("eq2").value, 14, 36);
+
+                    const badge = $("solutionBadge").textContent;
+                    pdf.setTextColor(255, 214, 10);
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setFontSize(9);
+                    pdf.text(badge.toUpperCase(), pageW - 14, 30, {
+                        align: "right",
+                    });
+                    const solText = $("solValue").textContent.trim();
+                    pdf.setFont("courier", "bold");
+                    pdf.setFontSize(11);
+                    pdf.text(solText, pageW - 14, 36, { align: "right" });
+
+                    const imgData = cv.toDataURL("image/png");
+                    const imgW = pageW - 28;
+                    const imgH = imgW * (cv.height / cv.width);
+                    const maxH = pageH - 52;
+                    const finalH = Math.min(imgH, maxH);
+                    const finalW = finalH * (cv.width / cv.height);
+                    const imgX = (pageW - finalW) / 2;
+                    pdf.addImage(
+                        imgData,
+                        "PNG",
+                        imgX,
+                        42,
+                        finalW,
+                        finalH,
+                        undefined,
+                        "FAST",
+                    );
+
+                    pdf.setFont("helvetica", "normal");
+                    pdf.setFontSize(8);
+                    pdf.setTextColor(120, 120, 120);
+                    pdf.text("toolment-tools.netlify.app", 14, pageH - 8);
+                    pdf.text(
+                        new Date().toLocaleDateString(),
+                        pageW - 14,
+                        pageH - 8,
+                        { align: "right" },
+                    );
+
+                    pdf.save("toolment-equation-graph.pdf");
+                    toast("Saved PDF");
+                }
+
+                document.querySelectorAll("[data-export]").forEach((b) => {
+                    b.onclick = () => {
+                        const t = b.dataset.export;
+                        if (t === "pdf") exportPDF();
+                        else exportImage(t);
+                    };
+                });
+
+                /* ============================================================
+   PERSISTENCE
+============================================================ */
+                function save() {
+                    try {
+                        localStorage.setItem(
+                            "tlm-solve-4",
+                            JSON.stringify({
+                                eq1: $("eq1").value,
+                                eq2: $("eq2").value,
+                            }),
+                        );
+                    } catch (e) {}
+                }
+                try {
+                    const saved = JSON.parse(
+                        localStorage.getItem("tlm-solve-4") || "null",
+                    );
+                    if (saved) {
+                        if (saved.eq1) $("eq1").value = saved.eq1;
+                        if (saved.eq2) $("eq2").value = saved.eq2;
+                    }
+                } catch (e) {}
+
+                /* ============================================================
+   INIT
+============================================================ */
+                renderPresets();
+                resize();
+                update();
+                updateGraphFsIcon();
+                requestAnimationFrame(loop);
+            })();
+        </script>
+    </body>
+</html>

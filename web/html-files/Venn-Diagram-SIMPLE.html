@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOOLMENT Venn Diagram Lab · Made by Vinay Kuntal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpath fill='%23FFD60A' d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4E8; --panel:#FFFFFF; --panel2:#F0ECDA; --line:#DCD5B8;
+  --text:#16130A; --muted:#6C6649;
+  --accent:#FFC800; --ink:#8F6000; --grid:#DDD7BD;
+  --good:#12853A; --bad:#C8283F; --cool:#0F63B5;
+  
+  --setA: #C8283F;
+  --setB: #0F63B5;
+  --fillA: rgba(200, 40, 63, 0.22);
+  --fillB: rgba(15, 99, 181, 0.22);
+
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+    --text:#F7F3DC; --muted:#A09A80;
+    --accent:#FFD60A; --ink:#FFD60A; --grid:#1B1A12;
+    --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+    
+    --setA: #FF5A5F;
+    --setB: #6EC1FF;
+    --fillA: rgba(255, 90, 95, 0.28);
+    --fillB: rgba(110, 193, 255, 0.28);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+  --text:#F7F3DC; --muted:#A09A80;
+  --accent:#FFD60A; --ink:#FFD60A; --grid:#1B1A12;
+  --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+
+  --setA: #FF5A5F;
+  --setB: #6EC1FF;
+  --fillA: rgba(255, 90, 95, 0.28);
+  --fillB: rgba(110, 193, 255, 0.28);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0; background:var(--bg); color:var(--text); font-family:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit; color:inherit}
+svg{display:block}
+.app{max-width:1200px; margin:0 auto; padding:16px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr); grid-template-areas:"h" "l" "s" "r" "o"}
+header{grid-area:h; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.mark{flex:none; width:42px; height:42px; fill:var(--ink)}
+h1{font-size:18px; font-weight:600; margin:0; letter-spacing:.06em}
+.by{color:var(--muted); font-size:12.5px; margin-top:1px}
+.by b{color:var(--text); font-weight:600}
+.pill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:7px 12px; cursor:pointer; font-size:12.5px; color:var(--muted)}
+
+.left{grid-area:l; display:grid; gap:12px; align-content:start; min-width:0}
+.right{grid-area:r; display:grid; gap:12px; align-content:start; min-width:0}
+.stagecard{grid-area:s; display:grid; gap:8px; min-width:0}
+.stage{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden; height:min(50vh,450px); min-height:300px}
+#cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:16px; min-width:0}
+.card h2{font-size:14px; margin:0 0 10px; font-weight:600}
+.mute{color:var(--muted)}
+
+.input-group{display:grid; gap:6px; margin-bottom:14px}
+.input-group:last-child{margin-bottom:0}
+.input-group label{font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:6px}
+.input-group label span.dot{width:10px; height:10px; border-radius:50%; display:inline-block}
+.input-group input{width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; outline:none; font-family: monospace; font-size:14px; transition:border-color .2s, box-shadow .2s}
+.input-group input:focus{border-color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.input-group input::placeholder{color:var(--muted); opacity:.6}
+
+.res-list{display:grid; gap:8px; margin:0; padding:0; list-style:none}
+.res-item{background:var(--panel2); border-radius:12px; padding:10px 12px; font-size:13px}
+.res-item .head{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px}
+.res-item .title{font-weight:600; font-family: monospace; color:var(--ink)}
+.res-item .count{font-size:11.5px; color:var(--muted); font-weight:500; border:1px solid var(--line); padding:2px 6px; border-radius:8px; background:var(--panel)}
+.res-item .elements{color:var(--text); word-break: break-all; font-family: monospace}
+
+.hint{color:var(--muted); font-size:12px; padding:4px}
+footer{grid-area:o; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; padding:6px 2px 14px}
+footer b{color:var(--text); font-weight:600}
+
+@media (min-width:980px){
+  .app{padding:24px; grid-template-columns:300px minmax(0,1fr) 300px; grid-template-areas:"h h h" "l s r" "o o o"; align-items:start}
+  .left, .right{position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; scrollbar-width:none}
+  .left::-webkit-scrollbar, .right::-webkit-scrollbar{display:none}
+  .stage{height:min(65vh,600px)}
+}
+@media (max-width:979px) {
+  .stage { height: clamp(340px, 45vh, 500px); }
+  .card { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 500 500" aria-hidden="true"><path d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"/></svg>
+      <div>
+        <h1>TOOLMENT</h1>
+        <div class="by">Venn Diagram Lab, made by <b>Vinay Kuntal</b></div>
+      </div>
+    </div>
+    <button class="pill" id="themeBtn" aria-label="Change colour theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <span id="themeTxt">Dark</span>
+    </button>
+  </header>
+
+  <section class="left">
+    <div class="card">
+      <h2>Define Sets</h2>
+      <div class="mute" style="font-size:12px; margin-bottom:12px;">Enter comma-separated values (e.g., 1, 2, apple, cat).</div>
+      
+      <div class="input-group">
+        <label><span class="dot" style="background:var(--setA)"></span> Set A</label>
+        <input type="text" id="setA" value="1, 2, 3, 4, 5" autocomplete="off" spellcheck="false">
+      </div>
+      
+      <div class="input-group">
+        <label><span class="dot" style="background:var(--setB)"></span> Set B</label>
+        <input type="text" id="setB" value="4, 5, 6, 7" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+  </section>
+
+  <section class="stagecard">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Venn Diagram Visualization"></canvas>
+    </div>
+    <div class="hint" id="canvas-hint">Dynamic Euler diagram adapting to disjoint, subset, equal, or intersecting relations.</div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h2>Analysis Results</h2>
+      <ul class="res-list" id="results">
+        <!-- Results injected via JS -->
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div><b>TOOLMENT</b> Venn Diagram Lab, made by <b>Vinay Kuntal</b></div>
+    <div>Dynamic Euler routing with smooth attachments.</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+
+const S = { theme: 'dark' };
+try { const d = JSON.parse(localStorage.getItem('tlm-venn-2') || 'null'); if(d) Object.assign(S,d); } catch(e){}
+const save = () => { try { localStorage.setItem('tlm-venn-2', JSON.stringify(S)); } catch(e){} };
+
+const K = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['--text','--muted','--grid','--panel','--bg','--line', '--setA', '--setB', '--fillA', '--fillB'].forEach(k => K[k] = cs.getPropertyValue(k).trim());
+}
+function applyTheme() {
+  if (S.theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', S.theme);
+  readColors();
+  $('themeTxt').textContent = S.theme[0].toUpperCase() + S.theme.slice(1);
+}
+$('themeBtn').onclick = () => { S.theme = {dark:'light', light:'auto', auto:'dark'}[S.theme]; applyTheme(); save(); dirty = true; };
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+if(mq.addEventListener) mq.addEventListener('change', () => { readColors(); dirty = true; });
+
+function parseInput(val) { return [...new Set(val.split(',').map(s => s.trim()).filter(s => s !== ''))]; }
+const intersection = (a, b) => a.filter(x => b.includes(x));
+const difference = (a, b) => a.filter(x => !b.includes(x));
+const union = (a, b) => [...new Set([...a, ...b])];
+
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+let W = 0, H = 0, dpr = 1, dirty = true, initialized = false;
+
+let currentShapes = { A: {x: 0, y: 0, r: 0}, B: {x: 0, y: 0, r: 0} };
+let targetShapes = { A: {x: 0, y: 0, r: 0}, B: {x: 0, y: 0, r: 0} };
+let currentData = {};
+let topology = 'overlap';
+
+new ResizeObserver(() => { 
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  updateLogic();
+}).observe(stage);
+
+function buildResItem(title, elements) {
+  const count = elements.length;
+  const disp = count === 0 ? '<span class="mute">∅ (Empty)</span>' : elements.join(', ');
+  return `<li class="res-item"><div class="head"><span class="title">${title}</span><span class="count">${count} items</span></div><div class="elements">${disp}</div></li>`;
+}
+
+function drawCircle(x, y, r, strokeColor, fillColor) {
+  if (r <= 0.5) return;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = strokeColor;
+  ctx.stroke();
+}
+
+function drawPillLabel(x, y, text, color) {
+  ctx.font = '700 13px Sora, system-ui, sans-serif';
+  const metrics = ctx.measureText(text);
+  const padX = 14, padY = 8;
+  const w = metrics.width + padX * 2, h = 30;
+  const lx = x - w/2, ly = y - h/2;
+
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(lx, ly, w, h, 15);
+  } else {
+    const r = 15;
+    ctx.moveTo(lx + r, ly); ctx.arcTo(lx + w, ly, lx + w, ly + h, r);
+    ctx.arcTo(lx + w, ly + h, lx, ly + h, r); ctx.arcTo(lx, ly + h, lx, ly, r);
+    ctx.arcTo(lx, ly, lx + w, ly, r);
+  }
+  ctx.fillStyle = K['--panel'];
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 1);
+}
+
+function drawTextLines(textArray, x, y, maxWidth) {
+  if (!textArray || textArray.length === 0) return;
+  ctx.fillStyle = K['--text'];
+  ctx.font = '600 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  let displayArr = [...textArray];
+  if (displayArr.length > 5) {
+    displayArr = displayArr.slice(0, 4);
+    displayArr.push(`...+${textArray.length - 4}`);
+  }
+
+  const lineHeight = 20;
+  const startY = y - ((displayArr.length - 1) * lineHeight) / 2;
+
+  displayArr.forEach((line, i) => {
+    let dispLine = line;
+    if (ctx.measureText(dispLine).width > maxWidth) dispLine = dispLine.substring(0, 8) + '..';
+    ctx.fillText(dispLine, x, startY + (i * lineHeight));
+  });
+}
+
+function updateLogic() {
+  if(!W ||!H) return;
+  const cx = W / 2, cy = H / 2;
+  
+  const setA = parseInput($('setA').value);
+  const setB = parseInput($('setB').value);
+  
+  const onlyA = difference(setA, setB);
+  const onlyB = difference(setB, setA);
+  const interAB = intersection(setA, setB);
+  currentData = { onlyA, onlyB, interAB };
+  
+  $('results').innerHTML = buildResItem('A ∩ B (Intersection)', interAB) + buildResItem('A Only (A - B)', onlyA) + buildResItem('B Only (B - A)', onlyB) + buildResItem('A ∪ B (Union)', union(setA, setB));
+
+  const R = Math.min(W, H) * 0.3; 
+  const isAEmpty = setA.length === 0, isBEmpty = setB.length === 0;
+  const isDisjoint = interAB.length === 0 && !isAEmpty && !isBEmpty;
+  const isAsubB = onlyA.length === 0 && interAB.length > 0;
+  const isBsubA = onlyB.length === 0 && interAB.length > 0;
+  const isEqual = isAsubB && isBsubA;
+
+  if (isEqual) { topology = 'equal'; targetShapes.A = {x: cx, y: cy, r: R}; targetShapes.B = {x: cx, y: cy, r: R}; }
+  else if (isDisjoint) { topology = 'disjoint'; targetShapes.A = {x: cx - R - 20, y: cy, r: R}; targetShapes.B = {x: cx + R + 20, y: cy, r: R}; }
+  else if (isAsubB) { topology = 'subsetA'; targetShapes.B = {x: cx, y: cy, r: R}; targetShapes.A = {x: cx, y: cy + R*0.3, r: R*0.55}; }
+  else if (isBsubA) { topology = 'subsetB'; targetShapes.A = {x: cx, y: cy, r: R}; targetShapes.B = {x: cx, y: cy + R*0.3, r: R*0.55}; }
+  else { topology = 'overlap'; targetShapes.A = {x: cx - R*0.45, y: cy, r: R}; targetShapes.B = {x: cx + R*0.45, y: cy, r: R}; }
+
+  if (!initialized && W > 0) {
+    ['A','B'].forEach(k => { currentShapes[k] = {...targetShapes[k]}; });
+    initialized = true;
+  }
+  dirty = true;
+}
+
+function drawTopology() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  
+  const {A, B} = currentShapes;
+  
+  // Draw sets with attachments
+  drawCircle(A.x, A.y, A.r, K['--setA'], K['--fillA']);
+  drawCircle(B.x, B.y, B.r, K['--setB'], K['--fillB']);
+
+  // Draw Pill Labels
+  const clampL = (pos, r) => ({ x: Math.max(50, Math.min(W-50, pos.x - r * 0.75)), y: Math.max(30, Math.min(H-30, pos.y - r * 0.75)) });
+  if (A.r > 0.5) { const p = clampL(A, A.r); drawPillLabel(p.x, p.y, 'Set A', K['--setA']); }
+  if (B.r > 0.5) { const p = clampL(B, B.r); drawPillLabel(p.x, p.y, 'Set B', K['--setB']); }
+
+  // Draw Elements dynamically following the circles
+  const cd = currentData;
+  if (topology === 'equal') {
+    drawTextLines(cd.interAB, A.x, A.y, A.r * 1.5);
+  } else if (topology === 'disjoint') {
+    drawTextLines(cd.onlyA, A.x, A.y, A.r * 1.5);
+    drawTextLines(cd.onlyB, B.x, B.y, B.r * 1.5);
+  } else if (topology === 'subsetA') {
+    drawTextLines(cd.interAB, A.x, A.y, A.r * 1.5);
+    drawTextLines(cd.onlyB, B.x, B.y - B.r * 0.45, B.r * 1.2);
+  } else if (topology === 'subsetB') {
+    drawTextLines(cd.interAB, B.x, B.y, B.r * 1.5);
+    drawTextLines(cd.onlyA, A.x, A.y - A.r * 0.45, A.r * 1.2);
+  } else { // overlap
+    drawTextLines(cd.onlyA, A.x - A.r * 0.35, A.y, A.r);
+    drawTextLines(cd.onlyB, B.x + B.r * 0.35, B.y, B.r);
+    drawTextLines(cd.interAB, (A.x + B.x)/2, (A.y + B.y)/2, A.r * 0.7);
+  }
+}
+
+function animateLoop() {
+  let animating = false;
+  ['A','B'].forEach(k => {
+    const dx = targetShapes[k].x - currentShapes[k].x;
+    const dy = targetShapes[k].y - currentShapes[k].y;
+    const dr = targetShapes[k].r - currentShapes[k].r;
+    
+    if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2 || Math.abs(dr) > 0.2) animating = true;
+    
+    currentShapes[k].x += dx * 0.15;
+    currentShapes[k].y += dy * 0.15;
+    currentShapes[k].r += dr * 0.15;
+  });
+
+  if (animating || dirty) {
+    drawTopology();
+    dirty = false;
+  }
+  requestAnimationFrame(animateLoop);
+}
+
+['setA', 'setB'].forEach(id => $(id).addEventListener('input', updateLogic));
+
+applyTheme();
+
+window.onload = function () {
+  updateLogic();
+  animateLoop();
+};
+
+})();
+</script>
+</body>
+</html>

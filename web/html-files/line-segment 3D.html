@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOOLMENT 3D Line Segment · Made by Vinay Kuntal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpath fill='%23FFD60A' d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* light theme: warm paper, bright yellow fills, dark amber ink */
+  --bg:#F7F4E8; --panel:#FFFFFF; --panel2:#F0ECDA; --line:#DCD5B8;
+  --text:#16130A; --muted:#6C6649;
+  --accent:#FFC800; --ink:#8F6000; --edge:#3B3622; --ring:#16130A; --grid:#DDD7BD;
+  --good:#12853A; --bad:#C8283F; --cool:#0F63B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+    --text:#F7F3DC; --muted:#A09A80;
+    --accent:#FFD60A; --ink:#FFD60A; --edge:#FFF0A0; --ring:#0E0E0C; --grid:#1B1A12;
+    --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+  --text:#F7F3DC; --muted:#A09A80;
+  --accent:#FFD60A; --ink:#FFD60A; --edge:#FFF0A0; --ring:#0E0E0C; --grid:#1B1A12;
+  --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0; background:var(--bg); color:var(--text); font-family:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.4; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+button{font:inherit; color:inherit}
+svg{display:block}
+.app{max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr); grid-template-areas:"h" "t" "e" "s" "p" "o"}
+header{grid-area:h; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.mark{flex:none; width:42px; height:42px; fill:var(--ink)}
+h1{font-size:18px; font-weight:600; margin:0; letter-spacing:.06em}
+.by{color:var(--muted); font-size:12.5px; margin-top:1px}
+.by b{color:var(--text); font-weight:600}
+.pill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:7px 12px; cursor:pointer; font-size:12.5px; color:var(--muted)}
+.tabs{grid-area:t; display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--panel2); padding:4px; border-radius:14px}
+.tabs button{border:0; background:transparent; color:var(--muted); padding:10px 12px; border-radius:11px; cursor:pointer; font-size:13.5px}
+.tabs button[aria-pressed=true]{background:var(--accent); color:#000; font-weight:600}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:14px; min-width:0}
+.card h2{font-size:14px; margin:0 0 10px; font-weight:600}
+.eqcard{grid-area:e; padding:16px}
+.tpl{color:var(--muted); font-size:12.5px; overflow-wrap:anywhere}
+.big{font-size:clamp(20px,5vw,30px); font-weight:600; letter-spacing:-.01em; margin:6px 0 2px; overflow-wrap:anywhere}
+.aside{display:block; font-size:12.5px; color:var(--muted); font-weight:400; margin-top:2px; letter-spacing:0}
+.note{min-height:18px; color:var(--ink); font-size:12.5px}
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 3px; line-height:1.2}
+.fr i{font-style:normal; padding:0 3px}
+.fr i:first-child{border-bottom:1.5px solid currentColor}
+.stagecard{grid-area:s; display:grid; gap:8px; min-width:0}
+.stage{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden; height:min(58vh,520px); min-height:330px}
+#cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab}
+.vtools{position:absolute; top:10px; right:10px; display:grid; gap:6px}
+.ib{width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid var(--line); background:color-mix(in srgb,var(--panel) 88%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer}
+.ib[aria-pressed=true]{border-color:var(--ink); color:var(--ink)}
+.ib:focus-visible,.pill:focus-visible,.tabs button:focus-visible,.chips button:focus-visible,.seg button:focus-visible,.switch:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.hint{color:var(--muted); font-size:12px; padding:0 4px}
+.panel{grid-area:p; display:grid; gap:12px; align-content:start; min-width:0}
+.hidden{display:none!important}
+.gt{font-size:12.5px; font-weight:600; margin:12px 0 4px}
+.gt:first-of-type{margin-top:0}
+.gt.a{color:var(--ink)} .gt.b{color:var(--cool)}
+.prm{display:grid; grid-template-columns:22px 1fr 76px; gap:8px; align-items:center}
+.prm label{color:var(--muted); font-size:12.5px}
+.prm input[type=number]{width:76px; text-align:right; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:5px 8px; font:inherit; font-size:13px}
+.prm input[type=number]:focus-visible{outline:2px solid var(--ink); outline-offset:1px}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:28px; background:transparent; margin:0; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:6px; background:linear-gradient(to right,var(--fill,var(--accent)) var(--p,50%),var(--panel2) var(--p,50%)); box-shadow:inset 0 0 0 1px var(--line)}
+input[type=range]::-moz-range-track{height:6px; border-radius:6px; background:var(--panel2); box-shadow:inset 0 0 0 1px var(--line)}
+input[type=range]::-moz-range-progress{height:6px; border-radius:6px; background:var(--fill,var(--accent))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--panel); border:3px solid var(--thumb,var(--ink)); margin-top:-8px; box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--panel); border:3px solid var(--thumb,var(--ink))}
+input[type=range]:focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:6px}
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; background:var(--panel2); padding:4px; border-radius:12px}
+.seg button{border:0; background:transparent; color:var(--muted); font-size:12.5px; padding:9px 4px; border-radius:9px; cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent); color:#000; font-weight:600}
+.chips{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+.chips button{border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:12px; padding:9px 4px; cursor:pointer; font-size:12.5px}
+.chips button[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:#000; font-weight:600}
+.switchrow{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 0}
+.switchrow small{display:block; color:var(--muted); font-size:11.5px}
+.switch{flex:none; position:relative; width:46px; height:28px; border-radius:20px; border:0; background:var(--panel2); box-shadow:inset 0 0 0 1px var(--line); cursor:pointer; padding:0; transition:background .2s}
+.switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--muted); transition:transform .2s, background .2s}
+.switch[aria-checked=true]{background:var(--accent); box-shadow:none}
+.switch[aria-checked=true]::after{transform:translateX(18px); background:#000}
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+.tile{background:var(--panel2); border-radius:14px; padding:10px 12px; min-width:0}
+.tile.w{grid-column:1 / -1}
+.tile span{display:block; font-size:11.5px; color:var(--muted)}
+.tile b{font-size:18px; font-weight:600; letter-spacing:-.01em}
+.tile small{font-size:12px; color:var(--muted); margin-left:3px}
+.res{padding:10px 0; border-top:1px solid var(--line)}
+.res:first-of-type{border-top:0; padding-top:0}
+.rl{color:var(--muted); font-size:12px}
+.rv{font-weight:600; font-size:15px; overflow-wrap:anywhere; margin:2px 0}
+.rf{color:var(--muted); font-size:12px; overflow-wrap:anywhere}
+footer{grid-area:o; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; padding:6px 2px 14px}
+footer b{color:var(--text); font-weight:600}
+@media (min-width:900px){
+  .app{padding:24px; grid-template-columns:minmax(0,1fr) 370px; grid-template-areas:"h h" "t t" "e p" "s p" "o o"; align-items:start}
+  .stage{height:min(62vh,580px)}
+  .panel{position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; padding-right:2px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 500 500" aria-hidden="true"><path d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"/></svg>
+      <div>
+        <h1>TOOLMENT</h1>
+        <div class="by">3D Line Segment, made by <b>Vinay Kuntal</b></div>
+      </div>
+    </div>
+    <button class="pill" id="themeBtn" aria-label="Change colour theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <span id="themeTxt">Dark</span>
+    </button>
+  </header>
+
+  <nav class="tabs" id="modes" aria-label="Mode">
+    <button data-m="seg" aria-pressed="true">Segment</button>
+    <button data-m="sec" aria-pressed="false">Section</button>
+  </nav>
+
+  <section class="card eqcard">
+    <div class="tpl" id="tpl"></div>
+    <div class="big" id="eq" aria-live="polite"></div>
+    <div class="note" id="note" aria-live="polite"></div>
+  </section>
+
+  <section class="stagecard">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D view of the line segment"></canvas>
+      <div class="vtools">
+        <button class="ib" id="zin" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ib" id="zout" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button class="ib" id="spin" aria-label="Auto rotate" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+        <button class="ib" id="zfit" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      </div>
+    </div>
+    <div class="hint">Drag to rotate. Pinch or scroll to zoom. Move the sliders to plot points A and B.</div>
+  </section>
+
+  <aside class="panel">
+    <section class="card"><h2>Plot two points</h2><div id="params"></div></section>
+
+    <section class="card hidden" id="secCard">
+      <h2>Section</h2>
+      <div class="seg" id="ext" role="group" aria-label="Type of division">
+        <button data-e="0">Internal</button><button data-e="1">External</button>
+      </div>
+      <div id="ratio" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card"><h2>Info</h2><div id="info"></div></section>
+
+    <section class="card">
+      <h2>Overlay</h2>
+      <div class="chips" id="ov" role="group" aria-label="Overlays, any combination">
+        <button data-o="box">Box</button><button data-o="xy">xy</button><button data-o="yz">yz</button><button data-o="xz">xz</button>
+      </div>
+      <div class="hint" style="margin:8px 0 6px">Turn on any mix. The box has AB as its diagonal. Each plane shows the shadow of AB as a rectangle.</div>
+      <div class="switchrow"><div id="l1">Labels<small>Names of A, B and P</small></div><button class="switch" role="switch" data-k="labels" aria-labelledby="l1"></button></div>
+      <div class="switchrow"><div id="l2">Label all points<small>Every corner and shadow point</small></div><button class="switch" role="switch" data-k="allPts" aria-labelledby="l2"></button></div>
+      <div class="switchrow"><div id="l3">Floor grid</div><button class="switch" role="switch" data-k="grid" aria-labelledby="l3"></button></div>
+    </section>
+  </aside>
+
+  <footer>
+    <div><b>TOOLMENT</b> 3D Line Segment, made by <b>Vinay Kuntal</b></div>
+    <div>Axes run from −6 to 6</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const DEG=180/Math.PI, LIM=6, DOT=[0.5,6.5];
+const S={theme:'dark',mode:'seg',ext:false,labels:true,allPts:false,grid:true,box:true,xy:false,yz:false,xz:false};
+try{ const d=JSON.parse(localStorage.getItem('tlm-seg-2')||'null'); if(d) Object.assign(S,d); }catch(e){}
+const save=()=>{ try{ localStorage.setItem('tlm-seg-2',JSON.stringify(S)); }catch(e){} };
+const P={Ax:0,Ay:0,Az:0,Bx:3,By:3,Bz:3};
+const Q={m:2,n:1};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const r2=v=>{ const x=Math.round(v*100)/100; return Object.is(x,-0)?0:x; };
+const fmt=v=>String(r2(v)).replace('-','−'), par=v=>v<0?'('+fmt(v)+')':fmt(v);
+const ptS=p=>'('+fmt(p[0])+', '+fmt(p[1])+', '+fmt(p[2])+')';
+const frac=(n,d)=>'<span class="fr"><i>'+n+'</i><i>'+d+'</i></span>';
+const A=()=>[P.Ax,P.Ay,P.Az], B=()=>[P.Bx,P.By,P.Bz];
+let dirty=true;
+
+/* ---------- inputs ---------- */
+const refs=[];
+function slider(box,o,k,label,mn,mx,st,fill,thumb,aria){
+  const row=document.createElement('div'); row.className='prm';
+  const lab=document.createElement('label'); lab.textContent=label; lab.htmlFor='p_'+k;
+  const rng=document.createElement('input'); rng.type='range'; rng.id='p_'+k; rng.min=mn; rng.max=mx; rng.step=st;
+  if(fill) rng.style.setProperty('--fill',fill); if(thumb) rng.style.setProperty('--thumb',thumb);
+  const num=document.createElement('input'); num.type='number'; num.step='any'; num.inputMode='decimal'; num.setAttribute('aria-label',aria);
+  rng.addEventListener('input',()=>{ o[k]=+rng.value; dirty=true; });
+  num.addEventListener('input',()=>{ const v=parseFloat(num.value); if(isFinite(v)){ o[k]=v; dirty=true; } });
+  row.append(lab,rng,num); box.appendChild(row); refs.push({o,k,rng,num,mn,mx});
+}
+[['A','Point A','a','var(--accent)','var(--ink)'],['B','Point B','b','var(--cool)','var(--cool)']].forEach(([n,t,cl,fill,thumb])=>{
+  const h=document.createElement('div'); h.className='gt '+cl; h.textContent=t; $('params').appendChild(h);
+  ['x','y','z'].forEach(ax=>slider($('params'),P,n+ax,ax,-LIM,LIM,0.5,fill,thumb,t+' '+ax));
+});
+slider($('ratio'),Q,'m','m',1,10,1,'var(--bad)','var(--bad)','Ratio m');
+slider($('ratio'),Q,'n','n',1,10,1,'var(--bad)','var(--bad)','Ratio n');
+function syncInputs(){
+  refs.forEach(({o,k,rng,num,mn,mx})=>{ const v=o[k]; if(document.activeElement!==num) num.value=String(r2(v)); rng.value=v; rng.style.setProperty('--p',(clamp((v-mn)/(mx-mn),0,1)*100)+'%'); });
+}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{ S.mode=b.dataset.m; save(); dirty=true; });
+document.querySelectorAll('#ext button').forEach(b=>b.onclick=()=>{ S.ext=b.dataset.e==='1'; save(); dirty=true; });
+document.querySelectorAll('#ov button').forEach(b=>b.onclick=()=>{ S[b.dataset.o]=!S[b.dataset.o]; save(); dirty=true; });
+document.querySelectorAll('.switch[data-k]').forEach(b=>b.onclick=()=>{ S[b.dataset.k]=!S[b.dataset.k]; save(); dirty=true; });
+
+/* ---------- maths ---------- */
+function section(a,b){
+  const m=Q.m,n=Q.n; let t;
+  if(!S.ext) t=m/(m+n); else if(m!==n) t=m/(m-n); else return null;
+  return {t,p:add(a,mul(sub(b,a),t))};
+}
+function info(){
+  const a=A(), b=B(), d=sub(b,a), ab=d.map(Math.abs), L=Math.hypot(d[0],d[1],d[2]);
+  const tile=(l,v,u,w)=>'<div class="tile'+(w?' w':'')+'"><span>'+l+'</span><b>'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>';
+  let t=tile('Modulus |AB|',fmt(L),'units',true)+tile('x length',fmt(ab[0]),'')+tile('y length',fmt(ab[1]),'')+tile('z length',fmt(ab[2]),'')+tile('Volume of box',fmt(ab[0]*ab[1]*ab[2]),'cubic units');
+  if(S.xy) t+=tile('xy rectangle area',fmt(ab[0]*ab[1]),'');
+  if(S.yz) t+=tile('yz rectangle area',fmt(ab[1]*ab[2]),'');
+  if(S.xz) t+=tile('xz rectangle area',fmt(ab[0]*ab[2]),'');
+  const sqs=[0,1,2].map(i=>'('+fmt(b[i])+' − '+par(a[i])+')²').join(' + ');
+  let rows='<div class="res"><div class="rl">Modulus working</div><div class="rf">|AB| = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²)</div><div class="rf">|AB| = √('+sqs+') = √'+fmt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])+'</div></div>';
+  if(S.mode==='sec'){
+    const sc=section(a,b), m=Q.m, n=Q.n, ex=S.ext;
+    const comps=[0,1,2].map(i=>frac(m+'('+fmt(b[i])+') '+(ex?'−':'+')+' '+n+'('+fmt(a[i])+')',ex?m+' − '+n:m+' + '+n)).join(', ');
+    rows+='<div class="res"><div class="rl">Section point P, '+(ex?'external':'internal')+' division, m : n = '+m+' : '+n+'</div>'
+      +'<div class="rv">'+(sc?'P = '+ptS(sc.p):'Not defined when m = n')+'</div>'
+      +'<div class="rf">'+(ex?'P = ((mx₂ − nx₁)/(m − n), (my₂ − ny₁)/(m − n), (mz₂ − nz₁)/(m − n))':'P = ((mx₂ + nx₁)/(m + n), (my₂ + ny₁)/(m + n), (mz₂ + nz₁)/(m + n))')+'</div>'
+      +(sc?'<div class="rf">P = ('+comps+')</div>':'')+'</div>';
+    if(sc){ const AP=Math.abs(sc.t)*L, PB=Math.abs(1-sc.t)*L;
+      rows+='<div class="res"><div class="rl">Check the ratio</div><div class="rv">AP : PB = '+fmt(AP)+' : '+fmt(PB)+'</div><div class="rf">This matches m : n = '+m+' : '+n+'</div></div>'; }
+  }
+  return t.length?'<div class="tiles">'+t+'</div>'+rows:rows;
+}
+function header(){
+  const a=A(), b=B(), L=Math.hypot(...sub(b,a));
+  if(S.mode==='seg'){
+    $('tpl').textContent='|AB| = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²)';
+    $('eq').innerHTML='|AB| = '+fmt(L)+' units<span class="aside">A'+ptS(a)+' to B'+ptS(b)+'</span>';
+    $('note').textContent='';
+  } else {
+    const sc=section(a,b);
+    $('tpl').textContent=S.ext?'P = ((mx₂ − nx₁)/(m − n), (my₂ − ny₁)/(m − n), (mz₂ − nz₁)/(m − n))':'P = ((mx₂ + nx₁)/(m + n), (my₂ + ny₁)/(m + n), (mz₂ + nz₁)/(m + n))';
+    $('eq').innerHTML=sc?'P = '+ptS(sc.p)+'<span class="aside">divides AB '+(S.ext?'externally':'internally')+' in the ratio '+Q.m+' : '+Q.n+'</span>':'<span style="color:var(--muted)">Not defined when m = n</span>';
+    $('note').textContent=!sc?'External division needs m and n to be different.':(sc.p.some(v=>Math.abs(v)>LIM)?'P lies outside the −6 to 6 view.':'');
+  }
+}
+
+/* ---------- theme ---------- */
+const K={};
+function readColors(){ const cs=getComputedStyle(document.documentElement); ['--text','--muted','--grid','--accent','--ink','--edge','--ring','--panel','--good','--bad','--cool'].forEach(k=>K[k]=cs.getPropertyValue(k).trim()); }
+function applyTheme(){ if(S.theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',S.theme); readColors(); }
+$('themeBtn').onclick=()=>{ S.theme={dark:'light',light:'auto',auto:'dark'}[S.theme]; applyTheme(); save(); dirty=true; };
+const mq=window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',readColors);
+
+/* ---------- camera ---------- */
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage');
+let W=0,H=0,dpr=1,cam={yaw:40/DEG,pitch:25/DEG,s:20},auto=false,touched=false;
+function fit(){ cam.s=Math.max(8,Math.min(W,H)/(2*LIM*1.45)); cam.yaw=40/DEG; cam.pitch=25/DEG; touched=false; }
+new ResizeObserver(()=>{ const r=stage.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2); W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(!touched) fit(); }).observe(stage);
+$('zin').onclick=()=>{ cam.s=clamp(cam.s*1.25,6,120); touched=true; };
+$('zout').onclick=()=>{ cam.s=clamp(cam.s*0.8,6,120); touched=true; };
+$('zfit').onclick=fit;
+$('spin').onclick=()=>{ auto=!auto; $('spin').setAttribute('aria-pressed',auto); };
+const ptrs=new Map(); let pinch=null;
+cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); cv.style.cursor='grabbing'; if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:cam.s}; } });
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId); if(!p) return;
+  if(ptrs.size===2&&pinch){ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); const [a,b]=[...ptrs.values()]; cam.s=clamp(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,6,120); touched=true; return; }
+  cam.yaw-=(e.clientX-p.x)*0.009; cam.pitch=clamp(cam.pitch+(e.clientY-p.y)*0.009,-1.5,1.5); touched=true; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+});
+const endP=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(!ptrs.size) cv.style.cursor='grab'; };
+cv.addEventListener('pointerup',endP); cv.addEventListener('pointercancel',endP);
+cv.addEventListener('wheel',e=>{ e.preventDefault(); cam.s=clamp(cam.s*Math.exp(-e.deltaY*0.0016),6,120); touched=true; },{passive:false});
+
+/* ---------- drawing ---------- */
+function draw(){
+  if(!W||!H) return;
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  const br=[-sy,cy,0], bu=[-sp*cy,-sp*sy,cp], bc=[cp*cy,cp*sy,sp];
+  const pj=p=>({x:W/2+dot(p,br)*cam.s,y:H/2-dot(p,bu)*cam.s,d:dot(p,bc)});
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const halo=(t,x,y,c,al)=>{ ctx.textAlign=al||'left'; ctx.textBaseline='middle'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=K['--panel']; ctx.strokeText(t,x,y); ctx.fillStyle=c; ctx.fillText(t,x,y); };
+  const ln=(a,b,c,w,dash,al)=>{ const p=pj(a),q=pj(b); ctx.globalAlpha=al===undefined?1:al; ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap='round'; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; };
+  const quad=(pts,c,al)=>{ const q=pts.map(pj); ctx.beginPath(); q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.globalAlpha=al; ctx.fillStyle=c; ctx.fill(); ctx.globalAlpha=.95; ctx.strokeStyle=c; ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.setLineDash(DOT); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; };
+  if(S.grid) for(let v=-LIM;v<=LIM;v+=2){ ln([v,-LIM,0],[v,LIM,0],K['--grid'],1.2); ln([-LIM,v,0],[LIM,v,0],K['--grid'],1.2); }
+  const AX=[[1,0,0],[0,1,0],[0,0,1]], AC=['--bad','--good','--cool'], AL=['x','y','z'];
+  for(let i=0;i<3;i++){
+    ln(mul(AX[i],-LIM),[0,0,0],K[AC[i]],1.4,[4,4],.55); ln([0,0,0],mul(AX[i],LIM),K[AC[i]],2);
+    ln(mul(AX[i],LIM),mul(AX[i],LIM+.55),K[AC[i]],2);
+    const t=pj(mul(AX[i],LIM+.9)); ctx.font='600 13px Sora, system-ui, sans-serif'; halo(AL[i],t.x,t.y,K[AC[i]],'center');
+    if(cam.s>=11){ ctx.font='10px Sora, system-ui, sans-serif'; for(const v of [-6,-4,-2,2,4,6]){ const q=pj(mul(AX[i],v)); halo(String(v).replace('-','−'),q.x+(i===2?-9:0),q.y+(i===2?0:11),K['--muted'],'center'); } }
+  }
+  const a=A(), b=B(), sc=S.mode==='sec'?section(a,b):null;
+  const lo=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.min(a[2],b[2])], hi=[Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.max(a[2],b[2])];
+  const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2];
+  const pts=new Map(), key=p=>p.map(v=>Math.round(v*1000)).join(',');
+  const addPt=(p,name,color,r,main)=>{ const k=key(p), e=pts.get(k); if(e){ if(main){ e.name=name; e.color=color; e.r=r; e.main=true; } } else pts.set(k,{p,name,color,r,main}); };
+  const sideLabels=[]; ctx.font='600 11px Sora, system-ui, sans-serif';
+
+  if(S.box){
+    const c=(i,j,k)=>[i?hi[0]:lo[0],j?hi[1]:lo[1],k?hi[2]:lo[2]];
+    const faces=[]; for(const s of [0,1]){ faces.push([c(s,0,0),c(s,1,0),c(s,1,1),c(s,0,1)],[c(0,s,0),c(1,s,0),c(1,s,1),c(0,s,1)],[c(0,0,s),c(1,0,s),c(1,1,s),c(0,1,s)]); }
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+pj(p).d,0)/4})).sort((x,y)=>x.d-y.d).forEach(({f})=>{ const q=f.map(pj); ctx.beginPath(); q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.globalAlpha=.06; ctx.fillStyle=K['--edge']; ctx.fill(); ctx.globalAlpha=1; });
+    for(let i=0;i<2;i++) for(let j=0;j<2;j++){ ln(c(0,i,j),c(1,i,j),K['--edge'],2,DOT,.9); ln(c(i,0,j),c(i,1,j),K['--edge'],2,DOT,.9); ln(c(i,j,0),c(i,j,1),K['--edge'],2,DOT,.9); }
+    const s1=[b[0],a[1],a[2]], s2=[b[0],b[1],a[2]];
+    ln(a,s1,K['--bad'],3.2,DOT); ln(s1,s2,K['--good'],3.2,DOT); ln(s2,b,K['--cool'],3.2,DOT);
+    const dd=sub(b,a);
+    if(S.labels){ if(Math.abs(dd[0])>1e-9) sideLabels.push([mid(a,s1),'Δx = '+fmt(dd[0]),K['--bad']]); if(Math.abs(dd[1])>1e-9) sideLabels.push([mid(s1,s2),'Δy = '+fmt(dd[1]),K['--good']]); if(Math.abs(dd[2])>1e-9) sideLabels.push([mid(s2,b),'Δz = '+fmt(dd[2]),K['--cool']]); }
+    if(S.allPts) for(let i=0;i<2;i++) for(let j=0;j<2;j++) for(let k=0;k<2;k++) addPt(c(i,j,k),null,K['--edge'],3.2,false);
+  }
+  [['xy',0,1,'--ink'],['yz',1,2,'--good'],['xz',0,2,'--cool']].forEach(([n,i,j,cc])=>{
+    if(!S[n]) return;
+    const k=3-i-j, mk=(u,v)=>{ const p=[0,0,0]; p[i]=u; p[j]=v; return p; };
+    const a2=mk(a[i],a[j]), b2=mk(b[i],b[j]), c1=mk(b[i],a[j]), c2=mk(a[i],b[j]), col=K[cc];
+    quad([a2,c1,b2,c2],col,.13);
+    ln(a,a2,col,1.8,DOT,.9); ln(b,b2,col,1.8,DOT,.9); ln(a2,b2,col,1.8,DOT,.9);
+    if(S.allPts){ [a2,b2,c1,c2].forEach(p=>addPt(p,null,col,3.2,false)); }
+  });
+  // segment, and the extension for an external section
+  if(sc&&S.ext){ ln(sc.p,a,K['--muted'],1.8,DOT); ln(sc.p,b,K['--muted'],1.8,DOT); }
+  ln(a,b,K['--ring'],4.4); ln(a,b,K['--accent'],2.6);
+  addPt(a,'A',K['--accent'],7,true); addPt(b,'B',K['--cool'],7,true);
+  if(sc) addPt(sc.p,'P',K['--bad'],7,true);
+  const list=[...pts.values()].sort((x,y)=>pj(x.p).d-pj(y.p).d), labels=[];
+  list.forEach(e=>{
+    const q=pj(e.p);
+    ctx.globalAlpha=.28; ctx.fillStyle=e.color; ctx.beginPath(); ctx.arc(q.x,q.y,e.r+4,0,7); ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle=e.color; ctx.beginPath(); ctx.arc(q.x,q.y,e.r,0,7); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=K['--ring']; ctx.stroke();
+    if(e.main&&(S.labels||S.allPts)) labels.push([q.x+e.r+5,q.y-e.r-4,e.name+ptS(e.p),K['--text'],600,11]);
+    else if(!e.main&&S.allPts) labels.push([q.x+6,q.y-7,ptS(e.p),K['--muted'],500,10]);
+  });
+  sideLabels.forEach(l=>{ const q=pj(l[0]); ctx.font='600 11px Sora, system-ui, sans-serif'; halo(l[1],q.x,q.y,l[2],'center'); });
+  labels.forEach(l=>{ ctx.font=l[4]+' '+l[5]+'px Sora, system-ui, sans-serif'; halo(l[2],l[0],l[1],l[3],'left'); });
+}
+function refresh(){
+  syncInputs(); header(); $('info').innerHTML=info();
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  document.querySelectorAll('#ext button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e==='1')===S.ext));
+  document.querySelectorAll('#ov button').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.o]));
+  document.querySelectorAll('.switch[data-k]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));
+  $('secCard').classList.toggle('hidden',S.mode!=='sec');
+  $('themeTxt').textContent=S.theme[0].toUpperCase()+S.theme.slice(1);
+}
+let lastT=performance.now();
+function loop(now){ const dt=Math.min((now-lastT)/1000,.05); lastT=now; if(auto&&!ptrs.size) cam.yaw+=dt*.45; if(dirty){ refresh(); dirty=false; } draw(); requestAnimationFrame(loop); }
+applyTheme(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

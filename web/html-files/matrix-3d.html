@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+        />
+        <title>TOOLMENT · 3D Engine Surface Plotter</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #05070a;
+                --panel: rgba(8, 11, 17, 0.92);
+                --panel-border: rgba(56, 189, 248, 0.3);
+                --text: #f5f7fc;
+                --muted: #6e7d99;
+                --accent: #38bdf8;
+                --accent-glow: rgba(56, 189, 248, 0.4);
+                --danger: #f43f5e;
+                --success: #4ade80;
+                color-scheme: dark;
+                --safe-top: env(safe-area-inset-top, 0px);
+                --safe-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            body {
+                background-color: var(--bg);
+                color: var(--text);
+                font-family: "Inter", system-ui, sans-serif;
+                overflow: hidden;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+            }
+
+            /* --- CANVAS AREA --- */
+            #canvas-container {
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                touch-action: none;
+            }
+
+            /* --- ENGINE HUD --- */
+            .engine-hud {
+                position: absolute;
+                top: calc(70px + var(--safe-top));
+                left: 20px;
+                z-index: 10;
+                pointer-events: none;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--accent);
+                line-height: 1.6;
+                text-shadow: 0 0 5px var(--accent-glow);
+                background: rgba(0, 0, 0, 0.4);
+                padding: 10px 14px;
+                border-left: 2px solid var(--accent);
+                border-radius: 4px;
+                backdrop-filter: blur(4px);
+            }
+            .engine-hud span {
+                color: var(--text);
+                font-weight: 700;
+            }
+
+            /* --- TOP BAR --- */
+            .top-bar {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: calc(60px + var(--safe-top));
+                padding: var(--safe-top) 20px 0 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                z-index: 20;
+                pointer-events: none;
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 800;
+                font-size: 14px;
+                letter-spacing: 0.1em;
+                color: var(--text);
+                pointer-events: auto;
+                background: rgba(0, 0, 0, 0.6);
+                padding: 8px 16px;
+                border-radius: 99px;
+                backdrop-filter: blur(10px);
+                border: 1px solid var(--panel-border);
+                box-shadow: 0 0 15px rgba(56, 189, 248, 0.1);
+            }
+            .brand svg {
+                width: 18px;
+                height: 18px;
+                fill: var(--accent);
+            }
+
+            .top-actions {
+                display: flex;
+                gap: 10px;
+                pointer-events: auto;
+            }
+
+            .icon-btn {
+                background: rgba(0, 0, 0, 0.6);
+                border: 1px solid var(--panel-border);
+                color: var(--text);
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                backdrop-filter: blur(10px);
+                transition: all 0.2s;
+            }
+            .icon-btn:hover,
+            .icon-btn.active {
+                background: var(--accent);
+                color: #000;
+                border-color: var(--accent);
+                box-shadow: 0 0 15px var(--accent-glow);
+            }
+            .icon-btn svg {
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+            }
+
+            /* --- CONTROLS PANEL --- */
+            .controls-panel {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                max-height: 85vh;
+                background: var(--panel);
+                border-top: 1px solid var(--panel-border);
+                border-radius: 24px 24px 0 0;
+                z-index: 30;
+                display: flex;
+                flex-direction: column;
+                transform: translateY(100%);
+                transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+                backdrop-filter: blur(20px);
+                padding-bottom: var(--safe-bottom);
+                box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8);
+            }
+
+            .controls-panel.open {
+                transform: translateY(0);
+            }
+            .controls-panel.dragging {
+                transition: none;
+            }
+
+            .drag-handle {
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: grab;
+                touch-action: none;
+            }
+            .drag-handle:active {
+                cursor: grabbing;
+            }
+            .drag-handle::after {
+                content: "";
+                width: 50px;
+                height: 5px;
+                background: var(--muted);
+                border-radius: 3px;
+                transition: background 0.2s;
+            }
+            .drag-handle:hover::after {
+                background: var(--accent);
+            }
+
+            .panel-content {
+                padding: 0 20px 20px 20px;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .panel-content::-webkit-scrollbar {
+                width: 4px;
+            }
+            .panel-content::-webkit-scrollbar-thumb {
+                background: var(--panel-border);
+                border-radius: 2px;
+            }
+
+            @media (min-width: 900px) {
+                .controls-panel {
+                    top: 80px;
+                    bottom: 20px;
+                    left: 20px;
+                    right: auto;
+                    width: 400px;
+                    max-height: none;
+                    border-radius: 16px;
+                    border: 1px solid var(--panel-border);
+                    transform: translateX(0);
+                    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+                }
+                .controls-panel:not(.open) {
+                    transform: translateX(-120%);
+                }
+                .drag-handle {
+                    display: none;
+                }
+                .engine-hud {
+                    top: 20px;
+                    left: 440px;
+                } /* Move HUD right of panel on desktop */
+            }
+
+            /* --- FORM ELEMENTS --- */
+            .section {
+                margin-bottom: 24px;
+            }
+            .section-title {
+                font-size: 11px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--muted);
+                margin-bottom: 12px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .eq-input {
+                width: 100%;
+                background: #000;
+                border: 1px solid var(--panel-border);
+                color: var(--accent);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 18px;
+                font-weight: 700;
+                padding: 14px;
+                border-radius: 10px;
+                outline: none;
+                transition: all 0.2s;
+                box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+            }
+            .eq-input:focus {
+                border-color: var(--accent);
+                box-shadow:
+                    0 0 15px var(--accent-glow),
+                    inset 0 0 10px rgba(0, 0, 0, 0.8);
+            }
+            .eq-input.error {
+                border-color: var(--danger);
+                color: var(--danger);
+                box-shadow: 0 0 15px rgba(244, 63, 94, 0.3);
+            }
+
+            .slider-group {
+                margin-bottom: 16px;
+            }
+            .slider-group label {
+                display: flex;
+                justify-content: space-between;
+                font-size: 13px;
+                color: var(--muted);
+                margin-bottom: 8px;
+                font-weight: 500;
+            }
+            .slider-group span {
+                color: var(--text);
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 700;
+            }
+
+            input[type="range"] {
+                -webkit-appearance: none;
+                width: 100%;
+                height: 6px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 4px;
+                outline: none;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--accent);
+                cursor: pointer;
+                box-shadow: 0 0 10px var(--accent-glow);
+                border: 2px solid #fff;
+                transition: transform 0.1s;
+            }
+            input[type="range"]::-webkit-slider-thumb:hover {
+                transform: scale(1.2);
+            }
+
+            .btn-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .btn {
+                background: rgba(56, 189, 248, 0.08);
+                border: 1px solid var(--panel-border);
+                color: var(--text);
+                font-size: 13px;
+                font-weight: 600;
+                padding: 12px;
+                border-radius: 10px;
+                cursor: pointer;
+                transition: all 0.2s;
+                text-align: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+            .btn:hover {
+                background: rgba(56, 189, 248, 0.2);
+                border-color: var(--accent);
+            }
+            .btn.active {
+                background: var(--accent);
+                color: #000;
+                border-color: var(--accent);
+                box-shadow: 0 0 15px var(--accent-glow);
+            }
+            .btn svg {
+                width: 16px;
+                height: 16px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+            }
+
+            .theme-dots {
+                display: flex;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            .theme-dot {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                cursor: pointer;
+                border: 2px solid transparent;
+                transition: all 0.2s;
+            }
+            .theme-dot:hover {
+                transform: scale(1.1);
+            }
+            .theme-dot.active {
+                border-color: #fff;
+                box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+                transform: scale(1.1);
+            }
+
+            /* Floating Axes Legend */
+            .axes-legend {
+                position: absolute;
+                bottom: 20px;
+                right: 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                pointer-events: none;
+                z-index: 5;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                font-weight: 700;
+            }
+            .axes-legend div {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: rgba(0, 0, 0, 0.6);
+                padding: 6px 10px;
+                border-radius: 6px;
+                backdrop-filter: blur(4px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .axes-legend .dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="canvas-container"></div>
+
+        <div class="engine-hud">
+            FPS: <span id="hud-fps">60</span><br />
+            TRIS: <span id="hud-tris">0</span><br />
+            POS: <span id="hud-pos">0,0,0</span>
+        </div>
+
+        <div class="top-bar">
+            <div class="brand">
+                <svg viewBox="0 0 500 500">
+                    <path
+                        d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                    />
+                </svg>
+                TOOLMENT 3D
+            </div>
+            <div class="top-actions">
+                <button
+                    class="icon-btn"
+                    id="btnWireframe"
+                    title="Toggle Wireframe"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                        />
+                    </svg>
+                </button>
+                <button class="icon-btn" id="btnTopView" title="Top-Down View">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" />
+                    </svg>
+                </button>
+                <button class="icon-btn" id="btnFullscreen" title="Fullscreen">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+                        />
+                    </svg>
+                </button>
+                <button
+                    class="icon-btn"
+                    id="btnToggleUI"
+                    title="Toggle Controls"
+                    style="display: none"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="axes-legend">
+            <div><span class="dot" style="background: #f43f5e"></span> X</div>
+            <div><span class="dot" style="background: #4ade80"></span> Y</div>
+            <div><span class="dot" style="background: #38bdf8"></span> Z</div>
+        </div>
+
+        <div class="controls-panel open" id="controlsPanel">
+            <div class="drag-handle" id="dragHandle"></div>
+            <div class="panel-content">
+                <div class="section">
+                    <div class="section-title">Function z = f(x, y, t)</div>
+                    <input
+                        type="text"
+                        class="eq-input"
+                        id="eqInput"
+                        value="sin(sqrt(x^2 + z^2) - t) * 2"
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+                    <div
+                        style="
+                            font-size: 11px;
+                            color: var(--muted);
+                            margin-top: 8px;
+                            font-family: &quot;JetBrains Mono&quot;, monospace;
+                        "
+                        id="eqHint"
+                    >
+                        Variables: x, z, and <b>t</b> (time).
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Engine Controls</div>
+                    <div class="btn-grid">
+                        <button class="btn active" id="btnAnimate">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="6" y="4" width="4" height="16" />
+                                <rect x="14" y="4" width="4" height="16" />
+                            </svg>
+                            Pause Motion
+                        </button>
+                        <button class="btn" id="btnAutoRotate">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M23 4v6h-6M1 20v-6h6" />
+                                <path
+                                    d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+                                />
+                            </svg>
+                            Auto-Rotate
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Grid Parameters</div>
+                    <div class="slider-group">
+                        <label
+                            >Domain Range
+                            <span id="rangeVal">-5 to 5</span></label
+                        >
+                        <input
+                            type="range"
+                            id="rangeSlider"
+                            min="2"
+                            max="20"
+                            step="1"
+                            value="5"
+                        />
+                    </div>
+                    <div class="slider-group">
+                        <label>Resolution <span id="resVal">64x64</span></label>
+                        <input
+                            type="range"
+                            id="resSlider"
+                            min="16"
+                            max="128"
+                            step="16"
+                            value="64"
+                        />
+                    </div>
+                    <div class="slider-group">
+                        <label
+                            >Height Scale <span id="scaleVal">1.0x</span></label
+                        >
+                        <input
+                            type="range"
+                            id="scaleSlider"
+                            min="0.2"
+                            max="3"
+                            step="0.1"
+                            value="1"
+                        />
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Material Theme</div>
+                    <div class="theme-dots">
+                        <div
+                            class="theme-dot active"
+                            data-theme="cyber"
+                            style="
+                                background: linear-gradient(
+                                    135deg,
+                                    #38bdf8,
+                                    #f472b6
+                                );
+                            "
+                        ></div>
+                        <div
+                            class="theme-dot"
+                            data-theme="fire"
+                            style="
+                                background: linear-gradient(
+                                    135deg,
+                                    #ef4444,
+                                    #facc15
+                                );
+                            "
+                        ></div>
+                        <div
+                            class="theme-dot"
+                            data-theme="matrix"
+                            style="
+                                background: linear-gradient(
+                                    135deg,
+                                    #052e16,
+                                    #4ade80
+                                );
+                            "
+                        ></div>
+                        <div
+                            class="theme-dot"
+                            data-theme="mono"
+                            style="
+                                background: linear-gradient(135deg, #444, #fff);
+                            "
+                        ></div>
+                    </div>
+                </div>
+
+                <div class="section" style="margin-bottom: 0">
+                    <div class="section-title">Complex Presets</div>
+                    <div class="btn-grid">
+                        <button
+                            class="preset-btn btn"
+                            onclick="setPreset('sin(sqrt(x^2 + z^2) - t) * 2')"
+                        >
+                            Pond Ripple
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="
+                                setPreset(
+                                    'sin(sqrt(x^2 + z^2) * 2 - t * 5) / (sqrt(x^2 + z^2) + 0.5)',
+                                )
+                            "
+                        >
+                            Sonic Boom
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="
+                                setPreset('exp(-(x^2 + z^2) / 4) * sin(t) * 4')
+                            "
+                        >
+                            Pulse Dome
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="setPreset('sin(x - t) * cos(z + t) * 2')"
+                        >
+                            Cross Wave
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="setPreset('atan(x / z) * 3')"
+                        >
+                            Twisted Plane
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="setPreset('sin(x) * sin(z) * 5')"
+                        >
+                            Egg Crate
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="setPreset('x^2 - z^2')"
+                        >
+                            Saddle
+                        </button>
+                        <button
+                            class="preset-btn btn"
+                            onclick="setPreset('sqrt(x^2 + z^2)')"
+                        >
+                            Cone
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                }
+            }
+        </script>
+
+        <script type="module">
+            import * as THREE from "three";
+            import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+            // --- UI Elements ---
+            const eqInput = document.getElementById("eqInput");
+            const eqHint = document.getElementById("eqHint");
+            const rangeSlider = document.getElementById("rangeSlider");
+            const resSlider = document.getElementById("resSlider");
+            const scaleSlider = document.getElementById("scaleSlider");
+            const rangeVal = document.getElementById("rangeVal");
+            const resVal = document.getElementById("resVal");
+            const scaleVal = document.getElementById("scaleVal");
+            const btnAnimate = document.getElementById("btnAnimate");
+            const btnAutoRotate = document.getElementById("btnAutoRotate");
+            const btnTopView = document.getElementById("btnTopView");
+            const btnFullscreen = document.getElementById("btnFullscreen");
+            const btnToggleUI = document.getElementById("btnToggleUI");
+            const btnWireframe = document.getElementById("btnWireframe");
+            const controlsPanel = document.getElementById("controlsPanel");
+            const dragHandle = document.getElementById("dragHandle");
+            const canvasContainer = document.getElementById("canvas-container");
+            const hudFps = document.getElementById("hud-fps");
+            const hudTris = document.getElementById("hud-tris");
+            const hudPos = document.getElementById("hud-pos");
+
+            // --- Three.js Setup ---
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x05070a);
+            // Reduced fog for massive range
+            scene.fog = new THREE.FogExp2(0x05070a, 0.005);
+
+            const camera = new THREE.PerspectiveCamera(
+                45,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000,
+            );
+            camera.position.set(15, 20, 25);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            canvasContainer.appendChild(renderer.domElement);
+
+            // Controls
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 5;
+            controls.maxDistance = 150; // Allow zooming way out for range 20
+            controls.autoRotateSpeed = 1.5;
+
+            // --- Lighting ---
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            dirLight.position.set(15, 30, 15);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 100;
+            dirLight.shadow.camera.left = -30;
+            dirLight.shadow.camera.right = 30;
+            dirLight.shadow.camera.top = 30;
+            dirLight.shadow.camera.bottom = -30;
+            scene.add(dirLight);
+
+            const pointLight = new THREE.PointLight(0x38bdf8, 2, 100);
+            pointLight.position.set(-15, -15, -15);
+            scene.add(pointLight);
+
+            // --- Deep Space Starfield (Engine Feel) ---
+            const starGeo = new THREE.BufferGeometry();
+            const starCount = 1000;
+            const starPositions = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount * 3; i += 3) {
+                starPositions[i] = (Math.random() - 0.5) * 400;
+                starPositions[i + 1] = (Math.random() - 0.5) * 400;
+                starPositions[i + 2] = (Math.random() - 0.5) * 400;
+            }
+            starGeo.setAttribute(
+                "position",
+                new THREE.BufferAttribute(starPositions, 3),
+            );
+            const starMat = new THREE.PointsMaterial({
+                color: 0x38bdf8,
+                size: 0.5,
+                transparent: true,
+                opacity: 0.6,
+            });
+            const stars = new THREE.Points(starGeo, starMat);
+            scene.add(stars);
+
+            // --- Grid ---
+            let gridHelper = new THREE.GridHelper(40, 40, 0x38bdf8, 0x1a1a1a);
+            gridHelper.position.y = -5;
+            scene.add(gridHelper);
+
+            // --- State ---
+            let mathFn = null;
+            let currentMesh = null;
+            let domainRange = 5;
+            let resolution = 64;
+            let vScale = 1;
+            let isAnimating = true;
+            let isWireframe = false;
+            let time = 0;
+            let currentTheme = "cyber";
+            let fpsTimer = 0,
+                frames = 0;
+
+            const themes = {
+                cyber: { low: 0x38bdf8, high: 0xf472b6 },
+                fire: { low: 0xef4444, high: 0xfacc15 },
+                matrix: { low: 0x052e16, high: 0x4ade80 },
+                mono: { low: 0x444444, high: 0xffffff },
+            };
+
+            // --- Math Parser ---
+            function compileFn(expr) {
+                try {
+                    let e = expr
+                        .toLowerCase()
+                        .replace(/sin/g, "Math.sin")
+                        .replace(/cos/g, "Math.cos")
+                        .replace(/tan/g, "Math.tan")
+                        .replace(/sqrt/g, "Math.sqrt")
+                        .replace(/abs/g, "Math.abs")
+                        .replace(/exp/g, "Math.exp")
+                        .replace(/log/g, "Math.log")
+                        .replace(/pi/g, "Math.PI")
+                        .replace(/\^/g, "**");
+
+                    const fn = new Function("x", "z", "t", `return (${e});`);
+                    const test = fn(1, 1, 0);
+                    if (typeof test !== "number" || isNaN(test))
+                        throw new Error("NaN");
+                    return fn;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            // --- Geometry Generation ---
+            let geomSegments = 0;
+            let geometry = null;
+
+            function rebuildGeometry() {
+                if (!mathFn) return;
+
+                if (currentMesh) {
+                    scene.remove(currentMesh);
+                    currentMesh.geometry.dispose();
+                    currentMesh.material.dispose();
+                }
+
+                // Adjust grid helper size based on domain
+                scene.remove(gridHelper);
+                gridHelper = new THREE.GridHelper(
+                    domainRange * 4,
+                    domainRange * 2,
+                    0x38bdf8,
+                    0x1a1a1a,
+                );
+                gridHelper.position.y = -5;
+                scene.add(gridHelper);
+
+                geomSegments = resolution;
+                geometry = new THREE.BufferGeometry();
+
+                const verticesCount = (geomSegments + 1) * (geomSegments + 1);
+                const positions = new Float32Array(verticesCount * 3);
+                const colors = new Float32Array(verticesCount * 3);
+                const indices = [];
+
+                for (let i = 0; i < geomSegments; i++) {
+                    for (let j = 0; j < geomSegments; j++) {
+                        const a = i * (geomSegments + 1) + j;
+                        const b = a + 1;
+                        const c = a + (geomSegments + 1);
+                        const d = c + 1;
+                        indices.push(a, b, d);
+                        indices.push(a, d, c);
+                    }
+                }
+
+                geometry.setAttribute(
+                    "position",
+                    new THREE.BufferAttribute(positions, 3),
+                );
+                geometry.setAttribute(
+                    "color",
+                    new THREE.BufferAttribute(colors, 3),
+                );
+                geometry.setIndex(indices);
+
+                // Material logic
+                const material = isWireframe
+                    ? new THREE.MeshBasicMaterial({
+                          color: 0x38bdf8,
+                          wireframe: true,
+                          transparent: true,
+                          opacity: 0.3,
+                      })
+                    : new THREE.MeshPhongMaterial({
+                          vertexColors: true,
+                          side: THREE.DoubleSide,
+                          shininess: 60,
+                          flatShading: false,
+                          transparent: true,
+                          opacity: 0.95,
+                      });
+
+                currentMesh = new THREE.Mesh(geometry, material);
+                currentMesh.castShadow = !isWireframe;
+                currentMesh.receiveShadow = !isWireframe;
+                scene.add(currentMesh);
+
+                // Update HUD Tri count
+                hudTris.textContent = indices.length / 3;
+
+                updateGeometryData();
+            }
+
+            function updateGeometryData() {
+                if (!currentMesh || !mathFn) return;
+
+                const step = (domainRange * 2) / geomSegments;
+                const posAttr = currentMesh.geometry.attributes.position;
+                const colAttr = currentMesh.geometry.attributes.color;
+
+                const positions = posAttr.array;
+                const colors = colAttr.array;
+
+                let localMin = Infinity,
+                    localMax = -Infinity;
+                let idx = 0;
+
+                for (let i = 0; i <= geomSegments; i++) {
+                    const x = -domainRange + i * step;
+                    for (let j = 0; j <= geomSegments; j++) {
+                        const z = -domainRange + j * step;
+                        let y = mathFn(x, z, time);
+
+                        if (!isFinite(y)) y = 0;
+                        y = Math.max(-50, Math.min(50, y)); // Clamp for massive domain
+
+                        if (y < localMin) localMin = y;
+                        if (y > localMax) localMax = y;
+
+                        positions[idx] = x;
+                        positions[idx + 1] = y * vScale * 0.5;
+                        positions[idx + 2] = z;
+                        idx += 3;
+                    }
+                }
+
+                if (localMax - localMin < 0.1) {
+                    localMin -= 1;
+                    localMax += 1;
+                }
+
+                if (!isWireframe) {
+                    const colorLow = new THREE.Color(themes[currentTheme].low);
+                    const colorHigh = new THREE.Color(
+                        themes[currentTheme].high,
+                    );
+                    const tempColor = new THREE.Color();
+
+                    idx = 0;
+                    for (let i = 0; i <= geomSegments; i++) {
+                        for (let j = 0; j <= geomSegments; j++) {
+                            const yVal = positions[idx + 1] / (vScale * 0.5);
+                            const t =
+                                (yVal - localMin) / (localMax - localMin || 1);
+
+                            tempColor.copy(colorLow).lerp(colorHigh, t);
+                            colors[idx] = tempColor.r;
+                            colors[idx + 1] = tempColor.g;
+                            colors[idx + 2] = tempColor.b;
+                            idx += 3;
+                        }
+                    }
+                    colAttr.needsUpdate = true;
+                }
+
+                posAttr.needsUpdate = true;
+                currentMesh.geometry.computeVertexNormals();
+            }
+
+            // --- UI Handlers ---
+            function updateFunction() {
+                const val = eqInput.value;
+                const fn = compileFn(val);
+                if (fn) {
+                    mathFn = fn;
+                    eqInput.classList.remove("error");
+                    eqHint.innerHTML = "✓ Valid function";
+                    eqHint.style.color = "var(--accent)";
+                    rebuildGeometry();
+                } else {
+                    eqInput.classList.add("error");
+                    eqHint.textContent = "Invalid syntax";
+                    eqHint.style.color = "var(--danger)";
+                }
+            }
+
+            eqInput.addEventListener("input", updateFunction);
+
+            rangeSlider.addEventListener("input", (e) => {
+                domainRange = parseInt(e.target.value);
+                rangeVal.textContent = `-${domainRange} to ${domainRange}`;
+                // Push camera back proportionally to domain size
+                if (camera.position.length() < domainRange) {
+                    camera.position.set(
+                        domainRange,
+                        domainRange * 1.5,
+                        domainRange,
+                    );
+                }
+                rebuildGeometry();
+            });
+
+            resSlider.addEventListener("input", (e) => {
+                resolution = parseInt(e.target.value);
+                resVal.textContent = `${resolution}x${resolution}`;
+                rebuildGeometry();
+            });
+
+            scaleSlider.addEventListener("input", (e) => {
+                vScale = parseFloat(e.target.value);
+                scaleVal.textContent = vScale.toFixed(1) + "x";
+                updateGeometryData();
+            });
+
+            document.querySelectorAll(".theme-dot").forEach((dot) => {
+                dot.addEventListener("click", () => {
+                    document
+                        .querySelectorAll(".theme-dot")
+                        .forEach((d) => d.classList.remove("active"));
+                    dot.classList.add("active");
+                    currentTheme = dot.dataset.theme;
+                    if (isWireframe) {
+                        isWireframe = false;
+                        btnWireframe.classList.remove("active");
+                        rebuildGeometry();
+                    } else updateGeometryData();
+                });
+            });
+
+            btnWireframe.addEventListener("click", () => {
+                isWireframe = !isWireframe;
+                btnWireframe.classList.toggle("active", isWireframe);
+                rebuildGeometry();
+            });
+
+            btnAnimate.addEventListener("click", () => {
+                isAnimating = !isAnimating;
+                btnAnimate.classList.toggle("active", isAnimating);
+                btnAnimate.innerHTML = isAnimating
+                    ? '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause Motion'
+                    : '<svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg> Play Motion';
+            });
+
+            btnAutoRotate.addEventListener("click", () => {
+                controls.autoRotate = !controls.autoRotate;
+                btnAutoRotate.classList.toggle("active", controls.autoRotate);
+            });
+
+            btnTopView.addEventListener("click", () => {
+                camera.position.set(0, domainRange * 3, 0.01);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            });
+
+            window.setPreset = (expr) => {
+                eqInput.value = expr;
+                updateFunction();
+                if (expr.includes("t") && !isAnimating) btnAnimate.click();
+                else if (!expr.includes("t") && isAnimating) btnAnimate.click();
+            };
+
+            // --- Mobile Drag-to-Dismiss Logic ---
+            let dragStartY = 0;
+            let currentY = 0;
+            let isDraggingSheet = false;
+
+            dragHandle.addEventListener("pointerdown", (e) => {
+                isDraggingSheet = true;
+                dragStartY = e.clientY;
+                currentY = e.clientY;
+                controlsPanel.classList.add("dragging");
+                dragHandle.setPointerCapture(e.pointerId);
+            });
+
+            dragHandle.addEventListener("pointermove", (e) => {
+                if (!isDraggingSheet) return;
+                currentY = e.clientY;
+                const delta = currentY - dragStartY;
+
+                // Only allow dragging downwards
+                if (delta > 0) {
+                    controlsPanel.style.transform = `translateY(${delta}px)`;
+                }
+            });
+
+            dragHandle.addEventListener("pointerup", (e) => {
+                if (!isDraggingSheet) return;
+                isDraggingSheet = false;
+                controlsPanel.classList.remove("dragging");
+
+                const delta = currentY - dragStartY;
+
+                // If dragged down more than 100px, close it
+                if (delta > 100) {
+                    controlsPanel.classList.remove("open");
+                    controlsPanel.style.transform = ""; // Reset inline style
+                } else {
+                    // Snap back open
+                    controlsPanel.style.transform = "translateY(0)";
+                    setTimeout(() => (controlsPanel.style.transform = ""), 300);
+                }
+            });
+
+            btnToggleUI.addEventListener("click", () =>
+                controlsPanel.classList.toggle("open"),
+            );
+
+            if (window.innerWidth < 900) {
+                btnToggleUI.style.display = "flex";
+                controlsPanel.classList.remove("open");
+                controlsPanel.style.transform = "";
+            }
+
+            btnFullscreen.addEventListener("click", () => {
+                if (!document.fullscreenElement)
+                    document.documentElement
+                        .requestFullscreen()
+                        .catch((e) => console.log(e));
+                else if (document.exitFullscreen) document.exitFullscreen();
+            });
+
+            // --- Render Loop ---
+            let lastTime = performance.now();
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const now = performance.now();
+                const dt = (now - lastTime) / 1000;
+                lastTime = now;
+
+                // Update HUD FPS
+                frames++;
+                if (now - fpsTimer > 1000) {
+                    hudFps.textContent = frames;
+                    frames = 0;
+                    fpsTimer = now;
+
+                    // Update camera pos HUD
+                    const p = camera.position;
+                    hudPos.textContent = `${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`;
+                }
+
+                if (isAnimating) {
+                    time += dt * 2.0;
+                    updateGeometryData();
+                }
+
+                // Slowly rotate starfield
+                stars.rotation.y += dt * 0.02;
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+
+            function onWindowResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                if (window.innerWidth < 900) {
+                    btnToggleUI.style.display = "flex";
+                } else {
+                    btnToggleUI.style.display = "none";
+                    controlsPanel.classList.add("open");
+                    controlsPanel.style.transform = ""; // Clear inline overrides
+                }
+            }
+            window.addEventListener("resize", onWindowResize);
+
+            // --- Init ---
+            updateFunction();
+            onWindowResize();
+            requestAnimationFrame(animate);
+        </script>
+    </body>
+</html>

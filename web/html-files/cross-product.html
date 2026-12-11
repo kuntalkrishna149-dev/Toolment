@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Cross Product 3D</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --sb: #08090c;
+                --text: #eceff4;
+                --muted: #68768a;
+                --dim: #3a4454;
+                --line: rgba(255, 255, 255, 0.07);
+                --yellow: #ffd60a;
+                --sky: #38bdf8;
+                --ok: #34d399;
+                --err: #f43f5e;
+                color-scheme: dark;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            html {
+                scroll-padding-top: env(safe-area-inset-top, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html,
+            body {
+                height: 100%;
+                overflow: hidden;
+                background: #000;
+            }
+            body {
+                font-family: "Inter", system-ui, sans-serif;
+                color: var(--text);
+                -webkit-font-smoothing: antialiased;
+                font-size: 14px;
+            }
+            button {
+                font-family: inherit;
+                color: inherit;
+            }
+            svg.i {
+                width: 16px;
+                height: 16px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.8;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .app {
+                display: flex;
+                height: 100%;
+                width: 100%;
+            }
+            .sidebar {
+                width: 340px;
+                flex: none;
+                background: var(--sb);
+                border-right: 1px solid var(--line);
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                position: relative;
+                z-index: 50;
+            }
+            .app.collapsed .sidebar {
+                display: none;
+            }
+            .sheet-handle {
+                display: none;
+                height: 34px;
+                align-items: center;
+                justify-content: center;
+                cursor: grab;
+                touch-action: none;
+                flex: none;
+                background: transparent;
+                border: 0;
+                width: 100%;
+            }
+            .handle-bar {
+                width: 38px;
+                height: 4px;
+                border-radius: 2px;
+                background: rgba(255, 255, 255, 0.2);
+            }
+            .sb-header {
+                flex: none;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 20px 20px 8px;
+            }
+            .ibtn {
+                width: 30px;
+                height: 30px;
+                flex: none;
+                background: transparent;
+                border: 0;
+                color: var(--muted);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                border-radius: 8px;
+                transition: 0.15s;
+                padding: 0;
+            }
+            .ibtn:hover {
+                background: rgba(255, 255, 255, 0.06);
+                color: var(--text);
+            }
+            .ibtn:active {
+                transform: scale(0.9);
+            }
+            .ibtn.muted {
+                color: var(--dim);
+            }
+            .logo {
+                width: 28px;
+                height: 28px;
+                flex: none;
+                color: var(--yellow);
+            }
+            .sb-title {
+                flex: 1;
+                min-width: 0;
+            }
+            .sb-title-main {
+                font-weight: 700;
+                font-size: 13px;
+                letter-spacing: 0.2em;
+                color: var(--text);
+                line-height: 1.1;
+            }
+            .sb-title-sub {
+                font-size: 10.5px;
+                color: var(--muted);
+                margin-top: 3px;
+            }
+            .sb-title-sub b {
+                color: var(--yellow);
+                font-weight: 500;
+            }
+            .sb-body {
+                flex: 1;
+                overflow-y: auto;
+                scrollbar-width: none;
+                padding: 14px 20px 10px;
+                min-height: 0;
+            }
+            .sb-body::-webkit-scrollbar {
+                display: none;
+            }
+            .sec {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: var(--dim);
+                margin: 18px 0 8px;
+            }
+            .sec:first-child {
+                margin-top: 4px;
+            }
+            .vrow {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+            .tag {
+                width: 26px;
+                height: 26px;
+                border-radius: 8px;
+                display: grid;
+                place-items: center;
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 700;
+                font-size: 12px;
+                flex: none;
+            }
+            .num {
+                flex: 1;
+                min-width: 0;
+                width: 0;
+                background: transparent;
+                border: 0;
+                border-bottom: 1px solid var(--line);
+                padding: 6px 2px;
+                color: var(--text);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 500;
+                outline: none;
+                transition: 0.15s;
+                text-align: center;
+                border-radius: 0;
+            }
+            .num::placeholder {
+                color: var(--dim);
+            }
+            .num:hover {
+                border-bottom-color: rgba(255, 255, 255, 0.2);
+            }
+            .num:focus {
+                border-bottom-color: var(--yellow);
+            }
+            .num.invalid {
+                color: var(--err);
+                border-bottom-color: var(--err);
+            }
+            .axl {
+                font-size: 9px;
+                letter-spacing: 0.14em;
+                color: var(--dim);
+                font-family: "JetBrains Mono", monospace;
+                display: flex;
+                gap: 10px;
+                margin: -4px 0 10px 36px;
+            }
+            .axl span {
+                flex: 1;
+                text-align: center;
+            }
+            .actions {
+                display: flex;
+                gap: 6px;
+                margin-top: 12px;
+            }
+            .chip {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 0;
+                color: var(--muted);
+                font-size: 11.5px;
+                font-weight: 500;
+                padding: 7px 12px;
+                border-radius: 999px;
+                cursor: pointer;
+                transition: 0.15s;
+            }
+            .chip:hover {
+                color: var(--yellow);
+                background: rgba(255, 214, 10, 0.08);
+            }
+            .chip:active {
+                transform: scale(0.95);
+            }
+            .chip .i {
+                width: 13px;
+                height: 13px;
+            }
+            .r-vec {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 25px;
+                font-weight: 700;
+                color: var(--ok);
+                line-height: 1.25;
+                word-break: break-word;
+                letter-spacing: -0.01em;
+            }
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                margin-top: 10px;
+                font-size: 11.5px;
+                color: var(--muted);
+            }
+            .badge::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--yellow);
+                box-shadow: 0 0 8px var(--yellow);
+            }
+            .badge.ok::before {
+                background: var(--ok);
+                box-shadow: 0 0 8px var(--ok);
+            }
+            .kv {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 9px 0;
+                border-bottom: 1px solid var(--line);
+            }
+            .kv:last-child {
+                border-bottom: 0;
+            }
+            .kv .k {
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .kv .v {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 500;
+            }
+            .form {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--dim);
+                line-height: 1.7;
+                margin-top: 12px;
+            }
+            .sb-footer {
+                flex: none;
+                padding: 12px 20px 16px;
+                font-size: 10.5px;
+                color: var(--dim);
+            }
+            kbd {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 9.5px;
+                background: rgba(255, 255, 255, 0.06);
+                border-radius: 4px;
+                padding: 1px 5px;
+                color: var(--muted);
+            }
+            .graph {
+                flex: 1;
+                position: relative;
+                background: radial-gradient(
+                    ellipse at 50% 45%,
+                    #0a0e17 0%,
+                    #02030a 65%,
+                    #000 100%
+                );
+                min-width: 0;
+                overflow: hidden;
+            }
+            #cv {
+                display: block;
+                width: 100%;
+                height: 100%;
+                touch-action: none;
+                cursor: grab;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            .zoom {
+                position: absolute;
+                right: 16px;
+                bottom: 16px;
+                display: flex;
+                gap: 2px;
+                background: rgba(10, 12, 18, 0.7);
+                border-radius: 999px;
+                padding: 3px;
+                backdrop-filter: blur(10px);
+                z-index: 10;
+                transition: bottom 0.3s;
+            }
+            .zb {
+                width: 32px;
+                height: 32px;
+                background: transparent;
+                border: 0;
+                color: var(--muted);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: 0.15s;
+                padding: 0;
+                border-radius: 50%;
+            }
+            .zb:hover {
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--yellow);
+            }
+            .zb:active {
+                transform: scale(0.9);
+            }
+            .open-btn {
+                position: absolute;
+                left: 16px;
+                top: 16px;
+                z-index: 10;
+                display: none;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: rgba(10, 12, 18, 0.7);
+                border: 0;
+                color: var(--yellow);
+                cursor: pointer;
+                place-items: center;
+                backdrop-filter: blur(10px);
+            }
+            .app.collapsed .open-btn {
+                display: grid;
+            }
+            .legend {
+                position: absolute;
+                left: 18px;
+                bottom: 20px;
+                display: flex;
+                gap: 14px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                color: var(--muted);
+                pointer-events: none;
+                z-index: 5;
+                transition: bottom 0.3s;
+            }
+            .legend span {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .legend i {
+                width: 14px;
+                height: 2px;
+                border-radius: 2px;
+                background: currentColor;
+                box-shadow: 0 0 6px currentColor;
+            }
+            .work {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                color: var(--muted);
+                line-height: 1.6;
+            }
+            .step {
+                margin-bottom: 16px;
+            }
+            .step h4 {
+                font-family: "Inter", sans-serif;
+                font-size: 10px;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--dim);
+                font-weight: 600;
+                margin-bottom: 7px;
+            }
+            .mx {
+                display: inline-grid;
+                grid-template-columns: repeat(3, auto);
+                gap: 4px 16px;
+                border-left: 2px solid var(--muted);
+                border-right: 2px solid var(--muted);
+                border-radius: 6px;
+                padding: 5px 12px;
+                text-align: center;
+                color: var(--text);
+                font-size: 13px;
+            }
+            .dt {
+                display: inline-grid;
+                grid-template-columns: repeat(2, auto);
+                gap: 0 9px;
+                border-left: 1.5px solid var(--muted);
+                border-right: 1.5px solid var(--muted);
+                padding: 0 6px;
+                text-align: center;
+                vertical-align: middle;
+                color: var(--text);
+                font-size: 11px;
+                line-height: 1.35;
+                margin: 0 3px;
+            }
+            .cf {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 2px 4px;
+                padding: 6px 0;
+                color: var(--text);
+                border-bottom: 1px solid var(--line);
+            }
+            .cf:last-child {
+                border-bottom: 0;
+            }
+            .ci {
+                color: #f87171;
+            }
+            .cj {
+                color: #a3e635;
+            }
+            .ck {
+                color: #a78bfa;
+            }
+            .ca {
+                color: #ffd60a;
+            }
+            .cb {
+                color: #38bdf8;
+            }
+            .res {
+                color: var(--ok);
+                font-weight: 600;
+            }
+            .note {
+                color: var(--muted);
+                padding: 3px 0;
+            }
+            .note b {
+                color: var(--text);
+                font-weight: 500;
+            }
+            .more summary {
+                cursor: pointer;
+                list-style: none;
+                user-select: none;
+            }
+            .more summary::-webkit-details-marker {
+                display: none;
+            }
+            .more summary::before {
+                content: "+  ";
+            }
+            .more[open] summary::before {
+                content: "−  ";
+            }
+            @media (max-width: 850px) {
+                .app {
+                    display: block;
+                    position: relative;
+                }
+                .graph {
+                    position: absolute;
+                    inset: 0;
+                    height: 100%;
+                }
+                .sidebar {
+                    position: fixed;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    width: 100%;
+                    height: 88vh;
+                    height: 88dvh;
+                    border-radius: 20px 20px 0 0;
+                    border: 0;
+                    border-top: 1px solid var(--line);
+                    transform: translateY(calc(100% - 44px));
+                    transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+                    z-index: 100;
+                    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.8);
+                }
+                .app.collapsed .sidebar {
+                    display: flex;
+                }
+                .sidebar.open {
+                    transform: translateY(0);
+                }
+                .sidebar.dragging {
+                    transition: none;
+                }
+                .sheet-handle {
+                    display: flex;
+                }
+                .sb-header {
+                    padding-top: 2px;
+                    padding-bottom: 2px;
+                }
+                .sb-body {
+                    padding: 4px 16px 8px;
+                }
+                .sec {
+                    margin: 10px 0 5px;
+                }
+                .vrow {
+                    margin-bottom: 6px;
+                }
+                .axl {
+                    margin-bottom: 5px;
+                }
+                .actions {
+                    margin-top: 6px;
+                }
+                .r-vec {
+                    font-size: 22px;
+                }
+                .badge {
+                    margin-top: 6px;
+                }
+                .step {
+                    margin-bottom: 8px;
+                }
+                .step h4 {
+                    margin-bottom: 3px;
+                }
+                .cf {
+                    padding: 3px 0;
+                }
+                .mx {
+                    gap: 1px 14px;
+                    padding: 2px 10px;
+                    font-size: 12px;
+                }
+                .note {
+                    padding: 1px 0;
+                }
+                .work {
+                    font-size: 11.5px;
+                    line-height: 1.45;
+                }
+                #menuBtn,
+                .open-btn,
+                .sb-footer {
+                    display: none !important;
+                }
+                .zoom {
+                    bottom: 58px;
+                }
+                .legend {
+                    bottom: 62px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app" id="app">
+            <aside class="sidebar open" id="sidebar">
+                <button
+                    class="sheet-handle"
+                    id="sheetHandle"
+                    aria-label="Toggle panel"
+                >
+                    <div class="handle-bar"></div>
+                </button>
+                <div class="sb-header">
+                    <svg class="logo" viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            fill="currentColor"
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div class="sb-title">
+                        <div class="sb-title-main">TOOLMENT</div>
+                        <div class="sb-title-sub">
+                            Cross Product · by <b>Vinay Kuntal</b>
+                        </div>
+                    </div>
+                    <button
+                        class="ibtn"
+                        id="muteBtn"
+                        aria-label="Toggle sound"
+                        title="Toggle sound"
+                    >
+                        <svg class="i" id="sOn" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg
+                            class="i"
+                            id="sOff"
+                            viewBox="0 0 24 24"
+                            style="display: none"
+                        >
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+                    <button
+                        class="ibtn"
+                        id="menuBtn"
+                        aria-label="Hide panel"
+                        title="Hide panel"
+                    >
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M15 6l-6 6 6 6" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="sb-body">
+                    <div class="sec">Vectors</div>
+                    <div class="axl">
+                        <span>X</span><span>Y</span><span>Z</span>
+                    </div>
+                    <div class="vrow">
+                        <span
+                            class="tag"
+                            style="
+                                color: #ffd60a;
+                                background: rgba(255, 214, 10, 0.12);
+                            "
+                            >A</span
+                        ><input
+                            class="num"
+                            id="a0"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            aria-label="A x"
+                        /><input
+                            class="num"
+                            id="a1"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            aria-label="A y"
+                        /><input
+                            class="num"
+                            id="a2"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            aria-label="A z"
+                        />
+                    </div>
+                    <div class="vrow">
+                        <span
+                            class="tag"
+                            style="
+                                color: #38bdf8;
+                                background: rgba(56, 189, 248, 0.12);
+                            "
+                            >B</span
+                        ><input
+                            class="num"
+                            id="b0"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            aria-label="B x"
+                        /><input
+                            class="num"
+                            id="b1"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            aria-label="B y"
+                        /><input
+                            class="num"
+                            id="b2"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            aria-label="B z"
+                        />
+                    </div>
+                    <div class="actions">
+                        <button class="chip" id="swap">
+                            <svg class="i" viewBox="0 0 24 24">
+                                <path
+                                    d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"
+                                /></svg
+                            >Swap
+                        </button>
+                        <button class="chip" id="rand">
+                            <svg class="i" viewBox="0 0 24 24">
+                                <rect
+                                    x="3"
+                                    y="3"
+                                    width="18"
+                                    height="18"
+                                    rx="3"
+                                />
+                                <circle
+                                    cx="8.5"
+                                    cy="8.5"
+                                    r="1"
+                                    fill="currentColor"
+                                />
+                                <circle
+                                    cx="15.5"
+                                    cy="15.5"
+                                    r="1"
+                                    fill="currentColor"
+                                />
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="1"
+                                    fill="currentColor"
+                                /></svg
+                            >Random
+                        </button>
+                    </div>
+                    <div class="sec">A × B</div>
+                    <div class="r-vec" id="cr">⟨0, 0, 0⟩</div>
+                    <div class="badge" id="badge"></div>
+                    <div class="sec">Working</div>
+                    <div class="work" id="work"></div>
+                    <details class="more">
+                        <summary class="sec">Details</summary>
+                        <div class="kv">
+                            <span class="k">Magnitude</span
+                            ><span class="v" id="mag">–</span>
+                        </div>
+                        <div class="kv">
+                            <span class="k">Parallelogram area</span
+                            ><span class="v" id="area">–</span>
+                        </div>
+                        <div class="kv">
+                            <span class="k">Angle θ</span
+                            ><span class="v" id="ang">–</span>
+                        </div>
+                        <div class="kv">
+                            <span class="k">sin θ</span
+                            ><span class="v" id="sin">–</span>
+                        </div>
+                        <div class="kv">
+                            <span class="k">(A×B)·A , (A×B)·B</span
+                            ><span class="v" id="chk">–</span>
+                        </div>
+                    </details>
+                </div>
+                <div class="sb-footer">
+                    <kbd>/</kbd> fullscreen &nbsp; <kbd>h</kbd> hide panel
+                    &nbsp; drag to orbit
+                </div>
+            </aside>
+            <div class="graph" id="graph">
+                <canvas id="cv" aria-label="3D vector graph"></canvas>
+                <button
+                    class="open-btn"
+                    id="openBtn"
+                    aria-label="Show panel"
+                    title="Show panel"
+                >
+                    <svg class="i" viewBox="0 0 24 24">
+                        <path d="M9 6l6 6-6 6" />
+                    </svg>
+                </button>
+                <div class="legend">
+                    <span style="color: #ffd60a"><i></i>A</span
+                    ><span style="color: #38bdf8"><i></i>B</span
+                    ><span style="color: #34d399"><i></i>A × B</span>
+                </div>
+                <div class="zoom">
+                    <button class="zb" data-z="in" title="Zoom in">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                    </button>
+                    <button class="zb" data-z="out" title="Zoom out">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M5 12h14" />
+                        </svg>
+                    </button>
+                    <button class="zb" data-z="top" title="Top view">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <rect x="4" y="4" width="16" height="16" rx="2" />
+                            <circle cx="12" cy="12" r="2.5" />
+                        </svg>
+                    </button>
+                    <button class="zb" data-z="reset" title="Reset view">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />
+                        </svg>
+                    </button>
+                    <button class="zb" data-z="full" title="Fullscreen">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path
+                                d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <script>
+            (() => {
+                const $ = (id) => document.getElementById(id);
+                const CA = "#ffd60a",
+                    CB = "#38bdf8",
+                    CC = "#34d399";
+                const S = {
+                    A: [3, 0, 0],
+                    B: [1, 2, 0],
+                    yaw: -0.6,
+                    pitch: 0.45,
+                    zoom: 1,
+                };
+
+                /* ---------- Sound ---------- */
+                const Sound = (() => {
+                    let ctx = null,
+                        master = null,
+                        on = true,
+                        last = 0;
+                    function ready() {
+                        if (!on) return false;
+                        if (!ctx) {
+                            try {
+                                ctx = new (
+                                    window.AudioContext ||
+                                    window.webkitAudioContext
+                                )();
+                                master = ctx.createGain();
+                                master.gain.value = 0.12;
+                                master.connect(ctx.destination);
+                            } catch (e) {
+                                return false;
+                            }
+                        }
+                        if (ctx.state === "suspended")
+                            ctx.resume().catch(() => {});
+                        return true;
+                    }
+                    function tone(f, d, type = "sine", v = 0.5, delay = 0) {
+                        if (!ready()) return;
+                        const t = ctx.currentTime + delay,
+                            o = ctx.createOscillator(),
+                            g = ctx.createGain();
+                        o.type = type;
+                        o.frequency.setValueAtTime(f, t);
+                        g.gain.setValueAtTime(0, t);
+                        g.gain.linearRampToValueAtTime(v, t + 0.005);
+                        g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+                        o.connect(g);
+                        g.connect(master);
+                        o.start(t);
+                        o.stop(t + d + 0.02);
+                    }
+                    function noise(d, v, freq) {
+                        if (!ready()) return;
+                        const t = ctx.currentTime,
+                            len = Math.floor(ctx.sampleRate * d),
+                            buf = ctx.createBuffer(1, len, ctx.sampleRate),
+                            data = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++)
+                            data[i] = Math.random() * 2 - 1;
+                        const s = ctx.createBufferSource(),
+                            f = ctx.createBiquadFilter(),
+                            g = ctx.createGain();
+                        s.buffer = buf;
+                        f.type = "bandpass";
+                        f.frequency.value = freq;
+                        f.Q.value = 1.2;
+                        g.gain.setValueAtTime(v, t);
+                        g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+                        s.connect(f);
+                        f.connect(g);
+                        g.connect(master);
+                        s.start(t);
+                    }
+                    return {
+                        click: () => tone(880, 0.055, "triangle", 0.35),
+                        type: () => tone(660, 0.03, "sine", 0.12),
+                        tick: () => {
+                            const n = performance.now();
+                            if (n - last < 90) return;
+                            last = n;
+                            tone(1100, 0.025, "sine", 0.1);
+                        },
+                        whoosh: () => noise(0.14, 0.15, 2400),
+                        swap: () => {
+                            tone(520, 0.08, "triangle", 0.3);
+                            tone(780, 0.1, "triangle", 0.3, 0.07);
+                        },
+                        dice: () => {
+                            tone(440, 0.05, "square", 0.12);
+                            tone(587, 0.05, "square", 0.12, 0.06);
+                            tone(740, 0.07, "square", 0.12, 0.12);
+                        },
+                        error: () => {
+                            tone(180, 0.18, "sawtooth", 0.3);
+                            tone(130, 0.22, "sawtooth", 0.3, 0.08);
+                        },
+                        success: () =>
+                            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+                                tone(f, 0.18, "triangle", 0.4, i * 0.07),
+                            ),
+                        toggle: () => {
+                            on = !on;
+                            if (on) tone(880, 0.08, "triangle", 0.35);
+                            return on;
+                        },
+                    };
+                })();
+
+                /* ---------- Math ---------- */
+                const fmt = (n) => {
+                    if (!isFinite(n)) return "∞";
+                    const r = +n.toFixed(3);
+                    return (Object.is(r, -0) ? 0 : r)
+                        .toString()
+                        .replace("-", "−");
+                };
+                const fp = (n) => (n < 0 ? "(" + fmt(n) + ")" : fmt(n));
+                const cross = (a, b) => [
+                    a[1] * b[2] - a[2] * b[1],
+                    a[2] * b[0] - a[0] * b[2],
+                    a[0] * b[1] - a[1] * b[0],
+                ];
+                const dotp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+                const len = (a) => Math.hypot(a[0], a[1], a[2]);
+                const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+                const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+                const norm = (a) => {
+                    const l = len(a) || 1;
+                    return mul(a, 1 / l);
+                };
+                let wasZero = false;
+
+                function renderWork() {
+                    const { A, B } = S,
+                        C = cross(A, B),
+                        m = len(C),
+                        f = fmt,
+                        F = fp;
+                    const dt = (a, b, c, d) =>
+                        '<span class="dt"><span>' +
+                        f(a) +
+                        "</span><span>" +
+                        f(b) +
+                        "</span><span>" +
+                        f(c) +
+                        "</span><span>" +
+                        f(d) +
+                        "</span></span>";
+                    const vx = A[1] * B[2] - A[2] * B[1],
+                        vy = A[0] * B[2] - A[2] * B[0],
+                        vz = A[0] * B[1] - A[1] * B[0];
+                    const ex = (p, q, r, t) =>
+                        "(" +
+                        F(p) +
+                        "·" +
+                        F(q) +
+                        " − " +
+                        F(r) +
+                        "·" +
+                        F(t) +
+                        ")";
+                    let h =
+                        '<div class="step"><h4>1 · Set up the determinant</h4><div class="mx">' +
+                        '<span class="ci">i</span><span class="cj">j</span><span class="ck">k</span>' +
+                        A.map(
+                            (v) => '<span class="ca">' + f(v) + "</span>",
+                        ).join("") +
+                        B.map(
+                            (v) => '<span class="cb">' + f(v) + "</span>",
+                        ).join("") +
+                        "</div></div>";
+                    h +=
+                        '<div class="step"><h4>2 · Expand along the first row</h4>' +
+                        '<div class="cf"><span class="ci">i</span>' +
+                        dt(A[1], A[2], B[1], B[2]) +
+                        '= <span class="ci">i</span>·' +
+                        ex(A[1], B[2], A[2], B[1]) +
+                        ' = <span class="ci">i</span>·' +
+                        F(vx) +
+                        "</div>" +
+                        '<div class="cf"><span class="cj">− j</span>' +
+                        dt(A[0], A[2], B[0], B[2]) +
+                        '= <span class="cj">− j</span>·' +
+                        ex(A[0], B[2], A[2], B[0]) +
+                        ' = <span class="cj">− j</span>·' +
+                        F(vy) +
+                        "</div>" +
+                        '<div class="cf"><span class="ck">+ k</span>' +
+                        dt(A[0], A[1], B[0], B[1]) +
+                        '= <span class="ck">+ k</span>·' +
+                        ex(A[0], B[1], A[1], B[0]) +
+                        ' = <span class="ck">k</span>·' +
+                        F(vz) +
+                        "</div></div>";
+                    h +=
+                        '<div class="step"><h4>3 · Combine</h4><div class="cf res">A × B = ' +
+                        f(C[0]) +
+                        " i + " +
+                        f(C[1]) +
+                        " j + " +
+                        f(C[2]) +
+                        " k = ⟨" +
+                        C.map(f).join(", ") +
+                        "⟩</div></div>";
+                    h += '<div class="step"><h4>4 · Direction</h4>';
+                    if (m < 1e-9) {
+                        h +=
+                            '<div class="note">The result is the zero vector, so it has <b>no direction</b>. A and B are parallel (or one of them is zero).</div>';
+                    } else {
+                        const u = C.map((v) => v / m),
+                            deg = (c) =>
+                                f(
+                                    (Math.acos(Math.max(-1, Math.min(1, c))) *
+                                        180) /
+                                        Math.PI,
+                                ) + "°";
+                        const mA = len(A),
+                            mB = len(B),
+                            th = Math.asin(Math.min(1, m / (mA * mB))),
+                            names = ["X", "Y", "Z"];
+                        let k = 0;
+                        for (let i = 1; i < 3; i++)
+                            if (Math.abs(u[i]) > Math.abs(u[k])) k = i;
+                        const lead = (u[k] < 0 ? "−" : "+") + names[k],
+                            exact = Math.abs(u[k]) > 0.9995;
+                        h +=
+                            '<div class="note">Unit vector Ĉ = C ÷ |C| = ⟨' +
+                            C.map(f).join(", ") +
+                            "⟩ ÷ " +
+                            f(m) +
+                            " = <b>⟨" +
+                            u.map(f).join(", ") +
+                            "⟩</b></div>" +
+                            '<div class="note">Angles with the axes: X <b>' +
+                            deg(u[0]) +
+                            "</b>, Y <b>" +
+                            deg(u[1]) +
+                            "</b>, Z <b>" +
+                            deg(u[2]) +
+                            "</b></div>" +
+                            '<div class="note">Points ' +
+                            (exact ? "exactly along" : "mostly along") +
+                            " <b>" +
+                            lead +
+                            "</b></div>" +
+                            '<div class="note">Right-hand rule: fingers A → B, thumb = A × B (⟂ to both).</div>';
+                    }
+                    $("work").innerHTML = h + "</div>";
+                }
+                function readout(silent) {
+                    const { A, B } = S,
+                        C = cross(A, B),
+                        m = len(C),
+                        mA = len(A),
+                        mB = len(B);
+                    $("cr").textContent = "⟨" + C.map(fmt).join(", ") + "⟩";
+                    renderWork();
+                    $("mag").textContent = fmt(m);
+                    $("area").textContent = fmt(m);
+                    $("chk").textContent =
+                        fmt(dotp(C, A)) + " , " + fmt(dotp(C, B));
+                    const zero = m < 1e-9,
+                        b = $("badge");
+                    if (mA < 1e-9 || mB < 1e-9) {
+                        $("ang").textContent = "undefined";
+                        $("sin").textContent = "undefined";
+                    } else {
+                        const c = Math.max(
+                            -1,
+                            Math.min(1, dotp(A, B) / (mA * mB)),
+                        );
+                        $("ang").textContent =
+                            fmt((Math.acos(c) * 180) / Math.PI) + "°";
+                        $("sin").textContent = fmt(m / (mA * mB));
+                    }
+                    if (zero) {
+                        b.textContent =
+                            mA < 1e-9 || mB < 1e-9
+                                ? "Zero vector"
+                                : "Parallel · cross product is zero";
+                        b.className = "badge ok";
+                    } else {
+                        b.textContent =
+                            "Right-hand rule · perpendicular to A and B";
+                        b.className = "badge";
+                    }
+                    if (zero && !wasZero && !silent) Sound.success();
+                    wasZero = zero;
+                }
+                const idMap = {
+                    a0: ["A", 0],
+                    a1: ["A", 1],
+                    a2: ["A", 2],
+                    b0: ["B", 0],
+                    b1: ["B", 1],
+                    b2: ["B", 2],
+                };
+                function syncInputs() {
+                    for (const id in idMap) {
+                        const el = $(id);
+                        if (document.activeElement !== el) {
+                            el.value = fmt(
+                                S[idMap[id][0]][idMap[id][1]],
+                            ).replace("−", "-");
+                            el.classList.remove("invalid");
+                        }
+                    }
+                }
+                for (const id in idMap) {
+                    const el = $(id);
+                    el.addEventListener("input", () => {
+                        const t = el.value.trim().replace("−", "-"),
+                            n = Number(t);
+                        if (
+                            t === "" ||
+                            t === "-" ||
+                            !isFinite(n) ||
+                            Math.abs(n) > 1e6
+                        ) {
+                            if (!el.classList.contains("invalid"))
+                                Sound.error();
+                            el.classList.add("invalid");
+                            return;
+                        }
+                        el.classList.remove("invalid");
+                        Sound.type();
+                        S[idMap[id][0]][idMap[id][1]] = n;
+                        readout();
+                    });
+                    el.addEventListener("blur", syncInputs);
+                    el.addEventListener("keydown", (e) => {
+                        if (e.key === "Enter") el.blur();
+                    });
+                }
+
+                /* ---------- 3D drawing (z up) ---------- */
+                const cv = $("cv"),
+                    ctx = cv.getContext("2d"),
+                    sidebar = $("sidebar"),
+                    app = $("app");
+                let W = 0,
+                    H = 0,
+                    dpr = 1;
+                function resize() {
+                    dpr = Math.min(devicePixelRatio || 1, 2);
+                    const r = cv.getBoundingClientRect();
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * dpr);
+                    cv.height = Math.round(H * dpr);
+                }
+                new ResizeObserver(resize).observe($("graph"));
+                const CAM = 34; // camera distance: large enough that points never cross the camera plane
+                function proj(p) {
+                    const cy = Math.cos(S.yaw),
+                        sy = Math.sin(S.yaw),
+                        cp = Math.cos(S.pitch),
+                        sp = Math.sin(S.pitch);
+                    const x1 = p[0] * cy - p[1] * sy,
+                        y1 = p[0] * sy + p[1] * cy;
+                    const depth = y1 * cp - p[2] * sp,
+                        up = p[2] * cp + y1 * sp;
+                    let vh = H;
+                    if (innerWidth <= 850) {
+                        const top =
+                            sidebar.getBoundingClientRect().top -
+                            cv.getBoundingClientRect().top;
+                        vh = Math.max(120, Math.min(H, top));
+                    }
+                    const base = (Math.min(W, vh) / 17) * S.zoom,
+                        f = CAM / Math.max(CAM + depth, 6);
+                    return [
+                        W / 2 + x1 * base * f,
+                        vh / 2 - up * base * f,
+                        depth,
+                    ];
+                }
+                function seg(a, b, color, w, alpha) {
+                    const p = proj(a),
+                        q = proj(b);
+                    ctx.globalAlpha = alpha == null ? 1 : alpha;
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = w;
+                    ctx.beginPath();
+                    ctx.moveTo(p[0], p[1]);
+                    ctx.lineTo(q[0], q[1]);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+                function tag(p3, text, color) {
+                    const p = proj(p3);
+                    ctx.font = '600 11.5px "JetBrains Mono",monospace';
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = "rgba(2,3,10,.85)";
+                    ctx.strokeText(text, p[0] + 12, p[1] - 10);
+                    ctx.fillStyle = color;
+                    ctx.fillText(text, p[0] + 12, p[1] - 10);
+                }
+                /* Arrowhead is a real 3D cone, so it stays correct from any angle, including looking straight down the vector. */
+                function arrow(v, color, name) {
+                    const L = len(v);
+                    if (L < 1e-9) return;
+                    const d = norm(v),
+                        hl = Math.min(0.55, L * 0.35),
+                        r = hl * 0.36;
+                    const h = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0],
+                        u = norm(cross(d, h)),
+                        w = cross(d, u);
+                    const bc = add(v, mul(d, -hl));
+                    ctx.save();
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                    seg([0, 0, 0], bc, color, 2.6);
+                    ctx.shadowBlur = 0;
+                    const N = 16,
+                        ring = [];
+                    for (let i = 0; i <= N; i++) {
+                        const t = (i / N) * Math.PI * 2;
+                        ring.push(
+                            add(
+                                bc,
+                                add(
+                                    mul(u, Math.cos(t) * r),
+                                    mul(w, Math.sin(t) * r),
+                                ),
+                            ),
+                        );
+                    }
+                    const tris = [];
+                    for (let i = 0; i < N; i++) {
+                        const a = proj(ring[i]),
+                            b = proj(ring[i + 1]),
+                            t = proj(v),
+                            t2 = ((i + 0.5) / N) * Math.PI * 2;
+                        tris.push({
+                            a,
+                            b,
+                            t,
+                            depth: (a[2] + b[2] + t[2]) / 3,
+                            shade: 0.55 + 0.4 * Math.max(0, Math.cos(t2 - 0.9)),
+                        });
+                    }
+                    const capDepth = proj(bc)[2];
+                    const cap = {
+                        cap: true,
+                        pts: ring.map(proj),
+                        depth: capDepth,
+                    };
+                    [...tris, cap]
+                        .sort((p, q) => q.depth - p.depth)
+                        .forEach((f) => {
+                            ctx.beginPath();
+                            if (f.cap) {
+                                f.pts.forEach((p, i) =>
+                                    i
+                                        ? ctx.lineTo(p[0], p[1])
+                                        : ctx.moveTo(p[0], p[1]),
+                                );
+                                ctx.globalAlpha = 0.45;
+                            } else {
+                                ctx.moveTo(f.t[0], f.t[1]);
+                                ctx.lineTo(f.a[0], f.a[1]);
+                                ctx.lineTo(f.b[0], f.b[1]);
+                                ctx.globalAlpha = f.shade;
+                            }
+                            ctx.closePath();
+                            ctx.fillStyle = color;
+                            ctx.fill();
+                        });
+                    ctx.globalAlpha = 1;
+                    ctx.restore();
+                    const tp = proj(v);
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(tp[0], tp[1], 2.2, 0, 7);
+                    ctx.fill();
+                    tag(
+                        v,
+                        name + " " + "⟨" + v.map(fmt).join(", ") + "⟩",
+                        color,
+                    );
+                }
+                function draw() {
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.lineCap = "round";
+                    // floor grid, radial fade
+                    const N = 8;
+                    for (let i = -N; i <= N; i++)
+                        for (let j = -N; j < N; j++) {
+                            const fade = (a, b) =>
+                                Math.max(0, 1 - Math.hypot(a, b) / (N + 0.5));
+                            const aX = fade(i, j + 0.5),
+                                aY = fade(j + 0.5, i),
+                                c = i === 0 ? 0.16 : 0.07;
+                            seg(
+                                [i, j, 0],
+                                [i, j + 1, 0],
+                                "#9fb4d4",
+                                1,
+                                c * aX * 1.6,
+                            );
+                            seg(
+                                [j, i, 0],
+                                [j + 1, i, 0],
+                                "#9fb4d4",
+                                1,
+                                c * aY * 1.6,
+                            );
+                        }
+                    // axes
+                    const ax = [
+                        [[N, 0, 0], "X", "#f87171"],
+                        [[0, N, 0], "Y", "#a3e635"],
+                        [[0, 0, N], "Z", "#a78bfa"],
+                    ];
+                    for (const [e, n, c] of ax) {
+                        seg([0, 0, 0], e, c, 1.1, 0.55);
+                        seg([0, 0, 0], mul(e, -1), c, 1, 0.12);
+                        const p = proj(e);
+                        ctx.fillStyle = c;
+                        ctx.globalAlpha = 0.85;
+                        ctx.font = '600 11px "JetBrains Mono",monospace';
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(n, p[0], p[1] - 10);
+                        ctx.globalAlpha = 1;
+                    }
+                    // parallelogram
+                    const { A, B } = S,
+                        C = cross(A, B),
+                        AB = add(A, B);
+                    if (len(C) > 1e-9) {
+                        const pts = [[0, 0, 0], A, AB, B].map(proj);
+                        ctx.fillStyle = "rgba(52,211,153,.10)";
+                        ctx.strokeStyle = "rgba(52,211,153,.45)";
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        pts.forEach((p, i) =>
+                            i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]),
+                        );
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+                    [
+                        [A, CA, "A"],
+                        [B, CB, "B"],
+                        [C, CC, "A×B"],
+                    ]
+                        .sort((a, b) => proj(b[0])[2] - proj(a[0])[2])
+                        .forEach(([v, c, n]) => arrow(v, c, n));
+                    const o = proj([0, 0, 0]);
+                    ctx.fillStyle = "#eceff4";
+                    ctx.beginPath();
+                    ctx.arc(o[0], o[1], 2.5, 0, 7);
+                    ctx.fill();
+                    requestAnimationFrame(draw);
+                }
+
+                /* ---------- Orbit ---------- */
+                let drag = null;
+                cv.addEventListener("pointerdown", (e) => {
+                    drag = {
+                        x: e.clientX,
+                        y: e.clientY,
+                        yaw: S.yaw,
+                        pitch: S.pitch,
+                    };
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                    cv.style.cursor = "grabbing";
+                    Sound.click();
+                });
+                cv.addEventListener("pointermove", (e) => {
+                    if (!drag) return;
+                    S.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+                    S.pitch = Math.max(
+                        -Math.PI / 2,
+                        Math.min(
+                            Math.PI / 2,
+                            drag.pitch + (e.clientY - drag.y) * 0.008,
+                        ),
+                    );
+                    Sound.tick();
+                });
+                const end = () => {
+                    drag = null;
+                    cv.style.cursor = "grab";
+                };
+                cv.addEventListener("pointerup", end);
+                cv.addEventListener("pointercancel", end);
+                cv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        S.zoom = Math.max(
+                            0.3,
+                            Math.min(S.zoom * (e.deltaY > 0 ? 0.92 : 1.08), 6),
+                        );
+                    },
+                    { passive: false },
+                );
+
+                /* ---------- Controls ---------- */
+                const toggleFull = () => {
+                    document.fullscreenElement
+                        ? document.exitFullscreen().catch(() => {})
+                        : document.documentElement
+                              .requestFullscreen()
+                              .catch(() => {});
+                };
+                document.querySelectorAll("[data-z]").forEach((b) =>
+                    b.addEventListener("click", () => {
+                        Sound.click();
+                        const z = b.dataset.z;
+                        if (z === "in") S.zoom = Math.min(S.zoom * 1.2, 6);
+                        else if (z === "out")
+                            S.zoom = Math.max(S.zoom / 1.2, 0.3);
+                        else if (z === "top") {
+                            S.pitch = Math.PI / 2;
+                        } else if (z === "reset") {
+                            S.zoom = 1;
+                            S.yaw = -0.6;
+                            S.pitch = 0.45;
+                        } else toggleFull();
+                    }),
+                );
+                $("swap").onclick = () => {
+                    Sound.swap();
+                    const t = S.A;
+                    S.A = S.B;
+                    S.B = t;
+                    syncInputs();
+                    readout(true);
+                };
+                $("rand").onclick = () => {
+                    Sound.dice();
+                    const r = () => Math.round(Math.random() * 8 - 4);
+                    S.A = [r(), r(), r()];
+                    S.B = [r(), r(), r()];
+                    syncInputs();
+                    readout(true);
+                };
+                $("muteBtn").onclick = () => {
+                    const on = Sound.toggle();
+                    $("sOn").style.display = on ? "" : "none";
+                    $("sOff").style.display = on ? "none" : "";
+                    $("muteBtn").classList.toggle("muted", !on);
+                };
+                const setCollapsed = (c) => {
+                    app.classList.toggle("collapsed", c);
+                    Sound.whoosh();
+                };
+                $("menuBtn").onclick = () => setCollapsed(true);
+                $("openBtn").onclick = () => setCollapsed(false);
+
+                const handle = $("sheetHandle");
+                let sd = null;
+                handle.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    sd = {
+                        y: e.clientY,
+                        t: Date.now(),
+                        moved: false,
+                        open: sidebar.classList.contains("open"),
+                    };
+                    sidebar.classList.add("dragging");
+                    try {
+                        handle.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+                handle.addEventListener("pointermove", (e) => {
+                    if (!sd) return;
+                    const d = e.clientY - sd.y;
+                    if (Math.abs(d) > 5) sd.moved = true;
+                    if (!sd.moved) return;
+                    const max = sidebar.offsetHeight - 44;
+                    sidebar.style.transform =
+                        "translateY(" +
+                        Math.max(0, Math.min(max, (sd.open ? 0 : max) + d)) +
+                        "px)";
+                });
+                handle.addEventListener("pointerup", (e) => {
+                    if (!sd) return;
+                    const d = e.clientY - sd.y,
+                        t = Date.now() - sd.t;
+                    sidebar.classList.remove("dragging");
+                    sidebar.style.transform = "";
+                    if (!sd.moved) {
+                        sidebar.classList.toggle("open");
+                        Sound.click();
+                    } else if (d > 60 || (d > 30 && t < 250)) {
+                        sidebar.classList.remove("open");
+                        Sound.whoosh();
+                    } else if (d < -60 || (d < -30 && t < 250)) {
+                        sidebar.classList.add("open");
+                        Sound.whoosh();
+                    }
+                    sd = null;
+                });
+                addEventListener("keydown", (e) => {
+                    if (
+                        ["INPUT", "TEXTAREA"].includes(
+                            document.activeElement?.tagName,
+                        ) ||
+                        e.ctrlKey ||
+                        e.metaKey ||
+                        e.altKey
+                    )
+                        return;
+                    if (e.key === "/") {
+                        e.preventDefault();
+                        toggleFull();
+                        Sound.click();
+                    } else if (e.key === "h" || e.key === "H")
+                        setCollapsed(!app.classList.contains("collapsed"));
+                });
+
+                syncInputs();
+                readout(true);
+                resize();
+                requestAnimationFrame(draw);
+            })();
+        </script>
+    </body>
+</html>

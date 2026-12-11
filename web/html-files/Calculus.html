@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Calculus Lab</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --card: #050608;
+                --card2: #08090c;
+                --ln: rgba(255, 255, 255, 0.055);
+                --ln2: rgba(255, 255, 255, 0.1);
+                --tx: #f5f7fc;
+                --mu: #6b7994;
+                --y: #ffd60a;
+                --cy: #38bdf8;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                --pu: #a78bfa;
+                color-scheme: dark;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+            .shell {
+                position: relative;
+                max-width: 1240px;
+                margin: 0 auto;
+                padding: 16px;
+            }
+
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 20px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 38px;
+                height: 38px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.35));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+            }
+            .seg {
+                display: flex;
+                gap: 3px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                padding: 3px;
+                border-radius: 14px;
+            }
+            .seg a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 9px 22px;
+                border-radius: 11px;
+                color: var(--mu);
+                font-weight: 600;
+                font-size: 13px;
+                transition: 0.15s;
+                cursor: pointer;
+                user-select: none;
+            }
+            .seg a:hover {
+                color: var(--tx);
+            }
+            .seg a[aria-current="page"] {
+                background: var(--y);
+                color: #000;
+                box-shadow: 0 4px 16px -4px var(--y);
+            }
+
+            .bento {
+                display: grid;
+                grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+                gap: 22px;
+                align-items: start;
+            }
+            @media (max-width: 900px) {
+                .bento {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .col {
+                display: flex;
+                flex-direction: column;
+                gap: 22px;
+                min-width: 0;
+            }
+            @media (min-width: 901px) {
+                .col.l {
+                    position: sticky;
+                    top: 12px;
+                }
+            }
+
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: 18px;
+                padding: 18px;
+                min-width: 0;
+            }
+            .stage {
+                padding: 14px;
+                position: relative;
+            }
+            @media (max-width: 560px) {
+                .shell {
+                    padding: 12px;
+                }
+                .card {
+                    padding: 14px;
+                }
+            }
+            h2 {
+                font-size: 14px;
+                font-weight: 700;
+                margin: 0;
+            }
+            .lab {
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 600;
+                display: block;
+                margin-bottom: 6px;
+            }
+            .mu {
+                color: var(--mu);
+            }
+
+            .stage-canvas-wrap {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+            }
+
+            canvas.cv {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 10/7;
+                border-radius: 12px;
+                background: #000;
+                border: 1px solid var(--ln);
+                display: block;
+                cursor: grab;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            canvas.cv:active {
+                cursor: grabbing;
+            }
+            canvas.cv.crosshair {
+                cursor: crosshair;
+            }
+
+            .stage-hd {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .stage-overlay {
+                display: none;
+                align-items: center;
+                gap: 14px;
+                padding: 12px 18px;
+                background: rgba(8, 9, 12, 0.94);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                margin-top: 10px;
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                flex-shrink: 0;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            }
+            .stage-overlay .ov-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 700;
+                color: var(--y);
+                flex: none;
+                min-width: 24px;
+            }
+            .stage-overlay .ov-slider {
+                flex: 1;
+                min-width: 0;
+                accent-color: var(--y);
+                height: 24px;
+                cursor: pointer;
+                margin: 0;
+            }
+            .stage-overlay .ov-value {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--y);
+                min-width: 56px;
+                text-align: right;
+                flex: none;
+            }
+
+            body.nos header {
+                display: none !important;
+            }
+            .stage.full {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                z-index: 999999 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                border: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                background: var(--bg) !important;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 16px
+                    calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+                max-width: none !important;
+                overflow: hidden !important;
+            }
+            .stage.full .stage-canvas-wrap {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+            .stage.full .stage-canvas-wrap canvas.cv {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                aspect-ratio: auto !important;
+            }
+            .stage.full .stage-overlay {
+                display: flex !important;
+            }
+
+            .btn {
+                font: inherit;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+                border: 1px solid var(--ln2);
+                background: var(--card2);
+                color: var(--tx);
+                border-radius: 10px;
+                padding: 8px 11px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                transition: 0.15s;
+            }
+            .btn:hover {
+                border-color: var(--y);
+            }
+            .btn:active {
+                transform: scale(0.96);
+            }
+            .btn.p {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+            }
+            .btn.p:hover {
+                background: #fff;
+                border-color: #fff;
+            }
+            .ic {
+                width: 14px;
+                height: 14px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+
+            .big {
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 800;
+                font-size: clamp(24px, 4.5vw, 36px);
+                letter-spacing: -0.02em;
+                color: var(--y);
+                line-height: 1.1;
+                margin: 6px 0 10px;
+                overflow-wrap: anywhere;
+            }
+            .tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 11px;
+                border-radius: 99px;
+                background: transparent;
+                color: var(--mu);
+                border: 1px solid var(--ln2);
+                font-size: 11.5px;
+                font-weight: 500;
+                font-family: "JetBrains Mono", monospace;
+            }
+            .tag.cy {
+                color: var(--cy);
+                border-color: rgba(56, 189, 248, 0.3);
+            }
+            .tag.pk {
+                color: var(--pk);
+                border-color: rgba(244, 114, 182, 0.3);
+            }
+            .tag.gr {
+                color: var(--gr);
+                border-color: rgba(74, 222, 128, 0.3);
+            }
+            .tag.pu {
+                color: var(--pu);
+                border-color: rgba(167, 139, 250, 0.3);
+            }
+            .tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 7px;
+                margin-top: 6px;
+            }
+
+            .eq-wrap {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: #020203;
+                border: 1.5px solid var(--ln2);
+                border-radius: 12px;
+                padding: 4px 14px;
+                transition: 0.15s;
+            }
+            .eq-wrap:focus-within {
+                border-color: var(--y);
+            }
+            .eq-wrap.invalid {
+                border-color: var(--pk);
+            }
+            .eq-wrap span {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 700;
+                color: var(--mu);
+                flex: none;
+                user-select: none;
+            }
+            .eq {
+                flex: 1;
+                min-width: 0;
+                background: transparent;
+                border: 0;
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 19px;
+                font-weight: 600;
+                padding: 11px 0;
+                outline: none;
+                letter-spacing: 0.01em;
+            }
+            .eq::placeholder {
+                color: var(--mu);
+                opacity: 0.5;
+                font-size: 15px;
+                font-weight: 500;
+            }
+            .eq-wrap.invalid .eq {
+                color: var(--pk);
+            }
+
+            .sl {
+                margin-top: 14px;
+            }
+            .sl:first-child {
+                margin-top: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 13px;
+                gap: 8px;
+                color: var(--tx);
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 14px;
+                font-weight: 700;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 6px 0 0;
+                height: 22px;
+                cursor: pointer;
+            }
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+                border-radius: 6px;
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 24px 0 8px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.05em;
+            }
+
+            .hint {
+                color: var(--mu);
+                font-size: 12px;
+                font-family: "JetBrains Mono", monospace;
+                padding: 4px 0 0;
+                letter-spacing: 0.01em;
+            }
+
+            a:focus-visible,
+            .btn:focus-visible,
+            .seg a:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div><b>TOOLMENT</b><small>Calculus Lab</small></div>
+                </div>
+                <nav class="seg" id="nav">
+                    <a data-mode="diff" aria-current="page">Differential</a>
+                    <a data-mode="int">Integration</a>
+                </nav>
+            </header>
+
+            <div class="bento">
+                <div class="col l">
+                    <section class="card stage" id="stage">
+                        <div class="stage-hd">
+                            <h2 id="title">Differential</h2>
+                            <button
+                                class="btn"
+                                id="fvBtn"
+                                aria-label="Fullscreen"
+                                title="Fullscreen (/)"
+                            >
+                                <svg class="ic" viewBox="0 0 24 24">
+                                    <path
+                                        d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="stage-canvas-wrap">
+                            <canvas
+                                class="cv crosshair"
+                                id="cv"
+                                aria-label="Calculus graph"
+                            ></canvas>
+                            <div class="stage-overlay" id="stageOverlay"></div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <span class="lab" id="rLabel">Slope</span>
+                        <div class="big" id="rValue">—</div>
+                        <div class="tags" id="rTags"></div>
+                    </section>
+                </div>
+
+                <div class="col r">
+                    <section class="card">
+                        <span class="lab">Function</span>
+                        <div class="eq-wrap" id="eqWrap">
+                            <span>f(x) =</span>
+                            <input
+                                class="eq"
+                                id="eq"
+                                value="x^2"
+                                autocomplete="off"
+                                spellcheck="false"
+                                aria-label="Function input"
+                            />
+                        </div>
+                        <div class="hint" id="eqHint"></div>
+                    </section>
+
+                    <section class="card" id="ctrl"></section>
+                </div>
+            </div>
+
+            <footer>© TOOLMENT</footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv");
+                const ctx = cv.getContext("2d");
+
+                /* ============================================================
+   SOUND
+============================================================ */
+                const Sound = (() => {
+                    let actx = null,
+                        master = null,
+                        enabled = true,
+                        lastTick = 0;
+                    function init() {
+                        if (actx) return true;
+                        try {
+                            actx = new (
+                                window.AudioContext || window.webkitAudioContext
+                            )();
+                            master = actx.createGain();
+                            master.gain.value = 0.1;
+                            master.connect(actx.destination);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                    function ready() {
+                        if (!enabled) return false;
+                        if (!init()) return false;
+                        if (actx.state === "suspended")
+                            actx.resume().catch(() => {});
+                        return true;
+                    }
+                    function tone(freq, dur, type, vol, delay) {
+                        if (!ready()) return;
+                        type = type || "sine";
+                        vol = vol == null ? 0.4 : vol;
+                        delay = delay || 0;
+                        const t0 = actx.currentTime + delay;
+                        const osc = actx.createOscillator();
+                        const g = actx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + 0.005);
+                        g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+                        osc.connect(g);
+                        g.connect(master);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.02);
+                    }
+                    function noise(dur, vol, freq) {
+                        if (!ready()) return;
+                        vol = vol == null ? 0.15 : vol;
+                        freq = freq || 1000;
+                        const t0 = actx.currentTime;
+                        const len = Math.floor(actx.sampleRate * dur);
+                        const buf = actx.createBuffer(1, len, actx.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++)
+                            data[i] = Math.random() * 2 - 1;
+                        const src = actx.createBufferSource();
+                        src.buffer = buf;
+                        const filter = actx.createBiquadFilter();
+                        filter.type = "bandpass";
+                        filter.frequency.value = freq;
+                        filter.Q.value = 1.2;
+                        const g = actx.createGain();
+                        g.gain.setValueAtTime(vol, t0);
+                        g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+                        src.connect(filter);
+                        filter.connect(g);
+                        g.connect(master);
+                        src.start(t0);
+                        src.stop(t0 + dur);
+                    }
+                    return {
+                        click: () => tone(880, 0.05, "triangle", 0.28),
+                        pop: () => {
+                            tone(500, 0.07, "sine", 0.35);
+                            tone(750, 0.09, "sine", 0.24, 0.035);
+                        },
+                        whoosh: () => noise(0.12, 0.12, 2400),
+                        thud: () => {
+                            tone(140, 0.1, "sine", 0.45);
+                            tone(85, 0.15, "sine", 0.35, 0.02);
+                        },
+                        tick: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 45) return;
+                            lastTick = now;
+                            tone(1200, 0.02, "sine", 0.14);
+                        },
+                        error: () => {
+                            tone(240, 0.09, "sawtooth", 0.18);
+                            tone(180, 0.13, "sawtooth", 0.16, 0.04);
+                        },
+                        success: () => {
+                            tone(660, 0.08, "sine", 0.28);
+                            tone(990, 0.11, "sine", 0.22, 0.05);
+                        },
+                        place: () => {
+                            tone(880, 0.06, "sine", 0.3);
+                            tone(1200, 0.08, "sine", 0.18, 0.02);
+                        },
+                    };
+                })();
+
+                /* ============================================================
+   STATE
+============================================================ */
+                const state = {
+                    mode: "diff",
+                    expr: "x^2",
+                    x0: 1,
+                    a: 0,
+                    b: 2,
+                    nSlider: 8,
+                    view: { xmin: -10, xmax: 10, ymin: -6, ymax: 10 },
+                };
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-calc-6") || "null",
+                    );
+                    if (s) {
+                        if (s.mode) state.mode = s.mode;
+                        if (typeof s.expr === "string") state.expr = s.expr;
+                        if (typeof s.x0 === "number") state.x0 = s.x0;
+                        if (typeof s.a === "number") state.a = s.a;
+                        if (typeof s.b === "number") state.b = s.b;
+                        if (typeof s.nSlider === "number")
+                            state.nSlider = s.nSlider;
+                    }
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-calc-6",
+                            JSON.stringify({
+                                mode: state.mode,
+                                expr: state.expr,
+                                x0: state.x0,
+                                a: state.a,
+                                b: state.b,
+                                nSlider: state.nSlider,
+                            }),
+                        );
+                    } catch (e) {}
+                };
+
+                /* ============================================================
+   EQUATION COMPILER
+============================================================ */
+                function compileFn(expr) {
+                    if (!expr || !expr.trim()) return null;
+                    try {
+                        let e = expr.trim();
+                        e = e
+                            .replace(/−/g, "-")
+                            .replace(/×/g, "*")
+                            .replace(/÷/g, "/")
+                            .replace(/π/g, "pi");
+                        const fns = [
+                            "sin",
+                            "cos",
+                            "tan",
+                            "asin",
+                            "acos",
+                            "atan",
+                            "sinh",
+                            "cosh",
+                            "tanh",
+                            "exp",
+                            "log",
+                            "ln",
+                            "sqrt",
+                            "abs",
+                            "pow",
+                            "floor",
+                            "ceil",
+                            "round",
+                        ];
+                        fns.forEach((fn) => {
+                            const target =
+                                fn === "ln" ? "Math.log" : "Math." + fn;
+                            e = e.replace(
+                                new RegExp(
+                                    "(?<![A-Za-z_.])" + fn + "\\s*\\(",
+                                    "g",
+                                ),
+                                target + "(",
+                            );
+                        });
+                        e = e.replace(
+                            /(?<![A-Za-z0-9_.])pi(?![A-Za-z0-9_])/g,
+                            "Math.PI",
+                        );
+                        e = e.replace(
+                            /(?<![A-Za-z0-9_.])e(?![A-Za-z0-9_(])/g,
+                            "Math.E",
+                        );
+                        e = e.replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+                        e = e.replace(/(\))([a-zA-Z(])/g, "$1*$2");
+                        e = e.replace(
+                            /-([a-zA-Z0-9_.]+)\^([a-zA-Z0-9_.]+)/g,
+                            "-($1**$2)",
+                        );
+                        e = e.replace(/\^/g, "**");
+                        const fn = new Function("x", "return (" + e + ");");
+                        const test = fn(1.234);
+                        if (typeof test !== "number")
+                            throw new Error("not a number");
+                        return fn;
+                    } catch (err) {
+                        return null;
+                    }
+                }
+
+                function numDeriv(f, x) {
+                    const h = Math.max(1e-6, Math.abs(x) * 1e-5);
+                    const y1 = f(x + h);
+                    const y2 = f(x - h);
+                    if (!isFinite(y1) || !isFinite(y2)) return NaN;
+                    return (y1 - y2) / (2 * h);
+                }
+
+                /* ============================================================
+   CANVAS
+============================================================ */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+
+                /* ⬇⬇⬇ THE FIX ⬇⬇⬇ */
+                function enforceAspect() {
+                    if (!W || !H) return;
+                    const v = state.view;
+                    const spanX = v.xmax - v.xmin;
+                    const spanY = v.ymax - v.ymin;
+                    if (!(spanX > 0) || !(spanY > 0)) return;
+                    const canvasAspect = W / H;
+                    const viewAspect = spanX / spanY;
+                    if (Math.abs(viewAspect - canvasAspect) < 1e-9) return;
+                    const cx = (v.xmin + v.xmax) / 2;
+                    const cy = (v.ymin + v.ymax) / 2;
+                    if (viewAspect > canvasAspect) {
+                        // view too wide → expand Y so cells become square
+                        const newSpanY = spanX / canvasAspect;
+                        v.ymin = cy - newSpanY / 2;
+                        v.ymax = cy + newSpanY / 2;
+                    } else {
+                        // view too narrow → expand X so cells become square
+                        const newSpanX = spanY * canvasAspect;
+                        v.xmin = cx - newSpanX / 2;
+                        v.xmax = cx + newSpanX / 2;
+                    }
+                }
+                /* ⬆⬆⬆ */
+
+                function resize() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    enforceAspect(); /* ← fix */
+                    draw();
+                }
+                new ResizeObserver(resize).observe(cv);
+
+                function toScreen(x, y) {
+                    const v = state.view;
+                    return {
+                        x: ((x - v.xmin) / (v.xmax - v.xmin)) * W,
+                        y: (1 - (y - v.ymin) / (v.ymax - v.ymin)) * H,
+                    };
+                }
+                function toWorld(sx, sy) {
+                    const v = state.view;
+                    return {
+                        x: v.xmin + (sx / W) * (v.xmax - v.xmin),
+                        y: v.ymax - (sy / H) * (v.ymax - v.ymin),
+                    };
+                }
+
+                function autoFitY(f, xmin, xmax) {
+                    let ymin = Infinity,
+                        ymax = -Infinity;
+                    for (let i = 0; i <= 400; i++) {
+                        const x = xmin + (i / 400) * (xmax - xmin);
+                        let y;
+                        try {
+                            y = f(x);
+                        } catch (e) {
+                            continue;
+                        }
+                        if (isFinite(y)) {
+                            const cy = Math.max(-22, Math.min(22, y));
+                            if (cy < ymin) ymin = cy;
+                            if (cy > ymax) ymax = cy;
+                        }
+                    }
+                    if (
+                        !isFinite(ymin) ||
+                        !isFinite(ymax) ||
+                        ymax - ymin < 1e-6
+                    )
+                        return [-5, 5];
+                    const pad = Math.max(0.8, (ymax - ymin) * 0.15);
+                    return [ymin - pad, ymax + pad];
+                }
+
+                /* ============================================================
+   DRAW
+============================================================ */
+                function fmtNum(v, d) {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r).replace("-", "−");
+                }
+
+                function drawGrid() {
+                    const v = state.view;
+                    const spanX = v.xmax - v.xmin;
+                    const spanY = v.ymax - v.ymin;
+                    const pick = (s) =>
+                        s > 25
+                            ? 5
+                            : s > 12
+                              ? 2
+                              : s > 5
+                                ? 1
+                                : s > 2
+                                  ? 0.5
+                                  : s > 0.8
+                                    ? 0.2
+                                    : 0.05;
+                    const stepX = pick(spanX);
+                    const stepY = pick(spanY);
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    for (
+                        let gx = Math.ceil(v.xmin / stepX) * stepX;
+                        gx <= v.xmax;
+                        gx += stepX
+                    ) {
+                        const p = toScreen(gx, 0);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, 0);
+                        ctx.lineTo(p.x, H);
+                        ctx.stroke();
+                    }
+                    for (
+                        let gy = Math.ceil(v.ymin / stepY) * stepY;
+                        gy <= v.ymax;
+                        gy += stepY
+                    ) {
+                        const p = toScreen(0, gy);
+                        ctx.beginPath();
+                        ctx.moveTo(0, p.y);
+                        ctx.lineTo(W, p.y);
+                        ctx.stroke();
+                    }
+
+                    const o = toScreen(0, 0);
+                    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                    ctx.lineWidth = 1.4;
+                    if (o.x >= 0 && o.x <= W) {
+                        ctx.beginPath();
+                        ctx.moveTo(o.x, 0);
+                        ctx.lineTo(o.x, H);
+                        ctx.stroke();
+                    }
+                    if (o.y >= 0 && o.y <= H) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, o.y);
+                        ctx.lineTo(W, o.y);
+                        ctx.stroke();
+                    }
+
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.28)";
+                    for (
+                        let gx = Math.ceil(v.xmin / stepX) * stepX;
+                        gx <= v.xmax;
+                        gx += stepX
+                    ) {
+                        if (Math.abs(gx) < 1e-9) continue;
+                        const p = toScreen(gx, 0);
+                        if (p.x < 20 || p.x > W - 20) continue;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "top";
+                        ctx.fillText(
+                            fmtNum(gx, stepX < 1 ? 1 : 0),
+                            p.x,
+                            p.y + 4,
+                        );
+                    }
+                    for (
+                        let gy = Math.ceil(v.ymin / stepY) * stepY;
+                        gy <= v.ymax;
+                        gy += stepY
+                    ) {
+                        if (Math.abs(gy) < 1e-9) continue;
+                        const p = toScreen(0, gy);
+                        if (p.y < 14 || p.y > H - 6) continue;
+                        ctx.textAlign = "right";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(
+                            fmtNum(gy, stepY < 1 ? 1 : 0),
+                            p.x - 4,
+                            p.y,
+                        );
+                    }
+                }
+
+                function drawCurve(f, color, width) {
+                    const v = state.view;
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width || 2.6;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    let started = false;
+                    const N = Math.min(1000, W * 2);
+                    const rangeY = v.ymax - v.ymin;
+                    const clipTop = v.ymax + rangeY * 0.5;
+                    const clipBot = v.ymin - rangeY * 0.5;
+                    for (let i = 0; i <= N; i++) {
+                        const x = v.xmin + (i / N) * (v.xmax - v.xmin);
+                        let y;
+                        try {
+                            y = f(x);
+                        } catch (e) {
+                            y = NaN;
+                        }
+                        if (!isFinite(y) || y < clipBot || y > clipTop) {
+                            started = false;
+                            continue;
+                        }
+                        const p = toScreen(x, y);
+                        if (!started) {
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawSegment(x1, y1, x2, y2, color, width, dash) {
+                    const a = toScreen(x1, y1),
+                        b = toScreen(x2, y2);
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width || 2;
+                    if (dash) ctx.setLineDash(dash);
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawDot(x, y, color, r, label) {
+                    const p = toScreen(x, y);
+                    if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30)
+                        return;
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r || 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    if (label) {
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.textAlign = "left";
+                        ctx.textBaseline = "bottom";
+                        ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                        ctx.lineWidth = 3.5;
+                        ctx.strokeText(label, p.x + 10, p.y - 8);
+                        ctx.fillStyle = color;
+                        ctx.fillText(label, p.x + 10, p.y - 8);
+                    }
+                    ctx.restore();
+                }
+
+                function renderDiff(f) {
+                    const v = state.view;
+                    drawGrid();
+                    drawCurve(f, "#38bdf8", 2.6);
+
+                    if (!isFinite(f(state.x0))) return;
+                    const y0 = f(state.x0);
+                    const m = numDeriv(f, state.x0);
+                    if (!isFinite(y0)) return;
+
+                    if (isFinite(m)) {
+                        const ext = (v.xmax - v.xmin) * 2;
+                        drawSegment(
+                            state.x0 - ext,
+                            y0 - m * ext,
+                            state.x0 + ext,
+                            y0 + m * ext,
+                            "#ffd60a",
+                            2.4,
+                        );
+                        drawSegment(
+                            state.x0,
+                            0,
+                            state.x0,
+                            y0,
+                            "rgba(255,214,10,0.35)",
+                            1.2,
+                            [4, 4],
+                        );
+                    }
+                    drawDot(
+                        state.x0,
+                        y0,
+                        "#ffd60a",
+                        6.5,
+                        `(${fmtNum(state.x0, 2)}, ${fmtNum(y0, 2)})`,
+                    );
+                }
+
+                function renderInt(f) {
+                    drawGrid();
+                    const a = state.a,
+                        b = state.b;
+                    const isInf = state.nSlider >= 51;
+                    const n = isInf ? 500 : state.nSlider;
+
+                    if (isInf) {
+                        ctx.save();
+                        ctx.beginPath();
+                        const pStart = toScreen(a, 0);
+                        ctx.moveTo(pStart.x, pStart.y);
+                        const steps = 400;
+                        for (let i = 0; i <= steps; i++) {
+                            const x = a + (i / steps) * (b - a);
+                            const y = f(x);
+                            if (!isFinite(y)) continue;
+                            const p = toScreen(x, y);
+                            ctx.lineTo(p.x, p.y);
+                        }
+                        const pEnd = toScreen(b, 0);
+                        ctx.lineTo(pEnd.x, pEnd.y);
+                        ctx.closePath();
+                        const grad = ctx.createLinearGradient(0, 0, 0, H);
+                        grad.addColorStop(0, "rgba(56,189,248,0.32)");
+                        grad.addColorStop(1, "rgba(56,189,248,0.10)");
+                        ctx.fillStyle = grad;
+                        ctx.fill();
+                        ctx.strokeStyle = "rgba(56,189,248,0.6)";
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                        ctx.restore();
+                    } else {
+                        const dx = (b - a) / n;
+                        ctx.save();
+                        for (let i = 0; i < n; i++) {
+                            const xL = a + i * dx;
+                            const yL = f(xL);
+                            if (!isFinite(yL)) continue;
+                            const pL = toScreen(xL, 0);
+                            const pT = toScreen(xL, yL);
+                            const pR = toScreen(xL + dx, 0);
+                            ctx.fillStyle = "rgba(56,189,248,0.20)";
+                            ctx.strokeStyle = "rgba(56,189,248,0.55)";
+                            ctx.lineWidth = Math.max(0.5, 1.4 - n * 0.02);
+                            const w = pR.x - pL.x;
+                            const h = pL.y - pT.y;
+                            ctx.beginPath();
+                            ctx.rect(pL.x, pT.y, w, h);
+                            ctx.fill();
+                            if (n <= 30) ctx.stroke();
+                        }
+                        ctx.restore();
+                    }
+
+                    drawCurve(f, "#38bdf8", 2.4);
+
+                    if (isFinite(f(a))) drawDot(a, 0, "#ffd60a", 4.5, "a");
+                    if (isFinite(f(b))) drawDot(b, 0, "#ffd60a", 4.5, "b");
+
+                    const pa = toScreen(a, 0),
+                        pb = toScreen(b, 0);
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,214,10,0.35)";
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(pa.x, 0);
+                    ctx.lineTo(pa.x, H);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(pb.x, 0);
+                    ctx.lineTo(pb.x, H);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                let currentFn = null;
+
+                function draw() {
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, W, H);
+                    const bg = ctx.createRadialGradient(
+                        W / 2,
+                        H / 2,
+                        0,
+                        W / 2,
+                        H / 2,
+                        Math.max(W, H) * 1.1,
+                    );
+                    bg.addColorStop(0, "rgba(20,30,45,0.15)");
+                    bg.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, W, H);
+
+                    if (!currentFn) {
+                        ctx.save();
+                        ctx.font = "500 14px Inter, sans-serif";
+                        ctx.fillStyle = "rgba(255,255,255,0.28)";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText("Enter a valid function", W / 2, H / 2);
+                        ctx.restore();
+                        return;
+                    }
+
+                    if (state.mode === "diff") renderDiff(currentFn);
+                    else renderInt(currentFn);
+                }
+
+                /* ============================================================
+   VIEW FIT — enforce square cells after fitting
+============================================================ */
+                function setViewToFit() {
+                    if (!currentFn) return;
+                    if (state.mode === "diff") {
+                        state.view.xmin = -10;
+                        state.view.xmax = 10;
+                        const [ymin, ymax] = autoFitY(currentFn, -10, 10);
+                        state.view.ymin = ymin;
+                        state.view.ymax = ymax;
+                    } else {
+                        const a = Math.min(state.a, state.b);
+                        const b = Math.max(state.a, state.b);
+                        const pad = Math.max(1, (b - a) * 0.3);
+                        state.view.xmin = a - pad;
+                        state.view.xmax = b + pad;
+                        const [ymin, ymax] = autoFitY(currentFn, a, b);
+                        state.view.ymin = Math.min(ymin, 0);
+                        state.view.ymax = Math.max(ymax, 0);
+                    }
+                    enforceAspect(); /* ← fix */
+                }
+
+                /* ============================================================
+   RESULTS
+============================================================ */
+                function updateResult() {
+                    const rl = $("rLabel"),
+                        rv = $("rValue"),
+                        rt = $("rTags");
+
+                    if (!currentFn) {
+                        rl.textContent = "—";
+                        rv.textContent = "—";
+                        rt.innerHTML = "";
+                        return;
+                    }
+
+                    if (state.mode === "diff") {
+                        const y0 = currentFn(state.x0);
+                        const m = numDeriv(currentFn, state.x0);
+                        rl.textContent = "Slope at x₀";
+                        if (isFinite(m)) {
+                            rv.textContent = fmtNum(m, 4);
+                            const c = y0 - m * state.x0;
+                            const tangentEq =
+                                m === 0
+                                    ? `y = ${fmtNum(y0, 3)}`
+                                    : `y = ${fmtNum(m, 3)}x ${c >= 0 ? "+" : "−"} ${fmtNum(Math.abs(c), 3)}`;
+                            rt.innerHTML = `
+        <span class="tag cy">f(${fmtNum(state.x0, 2)}) = ${fmtNum(y0, 4)}</span>
+        <span class="tag">${tangentEq}</span>
+      `;
+                        } else {
+                            rv.textContent = "undefined";
+                            rt.innerHTML = `<span class="tag pk">not differentiable here</span>`;
+                        }
+                    } else {
+                        const a = Math.min(state.a, state.b);
+                        const b = Math.max(state.a, state.b);
+                        const isInf = state.nSlider >= 51;
+                        const n = isInf ? 500 : state.nSlider;
+                        let sum = 0;
+                        const dx = (b - a) / n;
+                        for (let i = 0; i < n; i++) {
+                            const x = a + i * dx;
+                            let y;
+                            try {
+                                y = currentFn(x);
+                            } catch (e) {
+                                y = 0;
+                            }
+                            if (isFinite(y)) sum += y * dx;
+                        }
+                        rl.textContent = isInf
+                            ? "Area (n → ∞)"
+                            : `Area (n = ${n})`;
+                        rv.textContent = fmtNum(sum, 5);
+                        rt.innerHTML = `
+      <span class="tag cy">[${fmtNum(a, 2)}, ${fmtNum(b, 2)}]</span>
+      <span class="tag">${isInf ? "∞ rectangles" : `${n} rectangle${n === 1 ? "" : "s"}`}</span>
+    `;
+                    }
+                }
+
+                /* ============================================================
+   SIDEBAR CONTROLS
+============================================================ */
+                function buildControls() {
+                    const box = $("ctrl");
+                    box.innerHTML = "";
+
+                    if (state.mode === "diff") {
+                        box.insertAdjacentHTML(
+                            "beforeend",
+                            `
+      <h2>Tangent point</h2>
+      <div class="sl">
+        <label>x₀ <b>${fmtNum(state.x0, 2)}</b></label>
+        <input type="range" id="x0Slider" min="-10" max="10" step="0.05" value="${state.x0}">
+      </div>
+      <div class="hint">Tap the curve to move the tangent.</div>
+    `,
+                        );
+                        const sl = $("x0Slider");
+                        sl.addEventListener("input", () => {
+                            state.x0 = +sl.value;
+                            sl.parentElement.querySelector("b").textContent =
+                                fmtNum(state.x0, 2);
+                            syncX0ToOverlay();
+                            Sound.tick();
+                            updateResult();
+                            draw();
+                            save();
+                        });
+                    } else {
+                        const isInf = state.nSlider >= 51;
+                        const nLabel = isInf ? "∞" : String(state.nSlider);
+                        box.insertAdjacentHTML(
+                            "beforeend",
+                            `
+      <h2>Interval</h2>
+      <div class="sl">
+        <label>a <b>${fmtNum(state.a, 2)}</b></label>
+        <input type="range" id="aSlider" min="-10" max="10" step="0.1" value="${state.a}">
+      </div>
+      <div class="sl">
+        <label>b <b>${fmtNum(state.b, 2)}</b></label>
+        <input type="range" id="bSlider" min="-10" max="10" step="0.1" value="${state.b}">
+      </div>
+      <h2 style="margin-top:16px">Rectangles</h2>
+      <div class="sl">
+        <label>n <b>${nLabel}</b></label>
+        <input type="range" id="nSlider" min="1" max="51" step="1" value="${state.nSlider}">
+      </div>
+      <button class="btn p" id="refineBtn" style="margin-top:10px">Refine → ∞</button>
+    `,
+                        );
+
+                        $("aSlider").addEventListener("input", (e) => {
+                            state.a = +e.target.value;
+                            if (state.a >= state.b) {
+                                state.b = state.a + 0.1;
+                                const bSl = $("bSlider");
+                                if (bSl) {
+                                    bSl.value = state.b;
+                                    bSl.parentElement.querySelector(
+                                        "b",
+                                    ).textContent = fmtNum(state.b, 2);
+                                }
+                            }
+                            e.target.parentElement.querySelector(
+                                "b",
+                            ).textContent = fmtNum(state.a, 2);
+                            Sound.tick();
+                            setViewToFit();
+                            updateResult();
+                            draw();
+                            save();
+                        });
+
+                        $("bSlider").addEventListener("input", (e) => {
+                            state.b = +e.target.value;
+                            if (state.b <= state.a) {
+                                state.a = state.b - 0.1;
+                                const aSl = $("aSlider");
+                                if (aSl) {
+                                    aSl.value = state.a;
+                                    aSl.parentElement.querySelector(
+                                        "b",
+                                    ).textContent = fmtNum(state.a, 2);
+                                }
+                            }
+                            e.target.parentElement.querySelector(
+                                "b",
+                            ).textContent = fmtNum(state.b, 2);
+                            Sound.tick();
+                            setViewToFit();
+                            updateResult();
+                            draw();
+                            save();
+                        });
+
+                        $("nSlider").addEventListener("input", (e) => {
+                            state.nSlider = +e.target.value;
+                            const inf = state.nSlider >= 51;
+                            e.target.parentElement.querySelector(
+                                "b",
+                            ).textContent = inf ? "∞" : String(state.nSlider);
+                            syncNToOverlay();
+                            Sound.tick();
+                            updateResult();
+                            draw();
+                            save();
+                        });
+
+                        $("refineBtn").addEventListener("click", () => {
+                            Sound.pop();
+                            animateRefine();
+                        });
+                    }
+                }
+
+                /* ============================================================
+   FULLSCREEN OVERLAY SLIDER
+============================================================ */
+                function buildStageOverlay() {
+                    const ov = $("stageOverlay");
+                    if (!ov) return;
+
+                    if (state.mode === "diff") {
+                        ov.innerHTML = `
+      <span class="ov-label">x₀</span>
+      <input type="range" class="ov-slider" id="ovX0" min="-10" max="10" step="0.05" value="${state.x0}" aria-label="Tangent point">
+      <span class="ov-value" id="ovX0Val">${fmtNum(state.x0, 2)}</span>
+    `;
+                        $("ovX0").addEventListener("input", (e) => {
+                            state.x0 = +e.target.value;
+                            $("ovX0Val").textContent = fmtNum(state.x0, 2);
+                            syncX0ToSidebar();
+                            Sound.tick();
+                            updateResult();
+                            draw();
+                            save();
+                        });
+                    } else {
+                        const isInf = state.nSlider >= 51;
+                        ov.innerHTML = `
+      <span class="ov-label">n</span>
+      <input type="range" class="ov-slider" id="ovN" min="1" max="51" step="1" value="${state.nSlider}" aria-label="Number of rectangles">
+      <span class="ov-value" id="ovNVal">${isInf ? "∞" : String(state.nSlider)}</span>
+    `;
+                        $("ovN").addEventListener("input", (e) => {
+                            state.nSlider = +e.target.value;
+                            const inf = state.nSlider >= 51;
+                            $("ovNVal").textContent = inf
+                                ? "∞"
+                                : String(state.nSlider);
+                            syncNToSidebar();
+                            Sound.tick();
+                            updateResult();
+                            draw();
+                            save();
+                        });
+                    }
+                }
+
+                function syncX0ToSidebar() {
+                    const sb = $("x0Slider");
+                    if (sb) {
+                        sb.value = state.x0;
+                        sb.parentElement.querySelector("b").textContent =
+                            fmtNum(state.x0, 2);
+                    }
+                }
+                function syncNToSidebar() {
+                    const sb = $("nSlider");
+                    if (sb) {
+                        sb.value = state.nSlider;
+                        const inf = state.nSlider >= 51;
+                        sb.parentElement.querySelector("b").textContent = inf
+                            ? "∞"
+                            : String(state.nSlider);
+                    }
+                }
+                function syncX0ToOverlay() {
+                    const ov = $("ovX0");
+                    if (ov) {
+                        ov.value = state.x0;
+                        const v = $("ovX0Val");
+                        if (v) v.textContent = fmtNum(state.x0, 2);
+                    }
+                }
+                function syncNToOverlay() {
+                    const ov = $("ovN");
+                    if (ov) {
+                        ov.value = state.nSlider;
+                        const v = $("ovNVal");
+                        if (v)
+                            v.textContent =
+                                state.nSlider >= 51
+                                    ? "∞"
+                                    : String(state.nSlider);
+                    }
+                }
+
+                /* ============================================================
+   REFINE ANIMATION
+============================================================ */
+                function animateRefine() {
+                    const start = state.nSlider,
+                        end = 51;
+                    if (start === end) return;
+                    const t0 = performance.now(),
+                        dur = 2000;
+                    function step(now) {
+                        const t = Math.min(1, (now - t0) / dur);
+                        const ease = 1 - Math.pow(1 - t, 3);
+                        state.nSlider = Math.round(
+                            start + (end - start) * ease,
+                        );
+                        const sl = $("nSlider");
+                        if (sl) {
+                            sl.value = state.nSlider;
+                            const inf = state.nSlider >= 51;
+                            sl.parentElement.querySelector("b").textContent =
+                                inf ? "∞" : String(state.nSlider);
+                        }
+                        syncNToOverlay();
+                        updateResult();
+                        draw();
+                        if (t < 1) requestAnimationFrame(step);
+                        else {
+                            Sound.success();
+                            save();
+                        }
+                    }
+                    requestAnimationFrame(step);
+                }
+
+                /* ============================================================
+   MODE SWITCH
+============================================================ */
+                function setMode(mode) {
+                    state.mode = mode;
+                    document.querySelectorAll("#nav a").forEach((a) => {
+                        if (a.dataset.mode === mode)
+                            a.setAttribute("aria-current", "page");
+                        else a.removeAttribute("aria-current");
+                    });
+                    $("title").textContent =
+                        mode === "diff" ? "Differential" : "Integration";
+                    buildControls();
+                    buildStageOverlay();
+                    setViewToFit();
+                    updateResult();
+                    draw();
+                    save();
+                }
+
+                document.querySelectorAll("#nav a").forEach((a) => {
+                    a.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        Sound.pop();
+                        setMode(a.dataset.mode);
+                    });
+                });
+
+                /* ============================================================
+   EQUATION INPUT
+============================================================ */
+                const eqInput = $("eq");
+                const eqWrap = $("eqWrap");
+                const eqHint = $("eqHint");
+
+                function updateEquation() {
+                    const expr = eqInput.value.trim();
+                    state.expr = expr;
+                    const fn = compileFn(expr);
+                    if (!fn) {
+                        currentFn = null;
+                        eqWrap.classList.add("invalid");
+                        eqHint.textContent = expr ? "Invalid expression" : "";
+                        Sound.error();
+                        draw();
+                        updateResult();
+                        return;
+                    }
+                    try {
+                        const t = fn(2);
+                        if (typeof t !== "number" || !isFinite(t)) fn(0);
+                    } catch (e) {
+                        currentFn = null;
+                        eqWrap.classList.add("invalid");
+                        eqHint.textContent = "Invalid expression";
+                        Sound.error();
+                        draw();
+                        updateResult();
+                        return;
+                    }
+                    currentFn = fn;
+                    eqWrap.classList.remove("invalid");
+                    eqHint.textContent = "";
+                    Sound.success();
+                    setViewToFit();
+                    draw();
+                    updateResult();
+                    save();
+                }
+
+                eqInput.addEventListener("input", () => {
+                    const fn = compileFn(eqInput.value.trim());
+                    if (fn) eqWrap.classList.remove("invalid");
+                    else if (eqInput.value.trim())
+                        eqWrap.classList.add("invalid");
+                });
+                eqInput.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.target.blur();
+                    }
+                });
+                eqInput.addEventListener("blur", updateEquation);
+
+                /* ============================================================
+   POINTER — pan, pinch, click, wheel
+============================================================ */
+                const pointers = new Map();
+                let dragState = null;
+                let pinchState = null;
+
+                function rectOf() {
+                    return cv.getBoundingClientRect();
+                }
+
+                cv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    const r = rectOf();
+                    const mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    if (pointers.size === 2) {
+                        dragState = null;
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        const midX = (p1.x + p2.x) / 2,
+                            midY = (p1.y + p2.y) / 2;
+                        const v = state.view;
+                        pinchState = {
+                            dist,
+                            view: { ...v },
+                            wx: v.xmin + (midX / W) * (v.xmax - v.xmin),
+                            wy: v.ymax - (midY / H) * (v.ymax - v.ymin),
+                        };
+                    } else if (pointers.size === 1) {
+                        dragState = {
+                            startX: mx,
+                            startY: my,
+                            startView: { ...state.view },
+                            moved: false,
+                        };
+                    }
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    if (!pointers.has(e.pointerId)) return;
+                    e.preventDefault();
+                    const r = rectOf();
+                    const mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+
+                    if (pointers.size === 2 && pinchState) {
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        const midX = (p1.x + p2.x) / 2,
+                            midY = (p1.y + p2.y) / 2;
+                        const scale = pinchState.dist / dist;
+                        const sv = pinchState.view;
+                        const spanX = sv.xmax - sv.xmin;
+                        const spanY = sv.ymax - sv.ymin;
+                        const newSpanX = spanX * scale;
+                        const newSpanY = spanY * scale;
+                        state.view.xmin = pinchState.wx - (midX / W) * newSpanX;
+                        state.view.xmax = state.view.xmin + newSpanX;
+                        state.view.ymax = pinchState.wy + (midY / H) * newSpanY;
+                        state.view.ymin = state.view.ymax - newSpanY;
+                        Sound.tick();
+                        draw();
+                        return;
+                    }
+
+                    if (dragState) {
+                        const dx = mx - dragState.startX;
+                        const dy = my - dragState.startY;
+                        if (!dragState.moved && Math.hypot(dx, dy) > 4)
+                            dragState.moved = true;
+                        if (!dragState.moved) return;
+                        const sv = dragState.startView;
+                        const spanX = sv.xmax - sv.xmin;
+                        const spanY = sv.ymax - sv.ymin;
+                        const worldDx = -(dx / W) * spanX;
+                        const worldDy = (dy / H) * spanY;
+                        state.view.xmin = sv.xmin + worldDx;
+                        state.view.xmax = sv.xmax + worldDx;
+                        state.view.ymin = sv.ymin + worldDy;
+                        state.view.ymax = sv.ymax + worldDy;
+                        draw();
+                    }
+                });
+
+                function endPointer(e) {
+                    const r = rectOf();
+                    const mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchState = null;
+
+                    if (pointers.size === 0 && dragState) {
+                        if (
+                            !dragState.moved &&
+                            state.mode === "diff" &&
+                            currentFn
+                        ) {
+                            let best = null,
+                                bestD = 30;
+                            const v = state.view;
+                            const samples = 500;
+                            for (let i = 0; i <= samples; i++) {
+                                const x =
+                                    v.xmin + (i / samples) * (v.xmax - v.xmin);
+                                let y;
+                                try {
+                                    y = currentFn(x);
+                                } catch (e) {
+                                    continue;
+                                }
+                                if (!isFinite(y)) continue;
+                                const p = toScreen(x, y);
+                                const d = Math.hypot(p.x - mx, p.y - my);
+                                if (d < bestD) {
+                                    bestD = d;
+                                    best = x;
+                                }
+                            }
+                            if (best != null) {
+                                state.x0 = Math.round(best * 100) / 100;
+                                Sound.place();
+                                syncX0ToSidebar();
+                                syncX0ToOverlay();
+                                updateResult();
+                                draw();
+                                save();
+                            }
+                        }
+                        dragState = null;
+                    }
+                }
+                cv.addEventListener("pointerup", endPointer);
+                cv.addEventListener("pointercancel", (e) => {
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchState = null;
+                    if (pointers.size === 0) dragState = null;
+                });
+                cv.addEventListener("lostpointercapture", (e) => {
+                    pointers.delete(e.pointerId);
+                    if (pointers.size === 0) {
+                        dragState = null;
+                        pinchState = null;
+                    }
+                });
+
+                cv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        const r = rectOf();
+                        const mx = e.clientX - r.left,
+                            my = e.clientY - r.top;
+                        const factor = e.deltaY > 0 ? 1.12 : 0.89;
+                        const v = state.view;
+                        const spanX = v.xmax - v.xmin;
+                        const spanY = v.ymax - v.ymin;
+                        const wx = v.xmin + (mx / W) * spanX;
+                        const wy = v.ymax - (my / H) * spanY;
+                        const newSpanX = spanX * factor;
+                        const newSpanY = spanY * factor;
+                        state.view.xmin = wx - (mx / W) * newSpanX;
+                        state.view.xmax = state.view.xmin + newSpanX;
+                        state.view.ymax = wy + (my / H) * newSpanY;
+                        state.view.ymin = state.view.ymax - newSpanY;
+                        Sound.tick();
+                        draw();
+                    },
+                    { passive: false },
+                );
+
+                /* ============================================================
+   FULLSCREEN
+============================================================ */
+                function toggleFull(on) {
+                    const stage = $("stage");
+                    stage.classList.toggle("full", on);
+                    document.body.classList.toggle("nos", on);
+                    Sound.thud();
+                    setTimeout(resize, 80);
+                }
+                $("fvBtn").addEventListener("click", () =>
+                    toggleFull(!$("stage").classList.contains("full")),
+                );
+
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                        else
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        Sound.click();
+                    }
+                    if (e.key === "Escape") {
+                        if ($("stage").classList.contains("full"))
+                            toggleFull(false);
+                        else if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                    }
+                });
+
+                /* ============================================================
+   INIT
+============================================================ */
+                eqInput.value = state.expr;
+                resize();
+                setMode(state.mode);
+                const fn = compileFn(state.expr);
+                if (fn) {
+                    currentFn = fn;
+                    setViewToFit();
+                    draw();
+                    updateResult();
+                }
+            })();
+        </script>
+    </body>
+</html>

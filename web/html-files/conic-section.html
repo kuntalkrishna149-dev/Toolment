@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOOLMENT · Conic Sections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030407;--c1:#0a0e17;--c2:#0d1322;--ln:rgba(46,123,255,0.28);--lh:#ffd60a;--tx:#f7f9ff;--mu:#8c9cb8;--b:#2e7bff;--b2:#38d0ff;--y:#ffd60a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Sora","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body.nos{overflow:hidden}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;background:radial-gradient(42% 38% at 16% 12%,rgba(255,214,10,.08),transparent 70%),radial-gradient(45% 42% at 85% 18%,rgba(46,123,255,.12),transparent 70%),radial-gradient(48% 44% at 75% 85%,rgba(56,208,255,.08),transparent 70%);animation:meshGlow 18s ease-in-out infinite alternate}
+@keyframes meshGlow{0%{transform:scale(1) rotate(0deg);filter:hue-rotate(0deg)}100%{transform:scale(1.08) rotate(3deg);filter:hue-rotate(15deg)}}
+svg{display:block}a{color:inherit;text-decoration:none}
+.shell{position:relative;max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:40px;height:40px;fill:var(--y);flex:none;filter:drop-shadow(0 0 10px rgba(255,214,10,.45))}
+.brand b{display:block;letter-spacing:.2em;font-size:17px;font-weight:800;color:var(--y)}
+.brand small{color:var(--mu);font-size:12px}
+.hr{display:flex;align-items:center;gap:10px}
+kbd{font:600 12px "JetBrains Mono",monospace;background:var(--c2);border:1px solid var(--ln);border-bottom-width:3px;border-radius:7px;padding:1px 7px;color:var(--y)}
+.kh{color:var(--mu);font-size:12px}
+.seg{display:flex;gap:3px;background:var(--c1);border:1px solid var(--ln);padding:4px;border-radius:16px;cursor:pointer;user-select:none}
+.seg a{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:12px;color:var(--mu);font-weight:600;font-size:13px;transition:.15s}
+.seg a:hover{color:var(--tx)}
+.seg a[aria-current=page]{background:var(--y);color:#000;box-shadow:0 6px 18px -6px var(--y)}
+.ic{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(max-width:700px){.kh{display:none}}
+@media(max-width:560px){.hr{width:100%}.seg{width:100%}.seg a{flex:1;padding:8px 6px}}
+.bento{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:start}
+.col{display:flex;flex-direction:column;gap:26px;min-width:0}
+@media(min-width:901px){.col.l{position:sticky;top:12px}.col.r>.card:first-child{border-top:0;padding-top:0}}
+@media(max-width:900px){.bento{grid-template-columns:minmax(0,1fr)}}
+.card{border-top:1px solid var(--ln);padding:22px 0 0;min-width:0}
+.stage{border-top:0;padding-top:0}
+@media(max-width:560px){.shell{padding:12px}}
+h2{margin:0 0 4px;font-size:15px;font-weight:700}
+.mu{color:var(--mu)}.sm{font-size:12.5px}
+.lab{font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.stage .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+svg.cv{width:100%;height:auto;border-radius:16px;background:#050810;border:1px solid var(--ln);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+svg.cv.t0{touch-action:none;cursor:grab}svg.cv.t0:active{cursor:grabbing}
+.zctrl{align-items:center;margin:0 0 10px}.zctrl .btn{padding:7px 10px}.zctrl .mu{flex:1;min-width:180px}@media(max-width:560px){.zctrl .mu{flex-basis:100%;min-width:0}.zctrl .btn{flex:1;justify-content:center}}
+body.nos{overflow:hidden!important}
+body.nos header{display:none!important}
+body.nos .col.l{position:static!important}
+.stage.full{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:999999!important;margin:0!important;border-radius:0!important;border:0!important;display:flex!important;flex-direction:column!important;background:var(--bg)!important;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))!important;animation:pop .25s ease both;max-width:none!important;max-height:none!important;overflow:hidden!important}
+.stage.full svg.cv{flex:1 1 0%!important;min-height:0!important;height:100%!important;width:100%!important}
+.big{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(28px,6vw,44px);letter-spacing:-.03em;color:var(--y);line-height:1.1;margin:6px 0 10px;overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--y);color:#000;font-size:12px;font-weight:700}
+.tag.o{background:transparent;color:var(--mu);border:1px solid var(--ln);font-weight:500;font-family:"JetBrains Mono",monospace}
+.tag.bad{background:#7f1d3a;color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.btn{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--ln);background:var(--c2);color:var(--tx);border-radius:12px;padding:9px 11px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--lh)}.btn:active{transform:scale(.96)}
+.btn[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sl{margin-top:14px}.sl label{display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.sl b{font-family:"JetBrains Mono",monospace;color:var(--y)}
+input[type=range]{width:100%;accent-color:var(--y);margin:8px 0 0;height:24px;cursor:pointer}
+.frm{background:#050810;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:13px;overflow-x:auto;white-space:nowrap}
+.frm.s{color:var(--y);font-weight:700}
+.tb{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:13px;margin-top:8px}.tb th,.tb td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--ln)}.tb th{color:var(--y);font-weight:700}
+.tb tr.cur td{background:var(--y);color:#000;font-weight:700}
+.g{border:1px solid var(--ln);border-radius:16px;padding:14px;background:var(--c1);cursor:pointer;user-select:none;display:flex;flex-direction:column;gap:4px;margin-top:12px;transition:.2s}
+.g.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 14px 34px -18px var(--c)}
+.g.off{opacity:.62}
+.g .tp{display:flex;justify-content:space-between;align-items:center}
+.g .tp svg{width:26px;height:26px}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--ln);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#8fa3d1;transition:.2s}
+.g.on .sw{background:var(--c)}.g.on .sw::after{left:19px;background:#04101f}
+.g b{font-size:15px}.g .gs{font-size:12px;color:var(--mu)}
+body[data-step="1"] .s2{display:none!important}
+body[data-step="2"] .s1{display:none!important}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.fchip{display:none}.stage.full .fchip{display:inline-flex}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:24px 0 8px}
+.btn:focus-visible,.seg a:focus-visible,.g:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body data-step="1">
+<div class="shell">
+<header>
+<a class="brand" href="#" aria-label="TOOLMENT">
+<svg class="logo" viewBox="0 0 500 500"><path d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"/></svg>
+<div><b>TOOLMENT</b><small>by Vinay Kuntal</small></div>
+</a>
+<div class="hr">
+<span class="kh"><kbd>/</kbd> full screen</span>
+<nav class="seg" id="nav">
+  <a data-s="1" aria-current="page">1 · Cone</a>
+  <a data-s="2">2 · Section</a>
+</nav>
+</div>
+</header>
+
+<div class="bento">
+<!-- Left Column: Visualizers (3D and 2D) stacked for laptop layout -->
+<div class="col l">
+<!-- 3D Stage -->
+<section class="card stage">
+<div class="hd">
+  <div><h2>3D Visualization</h2><span class="mu sm">Drag to rotate. Shift+drag to pan. Wheel to zoom.</span></div>
+  <span class="tag o fchip" id="fc"></span>
+  <button class="btn" data-fv><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full view</span></button>
+</div>
+<div class="zctrl chips" aria-label="3D zoom and pan controls">
+  <button class="btn" type="button" data-zoom="-">− Zoom</button>
+  <button class="btn" type="button" data-zoom="+">+ Zoom</button>
+  <button class="btn" type="button" data-zoom="reset">Reset view</button>
+</div>
+<svg class="cv t0" id="sv" viewBox="0 0 700 480"></svg>
+</section>
+
+<!-- 2D View (Below 3D in step 2) -->
+<section class="card s2">
+  <h2>Section as seen in the cutting plane</h2>
+  <span class="mu sm">Intrinsic coords: <b>s</b> along the slope, <b>t</b> horizontally across.</span>
+  <svg class="cv" id="pv" viewBox="0 0 600 320" style="margin-top:10px"></svg>
+</section>
+</div>
+
+<!-- Right Column: Controls, Results, Working -->
+<div class="col r">
+<!-- Output Result -->
+<section class="card">
+  <span class="lab">Identification</span>
+  <div class="big" id="rName">Double cone</div>
+  <div class="tags" id="rTags"></div>
+</section>
+
+<!-- Controls -->
+<section class="card">
+  <span class="lab">Cone & Plane Parameters</span>
+  <div class="sl">
+    <label for="iAl">Semi-vertical angle α <b id="vAl">30°</b></label>
+    <input type="range" id="iAl" min="15" max="55" step="1" value="30">
+  </div>
+  
+  <div class="s1">
+    <div class="chips">
+      <button class="btn" id="playBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Auto Sweep</button>
+    </div>
+  </div>
+
+  <div class="s2">
+    <div class="sl">
+      <label for="iBe">Plane tilt angle β <b id="vBe">55°</b></label>
+      <input type="range" id="iBe" min="0" max="90" step="1" value="55">
+    </div>
+    <div class="sl">
+      <label for="iY">Plane meets axis at y₀ = <b id="vY">1.2</b></label>
+      <input type="range" id="iY" min="-2.6" max="2.6" step="0.1" value="1.2">
+      <div class="mu sm" style="margin-top:4px">Snaps to 0 near center for degenerate cases.</div>
+    </div>
+    
+    <div class="lab" style="margin-top:16px">Class 11 Presets</div>
+    <div class="chips" id="pre">
+      <button class="btn" data-p="c">Circle</button>
+      <button class="btn" data-p="e">Ellipse</button>
+      <button class="btn" data-p="p">Parabola</button>
+      <button class="btn" data-p="h">Hyperbola</button>
+    </div>
+    <div class="chips" id="preDeg">
+      <button class="btn" data-p="pt">Point</button>
+      <button class="btn" data-p="ln">Line</button>
+      <button class="btn" data-p="pl">Pair of lines</button>
+    </div>
+  </div>
+
+  <!-- Animated Switch Toggle for Labels -->
+  <div class="g on" id="lTog" role="switch" aria-checked="true" tabindex="0" style="--c:var(--y)">
+    <div class="tp">
+      <svg class="ic" viewBox="0 0 24 24" style="stroke:currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span class="sw"></span>
+    </div>
+    <b>Show Annotations</b>
+    <span class="gs">Display Nappe, Base, Axis, and Generator labels</span>
+  </div>
+</section>
+
+<!-- Mathematical Working -->
+<section class="card">
+  <h2>Equations & Working</h2>
+  <div id="wk"></div>
+</section>
+
+<!-- NCERT Table -->
+<section class="card s2">
+  <h2>NCERT Criteria (Class 11)</h2>
+  <table class="tb" id="rule"></table>
+</section>
+</div>
+</div>
+<footer>© TOOLMENT · by Vinay Kuntal</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const RAD = Math.PI / 180;
+const H = 3.2; 
+const TX = "var(--tx)";
+const BLUE = "var(--b)"; 
+const BLUE2 = "var(--b2)"; 
+const YELLOW = "var(--y)";
+
+const fmt = (n, d = 2) => {
+  const v = Math.round(n * 10 ** d) / 10 ** d;
+  return String(v === 0 ? 0 : v).replace("-", "−");
+};
+
+const mkAdd = svg => (tag, attrs, text) => {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  svg.appendChild(el);
+  return el;
+};
+
+const toPt = (svg, e) => {
+  const q = svg.createSVGPoint();
+  q.x = e.clientX;
+  q.y = e.clientY;
+  return q.matrixTransform(svg.getScreenCTM().inverse());
+};
+
+function vbox(svg, bw, bh) {
+  let w = bw, h = bh;
+  if (svg.closest(".stage.full")) {
+    const a = svg.clientHeight / svg.clientWidth;
+    if (a >= bh / bw) h = bw * a;
+    else { h = bh; w = bh / a; }
+  }
+  const v = w + " " + h;
+  if (svg._v !== v) {
+    svg._v = v;
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  }
+  return [w, h];
+}
+
+const fit = (s, vw, vh) => Math.max(1, 1 / Math.min(s.clientWidth / vw, s.clientHeight / vh));
+
+const sv = $("sv"), pv = $("pv"), add = mkAdd(sv), padd = mkAdd(pv);
+
+// Global state
+let al = 30, be = 55, y0 = 1.2, step = 1;
+let gen = 0, playing = false, yaw = 0.65, pit = 0.32, last = 0;
+let zoom = 1, pan = {x: 0, y: 0};
+let showL = true; // Toggle for annotations
+
+// Mathematical Intersection Calculation
+function sect() {
+  const k = Math.tan(al * RAD), cb = Math.cos(be * RAD), sb = Math.sin(be * RAD);
+  const A = k * k * cb * cb - sb * sb, B = 2 * k * k * y0 * cb, C = k * k * y0 * y0;
+  const runs = [];
+  let cur = [], pt = null;
+
+  const end = () => { if (cur.length > 1) runs.push(cur); cur = []; };
+  const push = (s, t) => {
+    if (Math.abs(y0 + s * cb) <= H * 1.05) cur.push([s, t]); else end();
+  };
+
+  if (Math.abs(y0) < 0.001 && A < -1e-7) {
+    pt = [0, 0];
+  } else if (A < -1e-7) {
+    const s0 = -B / (2 * A), K = C - B * B / (4 * A);
+    if (K < 1e-7) pt = [s0, 0];
+    else {
+      const a = Math.sqrt(Math.max(0, K / -A)), b = Math.sqrt(Math.max(0, K));
+      for (let i = 0; i <= 200; i++) {
+        const f = (i / 200) * 2 * Math.PI;
+        push(s0 + a * Math.cos(f), b * Math.sin(f));
+      }
+      end();
+    }
+  } else {
+    for (const sg of [1, -1]) {
+      for (let i = 0; i <= 1000; i++) {
+        const s = -12 + i * 0.024;
+        const r = A * s * s + B * s + C;
+        if (r >= -1e-7) push(s, sg * Math.sqrt(Math.max(r, 0))); else end();
+      }
+      end();
+    }
+  }
+  return { A, B, C, runs, pt, k, cb, sb };
+}
+
+// 3D Rendering (Orthographic Projection)
+function d3(sec) {
+  const [VW, VH] = vbox(sv, 700, 480);
+  const S = fit(sv, VW, VH);
+  const kScale = Math.min(S, 1.7);
+  const U = 46 * kScale * zoom;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+
+  const P = (x, y, z) => [
+    VW / 2 + pan.x + (x * cy + z * sy) * U,
+    VH / 2 + pan.y + 10 - (x * sy * sp + y * cp - z * cy * sp) * U
+  ];
+  const pd = a => a.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+
+  const tn = Math.tan(al * RAD), R = tn * H;
+  const full = step === 2 || gen >= 1;
+  const maxTh = full ? 2 * Math.PI : gen * 2 * Math.PI;
+  sv.innerHTML = "";
+
+  // Reference grid
+  for(let g = -3.2; g <= 3.2; g += 1.6) {
+    add("path", {d: pd([P(g,-H,-3.2), P(g,-H,3.2)]), fill: "none", stroke: "var(--ln)", "stroke-width": 1});
+    add("path", {d: pd([P(-3.2,-H,g), P(3.2,-H,g)]), fill: "none", stroke: "var(--ln)", "stroke-width": 1});
+  }
+
+  // Draw 90 dense continuous generators for smooth cone shell (No intermediate rings)
+  let mesh = "";
+  for (let i = 0; i < 90; i++) {
+    const a = (i / 90) * 2 * Math.PI;
+    if (a > maxTh) break;
+    mesh += pd([P(R * Math.cos(a), H, R * Math.sin(a)), P(-R * Math.cos(a), -H, -R * Math.sin(a))]);
+  }
+  
+  // Draw ONLY upper and lower base circumferences
+  for (const h of [-H, H]) {
+    const rL = tn * Math.abs(h), q = [];
+    for (let i = 0; i <= 90; i++) {
+      const a = (i / 90) * 2 * Math.PI;
+      if (a > maxTh + 0.001) break;
+      q.push(P(rL * Math.cos(a), h, rL * Math.sin(a)));
+    }
+    if (q.length > 1) mesh += pd(q);
+  }
+
+  // Draw the cone lines using the blue theme
+  add("path", { d: mesh, fill: "none", stroke: BLUE, "stroke-width": 1.2, opacity: 0.55 });
+
+  // Axis
+  const axTop = P(0, H + 0.8, 0), axBot = P(0, -H - 0.7, 0);
+  add("path", { d: pd([axBot, axTop]), fill: "none", stroke: TX, "stroke-width": 1.6, "stroke-dasharray": "6 4" });
+
+  const v0 = P(0, 0, 0);
+
+  // Optional Labels and Anatomy
+  if (showL) {
+    add("text", { x: axTop[0] + 8, y: axTop[1] + 4, fill: TX, "font-size": 13, "font-weight": 700, "font-family": "Inter, sans-serif" }, "Axis");
+    add("text", { x: v0[0] + 10, y: v0[1] + 18, fill: TX, "font-size": 14, "font-weight": 800, "font-family": "JetBrains Mono, monospace" }, "V");
+    
+    // Nappe labels
+    const un = P(0, H * 0.55, -R * 0.8), ln = P(0, -H * 0.55, -R * 0.8);
+    add("text", { x: un[0], y: un[1], fill: BLUE2, "font-size": 12, "font-weight": 600, opacity: 0.8, "text-anchor": "middle" }, "Upper Nappe");
+    add("text", { x: ln[0], y: ln[1], fill: BLUE2, "font-size": 12, "font-weight": 600, opacity: 0.8, "text-anchor": "middle" }, "Lower Nappe");
+
+    // Base Circumference Labels
+    const uBase = P(R * 0.7, H, R * 0.7), lBase = P(R * 0.7, -H, R * 0.7);
+    add("text", { x: uBase[0] + 10, y: uBase[1], fill: BLUE, "font-size": 11, "font-weight": 600, opacity: 0.9 }, "Upper Base");
+    add("text", { x: lBase[0] + 10, y: lBase[1], fill: BLUE, "font-size": 11, "font-weight": 600, opacity: 0.9 }, "Lower Base");
+  }
+
+  // Step 1: Generator and alpha arc
+  if (step === 1) {
+    const a = maxTh;
+    const e1 = P(R * Math.cos(a), H, R * Math.sin(a));
+    const e2 = P(-R * Math.cos(a), -H, -R * Math.sin(a));
+    add("path", { d: pd([e1, e2]), fill: "none", stroke: YELLOW, "stroke-width": 3.2, "stroke-linecap": "round" });
+
+    const sa = Math.sin(al * RAD), ca = Math.cos(al * RAD), g = [sa * Math.cos(a), ca, sa * Math.sin(a)], arc = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10, v = [g[0] * t, 1 - t + ca * t, g[2] * t], m = Math.hypot(...v) || 1;
+      arc.push(P(v[0] / m * 1.3, v[1] / m * 1.3, v[2] / m * 1.3));
+    }
+    add("path", { d: pd(arc), fill: "none", stroke: YELLOW, "stroke-width": 1.8 });
+    
+    if (showL) {
+      add("text", { x: arc[5][0] + 8, y: arc[5][1] - 4, fill: YELLOW, "font-size": 15, "font-weight": 700, "font-family": "JetBrains Mono" }, "α");
+      add("text", { x: e1[0] + 8, y: e1[1] - 6, fill: YELLOW, "font-size": 13, "font-weight": 700 }, "Generator");
+    }
+  }
+
+  add("circle", { cx: v0[0], cy: v0[1], r: 4.5, fill: YELLOW });
+
+  // Step 2: Cutting plane and section
+  if (step === 2) {
+    const Q = (s, t) => P(s * sec.sb, y0 + s * sec.cb, t);
+
+    // Yellowish translucent plane
+    add("polygon", {
+      points: [[-4.6, -4.6], [4.6, -4.6], [4.6, 4.6], [-4.6, 4.6]].map(([s, t]) => Q(s, t).join(",")).join(" "),
+      fill: "rgba(255,214,10,0.12)", stroke: YELLOW, "stroke-width": 1.2, opacity: 0.85
+    });
+
+    let c = "";
+    sec.runs.forEach(r => c += pd(r.map(([s, t]) => Q(s, t))));
+    
+    add("path", { d: c, fill: "none", stroke: "rgba(255,255,255,0.25)", "stroke-width": 6, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    add("path", { d: c, fill: "none", stroke: "#fff", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" });
+
+    if (sec.pt) {
+      const q = Q(sec.pt[0], 0);
+      add("circle", { cx: q[0], cy: q[1], r: 6, fill: "#fff" });
+      add("circle", { cx: q[0], cy: q[1], r: 10, fill: "none", stroke: YELLOW, "stroke-width": 2 });
+    }
+
+    const o = P(0, y0, 0);
+    add("circle", { cx: o[0], cy: o[1], r: 5, fill: "none", stroke: YELLOW, "stroke-width": 2 });
+  }
+}
+
+// 2D Section Rendering
+function d2(sec) {
+  pv.innerHTML = "";
+  const w = pv.clientWidth;
+  if (!w) return;
+  const kScale = Math.min(Math.max(1, 600 / w), 1.6);
+  const u = 40, X = s => 300 + s * u, Y = t => 160 - t * u;
+
+  for (let i = -8; i <= 8; i++) padd("line", { x1: X(i), y1: 0, x2: X(i), y2: 320, stroke: "var(--ln)" });
+  for (let j = -6; j <= 6; j++) padd("line", { x1: 0, y1: Y(j), x2: 600, y2: Y(j), stroke: "var(--ln)" });
+
+  padd("line", { x1: 0, y1: 160, x2: 600, y2: 160, stroke: BLUE, "stroke-width": 1.4 * kScale });
+  padd("line", { x1: 300, y1: 0, x2: 300, y2: 320, stroke: BLUE, "stroke-width": 1.4 * kScale });
+
+  padd("text", { x: 590, y: 153, fill: BLUE2, "font-size": 12 * kScale, "text-anchor": "end", "font-weight": 600 }, "s (along tilt)");
+  padd("text", { x: 306, y: 14, fill: BLUE2, "font-size": 12 * kScale, "font-weight": 600 }, "t (across)");
+
+  let c = "";
+  sec.runs.forEach(r => c += r.map(([s, t], i) => (i ? "L" : "M") + X(s).toFixed(1) + " " + Y(t).toFixed(1)).join(""));
+
+  padd("path", { d: c, fill: "none", stroke: "rgba(255,214,10,0.3)", "stroke-width": 5 * kScale, "stroke-linejoin": "round" });
+  padd("path", { d: c, fill: "none", stroke: YELLOW, "stroke-width": 3 * kScale, "stroke-linejoin": "round" });
+
+  if (sec.pt) padd("circle", { cx: X(sec.pt[0]), cy: Y(0), r: 6 * kScale, fill: YELLOW });
+  padd("circle", { cx: 300, cy: 160, r: 4 * kScale, fill: BLUE });
+}
+
+// NCERT Rules
+const RULES = [
+  ["Circle", "β = 90°  (plane ⟂ axis)"],
+  ["Ellipse", "α < β < 90°  (cuts one nappe)"],
+  ["Parabola", "β = α  (plane ∥ a generator)"],
+  ["Hyperbola", "0° ≤ β < α  (cuts both nappes)"],
+  ["Degenerate Cases", "Plane passes through Vertex (y₀ = 0)"]
+];
+$("rule").innerHTML = "<tr><th>Conic Type</th><th>NCERT Condition (Class 11)</th></tr>" + 
+  RULES.map((r, i) => `<tr data-i="${i}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+
+// Information Panel Updates
+function info(sec) {
+  const { A, B, C } = sec, tn2 = Math.tan(al * RAD) ** 2;
+
+  if (step === 1) {
+    $("rName").textContent = "Double Cone";
+    $("rTags").innerHTML = `<span class="tag">α = ${al}°</span><span class="tag o">Upper & Lower Nappes</span>`;
+    $("fc").textContent = "Cone · α = " + al + "°";
+    $("wk").innerHTML = `
+      <div class="frm">Fixed vertical line = Axis</div>
+      <div class="frm">Rotating line at α = ${al}° = Generator</div>
+      <div class="frm s">Equation: x² + z² = tan²α · y² = ${fmt(tn2)} y²</div>`;
+    return;
+  }
+
+  const deg = Math.abs(y0) < 0.05;
+  const nm = deg ? (A < -1e-7 ? "Point" : Math.abs(A) <= 1e-7 ? "Straight Line" : "Intersecting Lines") 
+                 : be === 90 ? "Circle" : be > al ? "Ellipse" : be === al ? "Parabola" : "Hyperbola";
+  
+  const e = Math.cos(be * RAD) / Math.cos(al * RAD);
+  const rel = be > al ? ">" : be === al ? "=" : "<";
+
+  $("rName").textContent = nm + (deg ? " (Degenerate)" : "");
+  $("fc").textContent = nm + (deg ? "" : " · e = " + fmt(e, 3));
+
+  $("rTags").innerHTML = `
+    <span class="tag ${deg ? 'bad' : ''}">${deg ? 'Degenerate' : 'Standard'}</span>
+    <span class="tag o">β = ${be}° ${rel} α = ${al}°</span>
+    ${deg ? '<span class="tag o">Through Vertex V (y₀ = 0)</span>' : `<span class="tag o">Eccentricity e = ${fmt(e, 3)}</span>`}
+  `;
+
+  $("wk").innerHTML = `
+    <div class="frm">Double Cone: x² + z² = ${fmt(tn2)} y²</div>
+    <div class="frm">Cutting Plane: ${fmt(sec.cb)}x − ${fmt(sec.sb)}(y − ${fmt(y0)}) = 0</div>
+    <div class="frm">Section in plane (s, t): t² = (${fmt(A)})s² + (${fmt(B)})s + (${fmt(C)})</div>
+    <div class="frm s">e = cos(β) / cos(α) = ${deg ? "Degenerate Case" : fmt(e, 3)}</div>`;
+
+  const targetIdx = deg ? 4 : be === 90 ? 0 : be > al ? 1 : be === al ? 2 : 3;
+  document.querySelectorAll("#rule tr[data-i]").forEach(r => r.classList.toggle("cur", +r.dataset.i === targetIdx));
+}
+
+function draw() {
+  const sec = sect();
+  if (sv.clientWidth) d3(sec);
+  if (step === 2) d2(sec);
+  info(sec);
+}
+
+// Animation loop (Step 1 sweeping)
+function loop(t) {
+  const dt = Math.min(t - last, 50); last = t;
+  gen = Math.min(1, gen + dt / 4500);
+  if (gen >= 1) playing = false;
+  if (sv.clientWidth) d3(sect());
+  if (playing) requestAnimationFrame(loop);
+}
+function play() {
+  gen = 0; playing = true; last = performance.now();
+  requestAnimationFrame(loop);
+}
+
+// Interactivity & Events
+function setStep(n) {
+  step = n;
+  document.body.dataset.step = n;
+  document.querySelectorAll("#nav a").forEach(a => {
+    if (+a.dataset.s === n) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  if (n === 2) { playing = false; gen = 1; }
+  draw();
+}
+$("nav").onclick = e => { const a = e.target.closest("a[data-s]"); if (a) setStep(+a.dataset.s); };
+$("playBtn").onclick = () => { draw(); play(); };
+
+// Sync HTML sliders
+function sync() {
+  $("iAl").value = al; $("iBe").value = be; $("iY").value = y0;
+  $("vAl").textContent = al + "°"; $("vBe").textContent = be + "°"; $("vY").textContent = y0.toFixed(1);
+}
+
+$("iAl").oninput = e => { al = +e.target.value; sync(); if (!playing) draw(); else info(sect()); };
+$("iBe").oninput = e => { be = +e.target.value; sync(); draw(); };
+
+// Snapping logic for y0 slider (snap to 0 if close for degenerate cases)
+$("iY").oninput = e => {
+  let val = parseFloat(e.target.value);
+  if (Math.abs(val) < 0.15) val = 0; // Degenerate snap
+  y0 = val;
+  sync();
+  draw();
+};
+
+// Preset Buttons
+$("pre").onclick = $("preDeg").onclick = e => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  const p = b.dataset.p;
+  if (p === "c") { be = 90; y0 = 1.4; }
+  else if (p === "e") { be = Math.min(90, al + 25); if (be === 90) be = al + 15; y0 = 1.1; }
+  else if (p === "p") { be = al; y0 = 1.4; }
+  else if (p === "h") { be = Math.max(0, al - 15); y0 = 1.4; }
+  else if (p === "pt") { be = 80; y0 = 0; }
+  else if (p === "ln") { be = al; y0 = 0; }
+  else if (p === "pl") { be = Math.max(0, al - 20); y0 = 0; }
+  sync(); draw();
+};
+
+// Toggle Annotations Switch
+$("lTog").onclick = () => {
+  showL = !showL;
+  const tg = $("lTog");
+  tg.classList.toggle("on", showL);
+  tg.classList.toggle("off", !showL);
+  tg.setAttribute("aria-checked", showL);
+  draw();
+};
+$("lTog").onkeydown = e => {
+  if(e.key === "Enter" || e.key === " ") { e.preventDefault(); $("lTog").click(); }
+};
+
+// --- Panning and Zooming Logic ---
+sv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = Math.exp(-e.deltaY * 0.0015);
+  zoom = Math.max(0.3, Math.min(zoom * factor, 5.0));
+  if (!playing) { if (step === 2) draw(); else d3(sect()); }
+}, { passive: false });
+
+let md = false, panMode = false, lp;
+sv.addEventListener("contextmenu", e => e.preventDefault());
+sv.addEventListener("pointerdown", e => { 
+  md = true; 
+  panMode = e.shiftKey || e.button === 1 || e.button === 2; // Middle click, right click or shift+drag for pan
+  lp = toPt(sv, e); 
+  try { sv.setPointerCapture(e.pointerId); } catch(err) {} 
+  e.preventDefault(); 
+});
+sv.addEventListener("pointermove", e => {
+  if (!md) return; 
+  e.preventDefault(); 
+  const p = toPt(sv, e);
+  const dx = p.x - lp.x, dy = p.y - lp.y;
+  if (panMode) {
+    pan.x += dx; pan.y += dy;
+  } else {
+    yaw += dx * 0.01;
+    pit = Math.max(-1.5, Math.min(1.5, pit + dy * 0.01));
+  }
+  lp = p;
+  if (playing) return;
+  if (step === 2) draw(); else d3(sect());
+});
+const up = () => { md = false; panMode = false; };
+sv.addEventListener("pointerup", up); 
+sv.addEventListener("pointercancel", up);
+sv.addEventListener("lostpointercapture", up);
+
+// Zoom Controls
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-zoom]");
+  if (b) {
+    if (b.dataset.zoom === "reset") { zoom = 1; pan = {x: 0, y: 0}; yaw = 0.65; pit = 0.32; }
+    else zoom = Math.max(0.3, Math.min(zoom * (b.dataset.zoom === "+" ? 1.2 : 1 / 1.2), 5.0));
+    if (!playing) { if (step === 2) draw(); else d3(sect()); }
+  }
+});
+
+// Full view mode logic (strict 100vw/100vh constraints in CSS)
+function setFull(c, v) {
+  c.classList.toggle("full", v);
+  document.body.classList.toggle("nos", v);
+  const s = c.querySelector("[data-fv] span");
+  if (s) s.textContent = v ? "Exit" : "Full view";
+  window.dispatchEvent(new Event("resize"));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-fv]");
+  if (b) { const c = b.closest(".stage"); setFull(c, !c.classList.contains("full")); }
+});
+
+// Keyboard listener for Fullscreen shortcut `/` and Escape
+addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const c = document.querySelector(".stage.full");
+    if (c) setFull(c, false);
+  }
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) {
+    e.preventDefault();
+    const stage = document.querySelector(".stage");
+    if (stage) setFull(stage, !stage.classList.contains("full"));
+  }
+});
+
+// Resizing
+new ResizeObserver(() => { if (!playing) draw(); }).observe(sv);
+new ResizeObserver(() => { if (step === 2) draw(); }).observe(pv);
+
+// Init
+sync(); setStep(1); play();
+</script>
+</body>
+</html>

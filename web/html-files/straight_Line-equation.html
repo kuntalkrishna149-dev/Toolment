@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOOLMENT Straight Line Lab · Made by Vinay Kuntal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpath fill='%23FFD60A' d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF8EC; --panel:#FFFFFF; --panel2:#F3EFDD; --line:#E3DDC3;
+  --text:#1A1608; --muted:#7A7456;
+  --accent:#C98A00; --accent2:#2A2410; --grid:#EDE8D2; --axis:#8F8963;
+  --good:#1E9E3A; --bad:#D6455D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+    --text:#F7F3DC; --muted:#A09A80;
+    --accent:#FFD60A; --accent2:#FFF0A0; --grid:#171610; --axis:#6F6B55;
+    --good:#5CE06A; --bad:#FF5A5F;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+  --text:#F7F3DC; --muted:#A09A80;
+  --accent:#FFD60A; --accent2:#FFF0A0; --grid:#171610; --axis:#6F6B55;
+  --good:#5CE06A; --bad:#FF5A5F;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0; background:var(--bg); color:var(--text); font-family:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.4; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+button{font:inherit; color:inherit}
+svg{display:block}
+.app{max-width:1220px; margin:0 auto; padding:16px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"h" "t" "e" "s" "p" "o"}
+header{grid-area:h; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.mark{flex:none; width:42px; height:42px; fill:var(--accent)}
+h1{font-size:18px; font-weight:600; margin:0; letter-spacing:.06em}
+.by{color:var(--muted); font-size:12.5px; margin-top:1px}
+.by b{color:var(--text); font-weight:600}
+.pill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:7px 12px; cursor:pointer; font-size:12.5px; color:var(--muted)}
+.tabs{grid-area:t; display:flex; gap:4px; background:var(--panel2); padding:4px; border-radius:14px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto; border:0; background:transparent; color:var(--muted); padding:9px 14px; border-radius:11px; cursor:pointer; white-space:nowrap; font-size:13px}
+.tabs button[aria-pressed=true]{background:var(--accent); color:#000; font-weight:600}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:14px; min-width:0}
+.card h2{font-size:14px; margin:0 0 10px; font-weight:600}
+.eqcard{grid-area:e; padding:16px}
+.tpl{color:var(--muted); font-size:12.5px; display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.big{font-size:clamp(22px,5.6vw,34px); font-weight:600; letter-spacing:-.01em; margin:8px 0 4px; word-break:break-word; line-height:1.5}
+.aside{font-size:.45em; color:var(--muted); font-weight:400; margin-left:6px}
+.undef{color:var(--muted); font-weight:500; font-size:.7em}
+.note{min-height:18px; color:var(--accent); font-size:12.5px}
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.2}
+.fr i{font-style:normal; padding:0 4px}
+.fr i:first-child{border-bottom:1.6px solid currentColor}
+.stagecard{grid-area:s; display:grid; gap:8px; min-width:0}
+.stage{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:20px; overflow:hidden; height:min(56vh,500px); min-height:320px}
+#cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
+.vtools{position:absolute; top:10px; right:10px; display:grid; gap:6px}
+.ib{width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid var(--line); background:color-mix(in srgb,var(--panel) 85%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer}
+.ib:focus-visible,.pill:focus-visible,.btn:focus-visible,.tabs button:focus-visible,.switch:focus-visible,.frow:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.hint{color:var(--muted); font-size:12px; padding:0 4px}
+.panel{grid-area:p; display:grid; gap:12px; align-content:start; min-width:0}
+.prm{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; margin-bottom:10px}
+.prm label{font-weight:500}
+.prm input[type=number]{width:88px; text-align:right; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:6px 8px; font:inherit; font-size:13px}
+.prm input[type=number]:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+.prm input[type=range]{grid-column:1 / -1}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:28px; background:transparent; margin:0; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:6px; background:linear-gradient(to right,var(--accent) var(--p,50%),var(--panel2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px; border-radius:6px; background:var(--panel2)}
+input[type=range]::-moz-range-progress{height:6px; border-radius:6px; background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--panel); border:3px solid var(--accent); margin-top:-8px; box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--panel); border:3px solid var(--accent)}
+input[type=range]:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; border:0; font-weight:600; padding:12px 14px; border-radius:14px; cursor:pointer; background:var(--panel2); width:100%}
+.btn.primary{background:var(--accent); color:#000}
+.switchrow{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0}
+.switchrow small{display:block; color:var(--muted); font-size:11.5px}
+.switch{flex:none; position:relative; width:46px; height:28px; border-radius:20px; border:0; background:var(--panel2); cursor:pointer; padding:0; transition:background .2s}
+.switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--muted); transition:transform .2s, background .2s}
+.switch[aria-checked=true]{background:var(--accent)}
+.switch[aria-checked=true]::after{transform:translateX(18px); background:#000}
+.frow{display:grid; grid-template-columns:104px 1fr; gap:10px; align-items:center; width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--line); padding:10px 2px; cursor:pointer}
+.frow:last-child{border-bottom:0}
+.frow .fn{color:var(--muted); font-size:12.5px}
+.frow[aria-current=true] .fn{color:var(--accent); font-weight:600}
+.frow .fe{font-size:15px; font-weight:500; overflow-wrap:anywhere}
+.frow .fe em{color:var(--muted); font-style:normal; font-size:12.5px; font-weight:400}
+.props{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.props div{background:var(--panel2); border-radius:12px; padding:9px 11px; min-width:0}
+.props dt{font-size:11.5px; color:var(--muted)}
+.props dd{margin:2px 0 0; font-weight:600; overflow-wrap:anywhere}
+.props .wide{grid-column:1 / -1}
+footer{grid-area:o; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; padding:6px 2px 14px}
+footer b{color:var(--text); font-weight:600}
+@media (min-width:960px){
+  .app{padding:24px; grid-template-columns:minmax(0,1fr) 380px; grid-template-areas:"h h" "t p" "e p" "s p" "o o"; align-items:start}
+  .stage{height:min(62vh,560px)}
+  .panel{position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; padding-right:2px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 500 500" aria-hidden="true"><path d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"/></svg>
+      <div>
+        <h1>TOOLMENT</h1>
+        <div class="by">Straight Line Lab, made by <b>Vinay Kuntal</b></div>
+      </div>
+    </div>
+    <button class="pill" id="themeBtn" aria-label="Change colour theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <span id="themeTxt">Dark</span>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Forms of a line equation"></nav>
+
+  <section class="card eqcard">
+    <div class="tpl" id="tpl"></div>
+    <div class="big" id="eq" aria-live="polite"></div>
+    <div class="note" id="note" aria-live="polite"></div>
+  </section>
+
+  <section class="stagecard">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Graph of the straight line"></canvas>
+      <div class="vtools">
+        <button class="ib" id="zin" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ib" id="zout" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button class="ib" id="zfit" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      </div>
+    </div>
+    <div class="hint">Drag the yellow dots to change the line. Drag empty space to pan. Pinch or scroll to zoom.</div>
+  </section>
+
+  <aside class="panel">
+    <section class="card">
+      <h2 id="ptitle">Parameters</h2>
+      <div id="params"></div>
+      <button class="btn primary" id="anim"></button>
+    </section>
+    <section class="card">
+      <h2>Display</h2>
+      <div class="switchrow"><div id="l1">Snap to grid<small>Dots jump to half units</small></div><button class="switch" role="switch" data-k="snap" aria-labelledby="l1"></button></div>
+      <div class="switchrow"><div id="l2">Intercepts</div><button class="switch" role="switch" data-k="inter" aria-labelledby="l2"></button></div>
+      <div class="switchrow"><div id="l3">Construction<small>Slope triangle, perpendicular, normal</small></div><button class="switch" role="switch" data-k="constr" aria-labelledby="l3"></button></div>
+      <div class="switchrow"><div id="l4">Point checker<small>Is a point on the line?</small></div><button class="switch" role="switch" data-k="check" aria-labelledby="l4"></button></div>
+    </section>
+    <section class="card">
+      <h2>The same line in every form</h2>
+      <div id="forms"></div>
+    </section>
+    <section class="card">
+      <h2>Line properties</h2>
+      <dl class="props" id="props" style="margin:0"></dl>
+    </section>
+  </aside>
+
+  <footer>
+    <div><b>TOOLMENT</b> Straight Line Lab, made by <b>Vinay Kuntal</b></div>
+    <div>Every form is converted from one line</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const DEG=180/Math.PI;
+const S={theme:'dark',snap:true,inter:true,constr:true,check:false};
+try{ const d=JSON.parse(localStorage.getItem('tlm-line-1')||'null'); if(d) Object.assign(S,d); }catch(e){}
+function save(){ try{ localStorage.setItem('tlm-line-1',JSON.stringify(S)); }catch(e){} }
+
+/* ---------- formatting ---------- */
+function r2(v){ const x=Math.round(v*100)/100; return Object.is(x,-0)?0:x; }
+function fmt(v){ return String(r2(v)).replace('-','−'); }
+function poly(terms){
+  let out='';
+  for(const t of terms){
+    const v=r2(t.v); if(v===0) continue;
+    const neg=v<0, a=Math.abs(v);
+    const txt=t.s?(a===1?t.s:fmt(a)+t.s):fmt(a);
+    if(!out) out=(neg?'−':'')+txt; else out+=(neg?' − ':' + ')+txt;
+  }
+  return out||'0';
+}
+function frac(n,d){ return '<span class="fr"><i>'+n+'</i><i>'+d+'</i></span>'; }
+
+const FORMS=[
+  {id:'si',name:'Slope-intercept',tpl:'y = mx + c'},
+  {id:'ps',name:'Point-slope',tpl:'y − y₁ = m(x − x₁)'},
+  {id:'tp',name:'Two-point',tpl:frac('y − y₁','y₂ − y₁')+' = '+frac('x − x₁','x₂ − x₁')},
+  {id:'ic',name:'Intercept',tpl:frac('x','a')+' + '+frac('y','b')+' = 1'},
+  {id:'nf',name:'Normal',tpl:'x cos α + y sin α = p'},
+  {id:'gf',name:'General',tpl:'Ax + By + C = 0'}
+];
+const PAR={
+  si:[['m','Slope m',-10,10,.1],['c','y-intercept c',-10,10,.1]],
+  ps:[['x1','Point x₁',-10,10,.1],['y1','Point y₁',-10,10,.1],['m','Slope m',-10,10,.1]],
+  tp:[['x1','x₁',-10,10,.1],['y1','y₁',-10,10,.1],['x2','x₂',-10,10,.1],['y2','y₂',-10,10,.1]],
+  ic:[['a','x-intercept a',-10,10,.1],['b','y-intercept b',-10,10,.1]],
+  nf:[['p','Distance p from origin',0,10,.1],['al','Angle α (degrees)',0,360,1]],
+  gf:[['A','A',-10,10,.1],['B','B',-10,10,.1],['C','C',-10,10,.1]]
+};
+const WARN={tp:'The two points must be different.',ic:'a and b cannot be 0.',gf:'A and B cannot both be 0.'};
+
+/* ---------- the line (one source of truth) ---------- */
+function normTh(t){ t=((t%Math.PI)+Math.PI)%Math.PI; return t>Math.PI/2?t-Math.PI:t; }
+let line={x0:0,y0:1,th:Math.atan(2)};
+const F={si:{m:2,c:1},ps:{x1:0,y1:1,m:2},tp:{x1:-1,y1:-1,x2:1,y2:3},ic:{a:-0.5,b:1},nf:{p:0,al:0},gf:{A:2,B:-1,C:1}};
+let form='si', note='', q={x:3,y:-2}, dirty=true;
+const anim={on:false,t:0};
+function abc(){ const A=-Math.sin(line.th),B=Math.cos(line.th); return {A,B,C:-(A*line.x0+B*line.y0)}; }
+function proj(p){ const dx=Math.cos(line.th),dy=Math.sin(line.th),t=(p.x-line.x0)*dx+(p.y-line.y0)*dy; return {x:line.x0+t*dx,y:line.y0+t*dy}; }
+function niceABC(){
+  const {A,B,C}=abc();
+  const base=Math.abs(B)>=Math.abs(A)?B:A;
+  let ra=A/base,rb=B/base,rc=C/base;
+  for(let k=1;k<=60;k++){
+    if([ra,rb,rc].every(v=>Math.abs(v*k-Math.round(v*k))<0.004)){ ra=Math.round(ra*k); rb=Math.round(rb*k); rc=Math.round(rc*k); break; }
+  }
+  if(ra<-1e-9||(Math.abs(ra)<=1e-9&&rb<0)){ ra=-ra; rb=-rb; rc=-rc; }
+  return {A:ra,B:rb,C:rc};
+}
+function build(f){
+  const v=F[f];
+  if(f==='si') return {x0:0,y0:v.c,th:Math.atan(v.m)};
+  if(f==='ps') return {x0:v.x1,y0:v.y1,th:Math.atan(v.m)};
+  if(f==='tp'){ const dx=v.x2-v.x1,dy=v.y2-v.y1; if(Math.hypot(dx,dy)<1e-6) return null; return {x0:v.x1,y0:v.y1,th:normTh(Math.atan2(dy,dx))}; }
+  if(f==='ic'){ if(Math.abs(v.a)<1e-6||Math.abs(v.b)<1e-6) return null; return {x0:v.a,y0:0,th:normTh(Math.atan2(v.b,-v.a))}; }
+  if(f==='nf'){ const a=v.al/DEG; return {x0:v.p*Math.cos(a),y0:v.p*Math.sin(a),th:normTh(a+Math.PI/2)}; }
+  const N=Math.hypot(v.A,v.B); if(N<1e-9) return null;
+  const ua=v.A/N,ub=v.B/N,uc=v.C/N;
+  return {x0:-ua*uc,y0:-ub*uc,th:normTh(Math.atan2(-ua,ub))};
+}
+function deriveAll(src){
+  const {A,B,C}=abc(), vert=Math.abs(B)<1e-7, d=Math.cos(line.th), e=Math.sin(line.th);
+  const atU=u=>vert?{x:-C/A,y:u}:{x:u,y:(-A*u-C)/B};
+  const uOf=p=>vert?p.y:p.x;
+  if(src!=='ps'){ const p=proj({x:F.ps.x1,y:F.ps.y1}); const n=atU(Math.round(uOf(p))); F.ps.x1=n.x; F.ps.y1=n.y; if(!vert) F.ps.m=-A/B; }
+  if(src!=='tp'){
+    const p1=proj({x:F.tp.x1,y:F.tp.y1}), p2=proj({x:F.tp.x2,y:F.tp.y2});
+    let u1=Math.round(uOf(p1)), u2=Math.round(uOf(p2));
+    if(Math.abs(u2-u1)<2){ const c=Math.round((uOf(p1)+uOf(p2))/2); u1=c-2; u2=c+2; }
+    const n1=atU(u1), n2=atU(u2);
+    F.tp={x1:n1.x,y1:n1.y,x2:n2.x,y2:n2.y};
+  }
+  if(src!=='si'&&!vert){ F.si.m=-A/B; F.si.c=-C/B; }
+  if(src!=='ic'&&Math.abs(A)>1e-7&&Math.abs(B)>1e-7&&Math.abs(C)>1e-7){ F.ic.a=-C/A; F.ic.b=-C/B; }
+  if(src!=='nf'){
+    let nx=A,ny=B,p=-C; if(p<0){ nx=-nx; ny=-ny; p=-p; }
+    let al=Math.atan2(ny,nx)*DEG; if(al<0) al+=360; if(al>=360-1e-9) al=0;
+    F.nf.p=p; F.nf.al=al;
+  }
+  if(src!=='gf'){ const n=niceABC(); F.gf.A=n.A; F.gf.B=n.B; F.gf.C=n.C; }
+}
+function applyForm(){
+  const L=build(form);
+  if(!L){ note=WARN[form]||''; dirty=true; return false; }
+  line=L; note=''; deriveAll(form); dirty=true; return true;
+}
+function ensure(f){
+  let msg=[];
+  if((f==='si'||f==='ps')&&Math.abs(Math.cos(line.th))<1e-7){
+    line.th=normTh(Math.PI/2-0.15); msg.push('A vertical line has no slope, so it was tilted slightly to fit this form.');
+  }
+  if(f==='ic'){
+    let {A,B,C}=abc();
+    if(Math.abs(A)<1e-7||Math.abs(B)<1e-7){ line.th=normTh(line.th+0.35); msg.push('This form needs a line that crosses both axes, so the line was tilted slightly.'); ({A,B,C}=abc()); }
+    if(Math.abs(C)<1e-6){ line.y0+=2; msg.push('A line through the origin has no intercept form, so it was moved up by 2.'); }
+  }
+  return msg.join(' ');
+}
+function switchForm(f){
+  form=f; anim.on=false; updateAnimBtn();
+  note=ensure(f); deriveAll(null); buildParams(); dirty=true;
+}
+
+/* ---------- views of the current line in every form ---------- */
+function views(){
+  const {A,B,C}=abc(), vert=Math.abs(B)<1e-7, m=-A/B, c=-C/B, o={};
+  o.si=vert?null:'y = '+poly([{v:m,s:'x'},{v:c,s:''}]);
+  if(vert) o.ps=null; else {
+    const x1=F.ps.x1,y1=F.ps.y1, mm=r2(m);
+    const left=poly([{v:1,s:'y'},{v:-y1,s:''}]), inner=poly([{v:1,s:'x'},{v:-x1,s:''}]);
+    let right;
+    if(mm===0) right='0'; else { const pre=Math.abs(mm)===1?(mm<0?'−':''):fmt(mm); right=r2(x1)===0?pre+'x':pre+'('+inner+')'; }
+    o.ps=left+' = '+right;
+  }
+  const t=F.tp, dx=t.x2-t.x1, dy=t.y2-t.y1;
+  if(Math.abs(dy)<0.005) o.tp='y = '+fmt(t.y1)+'<span class="aside">horizontal: y₂ = y₁</span>';
+  else if(Math.abs(dx)<0.005) o.tp='x = '+fmt(t.x1)+'<span class="aside">vertical: x₂ = x₁</span>';
+  else o.tp=frac(poly([{v:1,s:'y'},{v:-t.y1,s:''}]),fmt(dy))+' = '+frac(poly([{v:1,s:'x'},{v:-t.x1,s:''}]),fmt(dx));
+  o.ic=(Math.abs(A)>1e-7&&Math.abs(B)>1e-7&&Math.abs(C)>1e-7)?frac('x',fmt(-C/A))+' + '+frac('y',fmt(-C/B))+' = 1':null;
+  let nx=A,ny=B,p=-C; if(p<0){ nx=-nx; ny=-ny; p=-p; }
+  let al=Math.atan2(ny,nx)*DEG; if(al<0) al+=360; if(al>=360-1e-9) al=0;
+  o.nf='x cos '+fmt(al)+'° + y sin '+fmt(al)+'° = '+fmt(p);
+  const n=niceABC();
+  o.gf=poly([{v:n.A,s:'x'},{v:n.B,s:'y'},{v:n.C,s:''}])+' = 0';
+  return o;
+}
+const REASON={si:'No slope: the line is vertical.',ps:'No slope: the line is vertical.',ic:'Needs a line that crosses both axes away from the origin.'};
+
+/* ---------- UI ---------- */
+let prmRefs=[];
+function fillRange(el){ const mn=+el.min,mx=+el.max; el.style.setProperty('--p',(Math.max(0,Math.min(1,(el.value-mn)/(mx-mn)))*100)+'%'); }
+function onParam(k,v,from){
+  if(!isFinite(v)) return;
+  if(form==='ic'&&Math.abs(v)<0.1) v=v<0?-0.1:0.1;
+  F[form][k]=v; anim.on=false; updateAnimBtn(); applyForm();
+}
+function buildParams(){
+  const box=$('params'); box.innerHTML=''; prmRefs=[];
+  PAR[form].forEach(([k,l,mn,mx,st],i)=>{
+    const row=document.createElement('div'); row.className='prm';
+    const lab=document.createElement('label'); lab.textContent=l; lab.htmlFor='p_'+k;
+    const num=document.createElement('input'); num.type='number'; num.step='any'; num.inputMode='decimal'; num.setAttribute('aria-label',l+' value');
+    const rng=document.createElement('input'); rng.type='range'; rng.id='p_'+k; rng.min=mn; rng.max=mx; rng.step=st;
+    rng.addEventListener('input',()=>onParam(k,+rng.value,rng));
+    num.addEventListener('input',()=>{ const v=parseFloat(num.value); if(isFinite(v)) onParam(k,v,num); });
+    row.append(lab,num,rng); box.appendChild(row); prmRefs.push({k,num,rng});
+  });
+  $('ptitle').textContent=FORMS.find(f=>f.id===form).name+' parameters';
+}
+function syncParams(){
+  prmRefs.forEach(({k,num,rng})=>{
+    const v=F[form][k];
+    if(document.activeElement!==num) num.value=String(r2(v));
+    rng.value=v; fillRange(rng);
+  });
+}
+function propsRows(){
+  const {A,B,C}=abc(), vert=Math.abs(B)<1e-7, m=-A/B, n=niceABC();
+  const phi=(((line.th%Math.PI)+Math.PI)%Math.PI)*DEG;
+  const rows=[
+    ['Slope',vert?'undefined':fmt(m)],
+    ['Angle with x-axis',fmt(phi)+'°'],
+    ['x-intercept',Math.abs(A)>1e-7?fmt(-C/A):'none'],
+    ['y-intercept',Math.abs(B)>1e-7?fmt(-C/B):'none'],
+    ['Distance from origin',fmt(Math.abs(C))],
+    ['Perpendicular slope',vert?'0':(Math.abs(m)<1e-7?'undefined':fmt(-1/m))],
+    ['Direction vector',vert?'(0, 1)':'(1, '+fmt(m)+')'],
+    ['Normal vector','('+fmt(n.A)+', '+fmt(n.B)+')']
+  ];
+  if(S.check){
+    const val=A*q.x+B*q.y+C, dist=Math.abs(val), nv=n.A*q.x+n.B*q.y+n.C;
+    let side='on the line';
+    if(dist>=0.02){ side=vert?(q.x>-C/A?'right of the line':'left of the line'):(q.y>(-A*q.x-C)/B?'above the line':'below the line'); }
+    rows.push(['Point ('+fmt(q.x)+', '+fmt(q.y)+')',side,true]);
+    rows.push(['Substitute',fmt(n.A)+'('+fmt(q.x)+') + '+fmt(n.B)+'('+fmt(q.y)+') + '+fmt(n.C)+' = '+fmt(nv),true]);
+    rows.push(['Distance from the line',fmt(dist)]);
+  }
+  return rows;
+}
+function refreshUI(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===form));
+  const v=views(), fd=FORMS.find(f=>f.id===form);
+  $('tpl').innerHTML='<span>'+fd.name+' form</span><span>'+fd.tpl+'</span>';
+  $('eq').innerHTML=v[form]||'<span class="undef">'+(REASON[form]||'Not defined for this line.')+'</span>';
+  $('note').textContent=note;
+  $('forms').innerHTML=FORMS.map(f=>'<button class="frow" data-f="'+f.id+'"'+(f.id===form?' aria-current="true"':'')+'><span class="fn">'+f.name+'</span><span class="fe">'+(v[f.id]||'<em>'+(REASON[f.id]||'Not defined')+'</em>')+'</span></button>').join('');
+  $('props').innerHTML=propsRows().map(r=>'<div'+(r[2]?' class="wide"':'')+'><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join('');
+  syncParams();
+  document.querySelectorAll('.switch').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.k]));
+  $('themeTxt').textContent=S.theme[0].toUpperCase()+S.theme.slice(1);
+}
+$('tabs').innerHTML=FORMS.map(f=>'<button data-f="'+f.id+'" aria-pressed="false">'+f.name+'</button>').join('');
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) switchForm(b.dataset.f); });
+$('forms').addEventListener('click',e=>{ const b=e.target.closest('.frow'); if(b) switchForm(b.dataset.f); });
+document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>{ S[b.dataset.k]=!S[b.dataset.k]; save(); dirty=true; });
+
+/* ---------- animation ---------- */
+const ANIM={
+  si:t=>{ F.si.m=5*Math.sin(t*0.9); },
+  ps:t=>{ F.ps.m=5*Math.sin(t*0.9); },
+  tp:t=>{ const r=Math.hypot(F.tp.x2-F.tp.x1,F.tp.y2-F.tp.y1)||4; const ph=t*0.7; F.tp.x2=F.tp.x1+r*Math.cos(ph); F.tp.y2=F.tp.y1+r*Math.sin(ph); },
+  ic:t=>{ F.ic.a=5+3*Math.sin(t*0.9); },
+  nf:t=>{ F.nf.al=(t*30)%360; },
+  gf:t=>{ const N=Math.hypot(F.gf.A,F.gf.B)||5; F.gf.A=N*Math.cos(t*0.7); F.gf.B=N*Math.sin(t*0.7); }
+};
+function updateAnimBtn(){
+  $('anim').innerHTML=anim.on
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg>Stop animation'
+    : '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>Animate this form';
+}
+$('anim').onclick=()=>{ anim.on=!anim.on; anim.t=0; updateAnimBtn(); };
+
+/* ---------- theme ---------- */
+const K={};
+function readColors(){
+  const cs=getComputedStyle(document.documentElement);
+  ['--text','--muted','--grid','--axis','--accent','--accent2','--panel','--good','--bad'].forEach(k=>K[k]=cs.getPropertyValue(k).trim());
+}
+function applyTheme(){
+  if(S.theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',S.theme);
+  readColors();
+}
+$('themeBtn').onclick=()=>{ S.theme={dark:'light',light:'auto',auto:'dark'}[S.theme]; applyTheme(); save(); dirty=true; };
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener&&window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+
+/* ---------- canvas, view ---------- */
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage');
+let W=0,H=0,dpr=1, view={cx:0,cy:0,s:30}, viewTouched=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fitView(){ view.cx=0; view.cy=0; view.s=Math.max(6,Math.min(W,H)/24); viewTouched=false; }
+new ResizeObserver(()=>{
+  const r=stage.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2);
+  W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  if(!viewTouched) fitView();
+}).observe(stage);
+const w2x=sx=>view.cx+(sx-W/2)/view.s, w2y=sy=>view.cy-(sy-H/2)/view.s;
+function zoomAbout(sx,sy,f){
+  const wx=w2x(sx),wy=w2y(sy); view.s=clamp(view.s*f,4,240);
+  view.cx=wx-(sx-W/2)/view.s; view.cy=wy+(sy-H/2)/view.s; viewTouched=true;
+}
+$('zin').onclick=()=>zoomAbout(W/2,H/2,1.25);
+$('zout').onclick=()=>zoomAbout(W/2,H/2,0.8);
+$('zfit').onclick=fitView;
+function niceStep(raw){ const e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e; }
+
+/* ---------- handles and dragging ---------- */
+const snapv=v=>S.snap?Math.round(v*2)/2:v;
+const nz=(v,prev)=>Math.abs(v)<0.1?(prev<0?-0.1:0.1):v;
+function handles(){
+  const f=F[form], h=[];
+  if(form==='si') h.push({id:'c',x:0,y:f.c},{id:'m',x:2,y:2*f.m+f.c});
+  else if(form==='ps') h.push({id:'p',x:f.x1,y:f.y1},{id:'m',x:f.x1+2,y:f.y1+2*f.m});
+  else if(form==='tp') h.push({id:'p1',x:f.x1,y:f.y1},{id:'p2',x:f.x2,y:f.y2});
+  else if(form==='ic') h.push({id:'a',x:f.a,y:0},{id:'b',x:0,y:f.b});
+  else if(form==='nf'){ const a=f.al/DEG; h.push({id:'n',x:f.p*Math.cos(a),y:f.p*Math.sin(a)}); }
+  else { const an=proj({x:F.ps.x1,y:F.ps.y1}); h.push({id:'t',x:an.x,y:an.y},{id:'r',x:an.x+2*Math.cos(line.th),y:an.y+2*Math.sin(line.th)}); }
+  if(S.check) h.push({id:'q',x:q.x,y:q.y,sq:true});
+  return h;
+}
+function dragTo(id,wx,wy){
+  const sx=snapv(wx), sy=snapv(wy), f=F[form];
+  if(id==='q'){ q.x=sx; q.y=sy; dirty=true; return; }
+  if(form==='gf'){
+    const N=Math.hypot(F.gf.A,F.gf.B)||1;
+    if(id==='t'){ line.x0=sx; line.y0=sy; F.ps.x1=sx; F.ps.y1=sy; }
+    else { const an=proj({x:F.ps.x1,y:F.ps.y1}); if(Math.hypot(sx-an.x,sy-an.y)<1e-6) return; line.th=normTh(Math.atan2(sy-an.y,sx-an.x)); line.x0=an.x; line.y0=an.y; }
+    const A=-Math.sin(line.th)*N, B=Math.cos(line.th)*N;
+    F.gf.A=A; F.gf.B=B; F.gf.C=-(A*line.x0+B*line.y0);
+    deriveAll('gf'); dirty=true; return;
+  }
+  const k=form+':'+id;
+  if(k==='si:c') f.c=sy;
+  else if(k==='si:m') f.m=(sy-f.c)/2;
+  else if(k==='ps:p'){ f.x1=sx; f.y1=sy; }
+  else if(k==='ps:m') f.m=(sy-f.y1)/2;
+  else if(k==='tp:p1'){ f.x1=sx; f.y1=sy; }
+  else if(k==='tp:p2'){ f.x2=sx; f.y2=sy; }
+  else if(k==='ic:a') f.a=nz(sx,f.a);
+  else if(k==='ic:b') f.b=nz(sy,f.b);
+  else if(k==='nf:n'){ const p=Math.hypot(sx,sy); f.p=Math.min(p,40); if(p>0.05){ let al=Math.atan2(sy,sx)*DEG; if(al<0) al+=360; f.al=al; } }
+  applyForm();
+}
+function hitHandle(p){
+  let best=null,bd=24;
+  handles().forEach(h=>{ const d=Math.hypot(W/2+(h.x-view.cx)*view.s-p.x,H/2-(h.y-view.cy)*view.s-p.y); if(d<bd){ bd=d; best=h; } });
+  return best;
+}
+const ptrs=new Map(); let drag=null, pan=null, pinch=null;
+function cpos(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId); const p=cpos(e); ptrs.set(e.pointerId,p);
+  if(ptrs.size===2){
+    drag=null; pan=null;
+    const [a,b]=[...ptrs.values()], mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:view.s,wx:w2x(mid.x),wy:w2y(mid.y)}; return;
+  }
+  const hit=hitHandle(p);
+  if(hit){ drag={id:hit.id}; anim.on=false; updateAnimBtn(); }
+  else pan={x:p.x,y:p.y,cx:view.cx,cy:view.cy};
+});
+cv.addEventListener('pointermove',e=>{
+  const p=cpos(e); if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,p);
+  if(pinch&&ptrs.size===2){
+    const [a,b]=[...ptrs.values()], mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    view.s=clamp(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,4,240);
+    view.cx=pinch.wx-(mid.x-W/2)/view.s; view.cy=pinch.wy+(mid.y-H/2)/view.s; viewTouched=true;
+  } else if(drag) dragTo(drag.id,w2x(p.x),w2y(p.y));
+  else if(pan){ view.cx=pan.cx-(p.x-pan.x)/view.s; view.cy=pan.cy+(p.y-pan.y)/view.s; viewTouched=true; }
+  else if(e.pointerType==='mouse') cv.style.cursor=hitHandle(p)?'grab':'default';
+});
+function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null; if(ptrs.size===0){ drag=null; pan=null; } }
+cv.addEventListener('pointerup',endPtr); cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{ e.preventDefault(); const p=cpos(e); zoomAbout(p.x,p.y,Math.exp(-e.deltaY*0.0016)); },{passive:false});
+
+/* ---------- drawing ---------- */
+function halo(txt,x,y,color,align,base){
+  ctx.textAlign=align||'center'; ctx.textBaseline=base||'middle';
+  ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=K['--panel']; ctx.strokeText(txt,x,y);
+  ctx.fillStyle=color; ctx.fillText(txt,x,y);
+}
+function dot(x,y,color,r){
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  ctx.lineWidth=2; ctx.strokeStyle=K['--panel']; ctx.stroke();
+}
+function draw(){
+  if(!W||!H) return;
+  const s=view.s, X=x=>W/2+(x-view.cx)*s, Y=y=>H/2-(y-view.cy)*s;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  ctx.font='11px Sora, system-ui, sans-serif';
+  const step=niceStep(46/s);
+  const xa=Math.floor(w2x(0)/step)*step, xb=w2x(W), yb=Math.floor(w2y(H)/step)*step, ya=w2y(0);
+  ctx.lineWidth=1; ctx.strokeStyle=K['--grid'];
+  for(let x=xa;x<=xb;x+=step){ ctx.beginPath(); ctx.moveTo(Math.round(X(x))+.5,0); ctx.lineTo(Math.round(X(x))+.5,H); ctx.stroke(); }
+  for(let y=yb;y<=ya;y+=step){ ctx.beginPath(); ctx.moveTo(0,Math.round(Y(y))+.5); ctx.lineTo(W,Math.round(Y(y))+.5); ctx.stroke(); }
+  const ax=clamp(X(0),0,W), ay=clamp(Y(0),0,H);
+  ctx.strokeStyle=K['--axis']; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(0,ay); ctx.lineTo(W,ay); ctx.moveTo(ax,0); ctx.lineTo(ax,H); ctx.stroke();
+  ctx.fillStyle=K['--muted']; ctx.textBaseline='top'; ctx.textAlign='center';
+  const ly=clamp(ay+5,2,H-16);
+  for(let x=xa;x<=xb;x+=step){ if(Math.abs(x)<step/2) continue; ctx.fillText(+x.toFixed(6)+'',X(x),ly); }
+  ctx.textAlign=ax>W-34?'left':'right'; ctx.textBaseline='middle';
+  const lx=clamp(ax-6,30,W-4);
+  for(let y=yb;y<=ya;y+=step){ if(Math.abs(y)<step/2) continue; ctx.fillText(+y.toFixed(6)+'',ax>W-34?W-26:lx,Y(y)); }
+  ctx.textAlign='right'; ctx.textBaseline='top'; if(ax>=30&&ay<H-16) ctx.fillText('0',ax-6,ay+5);
+  ctx.fillStyle=K['--text']; ctx.font='600 12px Sora, system-ui, sans-serif';
+  ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('x',W-8,clamp(ay-6,16,H-4));
+  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('y',clamp(ax+8,4,W-16),6);
+  ctx.font='11px Sora, system-ui, sans-serif';
+
+  const {A,B,C}=abc(), dx=Math.cos(line.th), dy=Math.sin(line.th), L=(W+H)/s*2, f=F[form];
+  // the line
+  ctx.save(); ctx.lineCap='round'; ctx.shadowColor=K['--accent']; ctx.shadowBlur=14;
+  ctx.strokeStyle=K['--accent']; ctx.lineWidth=3.4;
+  ctx.beginPath(); ctx.moveTo(X(line.x0-dx*L),Y(line.y0-dy*L)); ctx.lineTo(X(line.x0+dx*L),Y(line.y0+dy*L)); ctx.stroke(); ctx.restore();
+
+  const A2=K['--accent2'];
+  const tri=(p0,p1,runT,riseT)=>{
+    const c={x:p1.x,y:p0.y};
+    ctx.fillStyle=K['--accent']; ctx.globalAlpha=.1;
+    ctx.beginPath(); ctx.moveTo(X(p0.x),Y(p0.y)); ctx.lineTo(X(c.x),Y(c.y)); ctx.lineTo(X(p1.x),Y(p1.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+    ctx.setLineDash([5,4]); ctx.strokeStyle=A2; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(X(p0.x),Y(p0.y)); ctx.lineTo(X(c.x),Y(c.y)); ctx.lineTo(X(p1.x),Y(p1.y)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font='600 12px Sora, system-ui, sans-serif';
+    const up=p1.y>=p0.y, rt=p1.x>=p0.x;
+    halo(runT,(X(p0.x)+X(c.x))/2,Y(p0.y)+(up?14:-14),A2);
+    halo(riseT,X(c.x)+(rt?16:-16),(Y(c.y)+Y(p1.y))/2,A2);
+    ctx.font='11px Sora, system-ui, sans-serif';
+  };
+  if(S.constr){
+    if(form==='si') tri({x:0,y:f.c},{x:1,y:f.c+f.m},'1',fmt(f.m));
+    else if(form==='ps') tri({x:f.x1,y:f.y1},{x:f.x1+1,y:f.y1+f.m},'1',fmt(f.m));
+    else if(form==='tp') tri({x:f.x1,y:f.y1},{x:f.x2,y:f.y2},fmt(f.x2-f.x1),fmt(f.y2-f.y1));
+    else if(form==='ic'){
+      ctx.fillStyle=K['--accent']; ctx.globalAlpha=.1;
+      ctx.beginPath(); ctx.moveTo(X(f.a),Y(0)); ctx.lineTo(X(0),Y(0)); ctx.lineTo(X(0),Y(f.b)); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+      ctx.setLineDash([5,4]); ctx.strokeStyle=A2; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(X(f.a),Y(0)); ctx.lineTo(X(0),Y(0)); ctx.lineTo(X(0),Y(f.b)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font='600 12px Sora, system-ui, sans-serif';
+      halo('a = '+fmt(f.a),X(f.a/2),Y(0)+(f.b>=0?14:-14),A2);
+      halo('b = '+fmt(f.b),X(0)+(f.a>=0?-30:30),Y(f.b/2),A2);
+      ctx.font='11px Sora, system-ui, sans-serif';
+    } else if(form==='nf'){
+      const a=f.al/DEG, fx=f.p*Math.cos(a), fy=f.p*Math.sin(a);
+      ctx.setLineDash([5,4]); ctx.strokeStyle=A2; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(fx),Y(fy)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle=A2; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(X(0),Y(0),30,0,-a,true); ctx.stroke();
+      ctx.font='600 12px Sora, system-ui, sans-serif';
+      halo('α = '+fmt(f.al)+'°',X(0)+Math.cos(a/2)*52,Y(0)-Math.sin(a/2)*52,A2);
+      if(f.p>0.2) halo('p = '+fmt(f.p),X(fx/2)-Math.sin(a)*14*-1+Math.sin(a)*0,Y(fy/2)+Math.cos(a)*14,A2);
+      ctx.font='11px Sora, system-ui, sans-serif';
+      if(f.p>0.2){ // right-angle mark at the foot
+        const u={x:Math.cos(a),y:Math.sin(a)}, t={x:-Math.sin(a),y:Math.cos(a)}, z=9/s*1;
+        ctx.strokeStyle=A2; ctx.lineWidth=1.4; ctx.beginPath();
+        ctx.moveTo(X(fx-u.x*z*1),Y(fy-u.y*z*1)); ctx.lineTo(X(fx-u.x*z+t.x*z),Y(fy-u.y*z+t.y*z)); ctx.lineTo(X(fx+t.x*z),Y(fy+t.y*z)); ctx.stroke();
+      }
+    } else {
+      const n=niceABC(), an=proj({x:F.ps.x1,y:F.ps.y1}), nl=Math.hypot(n.A,n.B)||1, len=60/s;
+      const ex=an.x+n.A/nl*len, ey=an.y+n.B/nl*len;
+      ctx.strokeStyle=A2; ctx.fillStyle=A2; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.moveTo(X(an.x),Y(an.y)); ctx.lineTo(X(ex),Y(ey)); ctx.stroke();
+      const ang=Math.atan2(-(Y(ey)-Y(an.y)),X(ex)-X(an.x));
+      ctx.beginPath(); ctx.moveTo(X(ex),Y(ey));
+      ctx.lineTo(X(ex)-9*Math.cos(ang-.4),Y(ey)+9*Math.sin(ang-.4));
+      ctx.lineTo(X(ex)-9*Math.cos(ang+.4),Y(ey)+9*Math.sin(ang+.4)); ctx.closePath(); ctx.fill();
+      ctx.font='600 12px Sora, system-ui, sans-serif';
+      halo('normal ('+fmt(n.A)+', '+fmt(n.B)+')',X(ex)+Math.cos(ang)*8,Y(ey)-Math.sin(ang)*8-6,A2,Math.cos(ang)>=0?'left':'right');
+      ctx.font='11px Sora, system-ui, sans-serif';
+    }
+  }
+
+  // intercept markers
+  if(S.inter){
+    const xi=Math.abs(A)>1e-7?-C/A:null, yi=Math.abs(B)>1e-7?-C/B:null;
+    ctx.font='600 11px Sora, system-ui, sans-serif';
+    if(xi!==null){ dot(X(xi),Y(0),K['--panel'],5); ctx.lineWidth=2; ctx.strokeStyle=K['--accent']; ctx.stroke(); if(Math.abs(xi)>0.05||yi===null) halo('('+fmt(xi)+', 0)',X(xi),Y(0)+(Y(0)<H-30?18:-18),K['--text']); }
+    if(yi!==null){ dot(X(0),Y(yi),K['--panel'],5); ctx.lineWidth=2; ctx.strokeStyle=K['--accent']; ctx.stroke(); if(Math.abs(yi)>0.05) halo('(0, '+fmt(yi)+')',X(0)+10,Y(yi)-12,K['--text'],'left'); }
+    ctx.font='11px Sora, system-ui, sans-serif';
+  }
+  // point labels
+  ctx.font='600 11px Sora, system-ui, sans-serif';
+  if(form==='ps') halo('P₁('+fmt(f.x1)+', '+fmt(f.y1)+')',X(f.x1)+12,Y(f.y1)+16,K['--text'],'left');
+  if(form==='tp'){ halo('P₁('+fmt(f.x1)+', '+fmt(f.y1)+')',X(f.x1)+12,Y(f.y1)+16,K['--text'],'left'); halo('P₂('+fmt(f.x2)+', '+fmt(f.y2)+')',X(f.x2)+12,Y(f.y2)-16,K['--text'],'left'); }
+  ctx.font='11px Sora, system-ui, sans-serif';
+
+  // point checker
+  if(S.check){
+    const fp=proj(q), val=A*q.x+B*q.y+C, on=Math.abs(val)<0.02, col=on?K['--good']:K['--bad'];
+    ctx.setLineDash([4,4]); ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X(q.x),Y(q.y)); ctx.lineTo(X(fp.x),Y(fp.y)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font='600 11px Sora, system-ui, sans-serif';
+    halo('('+fmt(q.x)+', '+fmt(q.y)+')',X(q.x)+14,Y(q.y)-14,col,'left');
+    ctx.font='11px Sora, system-ui, sans-serif';
+  }
+  // handles
+  handles().forEach(h=>{
+    const px=X(h.x), py=Y(h.y);
+    if(h.sq){
+      ctx.fillStyle=K['--panel']; ctx.strokeStyle=(Math.abs(A*h.x+B*h.y+C)<0.02)?K['--good']:K['--bad']; ctx.lineWidth=3;
+      ctx.fillRect(px-7,py-7,14,14); ctx.strokeRect(px-7,py-7,14,14);
+    } else {
+      ctx.globalAlpha=.3; ctx.fillStyle=K['--accent']; ctx.beginPath(); ctx.arc(px,py,16,0,7); ctx.fill(); ctx.globalAlpha=1;
+      dot(px,py,K['--accent'],8);
+    }
+  });
+}
+
+/* ---------- main loop ---------- */
+let last=performance.now(), lastUI=0;
+function loop(now){
+  const dt=Math.min((now-last)/1000,0.05); last=now;
+  if(anim.on&&!drag){ anim.t+=dt; ANIM[form](anim.t); applyForm(); }
+  if(dirty&&(!anim.on||now-lastUI>70)){ refreshUI(); dirty=false; lastUI=now; }
+  draw();
+  requestAnimationFrame(loop);
+}
+applyTheme();
+deriveAll(null);
+buildParams(); updateAnimBtn(); refreshUI();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

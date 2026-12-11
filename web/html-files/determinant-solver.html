@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOOLMENT Determinant & Area Solver · Made by Vinay Kuntal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpath fill='%23FFD60A' d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4E8; --panel:#FFFFFF; --panel2:#F0ECDA; --line:#DCD5B8;
+  --text:#16130A; --muted:#6C6649;
+  --accent:#FFC800; --ink:#8F6000; --grid:#DDD7BD;
+  --good:#12853A; --bad:#C8283F; --cool:#0F63B5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+    --text:#F7F3DC; --muted:#A09A80;
+    --accent:#FFD60A; --ink:#FFD60A; --grid:#1B1A12;
+    --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --panel:#0E0E0C; --panel2:#1A1A15; --line:#2C2A1E;
+  --text:#F7F3DC; --muted:#A09A80;
+  --accent:#FFD60A; --ink:#FFD60A; --grid:#1B1A12;
+  --good:#5CE06A; --bad:#FF5A5F; --cool:#6EC1FF;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0; background:var(--bg); color:var(--text); font-family:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+button,select,input{font:inherit; color:inherit}
+svg{display:block}
+.app{max-width:1120px; margin:0 auto; padding:16px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr); grid-template-areas:"h" "t" "l" "r" "o"}
+header{grid-area:h; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.mark{flex:none; width:42px; height:42px; fill:var(--ink)}
+h1{font-size:18px; font-weight:600; margin:0; letter-spacing:.06em}
+.by{color:var(--muted); font-size:12.5px; margin-top:1px}
+.by b{color:var(--text); font-weight:600}
+.pill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:7px 12px; cursor:pointer; font-size:12.5px; color:var(--muted)}
+.tabs{grid-area:t; display:flex; gap:4px; background:var(--panel2); padding:4px; border-radius:14px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto; border:0; background:transparent; color:var(--muted); padding:10px 14px; border-radius:11px; cursor:pointer; white-space:nowrap; font-size:13px}
+.tabs button[aria-pressed=true]{background:var(--accent); color:#000; font-weight:600}
+.left{grid-area:l; display:grid; gap:12px; align-content:start; min-width:0}
+.right{grid-area:r; display:grid; gap:12px; align-content:start; min-width:0}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:16px; min-width:0}
+.card h2{font-size:14px; margin:0 0 10px; font-weight:600}
+.mute{color:var(--muted)}
+.hidden{display:none!important}
+.ctl{display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center}
+.lab{font-size:12.5px; color:var(--muted); margin-bottom:6px; display:block}
+.seg{display:inline-flex; gap:3px; background:var(--panel2); padding:3px; border-radius:12px}
+.seg button{border:0; background:transparent; color:var(--muted); padding:8px 11px; border-radius:9px; cursor:pointer; font-size:13px}
+.seg button[aria-pressed=true]{background:var(--accent); color:#000; font-weight:600}
+.qs{display:flex; gap:6px}
+.qb{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--panel); border-radius:11px; padding:8px 10px; cursor:pointer; font-size:12.5px}
+.qb.danger{color:var(--bad)}
+.qb:focus-visible,.seg button:focus-visible,.tabs button:focus-visible,.pill:focus-visible,.btn:focus-visible,select:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.matwrap{display:flex; justify-content:center; padding:14px 0 10px; overflow-x:auto}
+.matbox{position:relative; padding:6px 16px}
+.matbox::before,.matbox::after{content:""; position:absolute; top:0; bottom:0; width:10px; border:3px solid var(--text); opacity:.85}
+.matbox::before{left:0; border-right:0; border-radius:12px 0 0 12px}
+.matbox::after{right:0; border-left:0; border-radius:0 12px 12px 0}
+.mgrid{display:grid; gap:8px}
+.mgrid input{width:56px; height:56px; text-align:center; font-size:17px; font-weight:600; background:var(--panel2); border:1px solid var(--line); border-radius:12px; outline:none; transition:border-color .15s, box-shadow .15s}
+.mgrid.s5 input{width:48px; height:48px; font-size:15px}
+.mgrid input:focus{border-color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.mgrid input::placeholder{color:var(--muted); opacity:.5}
+select{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:9px 10px; width:100%; cursor:pointer}
+.err{display:flex; gap:10px; align-items:flex-start; background:color-mix(in srgb,var(--bad) 12%,transparent); border:1px solid color-mix(in srgb,var(--bad) 45%,transparent); color:var(--bad); border-radius:12px; padding:10px 12px; font-size:13px; margin-top:10px}
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; font-weight:600; padding:14px; border-radius:14px; cursor:pointer; background:var(--accent); color:#000; font-size:15px; margin-top:12px; transition:transform .1s}
+.btn:active{transform:scale(.985)}
+.bigres{text-align:center; padding:6px 0 2px}
+.bigres .k{font-size:12.5px; color:var(--muted)}
+.bigres .v{font-size:clamp(34px,9vw,56px); font-weight:700; letter-spacing:-.02em; color:var(--ink); overflow-wrap:anywhere; line-height:1.15; margin:4px 0 10px}
+.badge{display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:20px; font-size:12.5px; font-weight:600; border:1px solid}
+.badge.ok{color:var(--good); border-color:color-mix(in srgb,var(--good) 50%,transparent); background:color-mix(in srgb,var(--good) 12%,transparent)}
+.badge.no{color:var(--bad); border-color:color-mix(in srgb,var(--bad) 50%,transparent); background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.props{margin:0; padding:0; list-style:none; display:grid; gap:8px}
+.props li{display:flex; gap:10px; background:var(--panel2); border-radius:12px; padding:9px 11px; font-size:13px}
+.props li svg{flex:none; margin-top:2px; color:var(--ink)}
+.solve{display:grid; gap:10px}
+.line{background:var(--panel2); border-radius:12px; padding:9px 12px; overflow-x:auto; white-space:nowrap}
+.line.mute{color:var(--muted); white-space:normal}
+.line.strong{font-weight:700; color:var(--ink)}
+.note{color:var(--muted); font-size:13px}
+.term{border:1px solid var(--line); border-radius:14px; padding:12px; display:grid; gap:8px}
+.term .th{font-weight:600; font-size:13px}
+.term .tb{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; overflow-x:auto}
+.term .tf{color:var(--muted); font-size:13px; overflow-x:auto; white-space:nowrap}
+details.work{border-top:1px dashed var(--line); padding-top:8px}
+details.work summary{cursor:pointer; color:var(--ink); font-size:13px; font-weight:600; padding:2px 0}
+details.work summary:focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:6px}
+details.work .solve{margin-top:10px}
+.mx{display:inline-grid; gap:3px 14px; padding:6px 14px; position:relative; vertical-align:middle; font-weight:500}
+.mx::before,.mx::after{content:""; position:absolute; top:0; bottom:0; width:7px; border:2px solid var(--text)}
+.mx.br::before{left:0; border-right:0; border-radius:6px 0 0 6px}
+.mx.br::after{right:0; border-left:0; border-radius:0 6px 6px 0}
+.mx.bar::before{left:3px; width:0; border-width:0 0 0 2px}
+.mx.bar::after{right:3px; width:0; border-width:0 2px 0 0}
+.mx .c{text-align:center; min-width:1.5em; padding:1px 4px; border-radius:6px}
+.mx .c.hi{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.mx.sm{font-size:13px; gap:2px 10px; padding:4px 12px}
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 2px}
+.fr i{font-style:normal; padding:0 3px}
+.fr i:first-child{border-bottom:1.5px solid currentColor}
+.pts{display:grid; gap:8px}
+.pt{display:grid; grid-template-columns:28px 1fr 1fr; gap:8px; align-items:center}
+.pt b{color:var(--ink)}
+.pt input{width:100%; text-align:right; background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:10px; outline:none}
+.pt input:focus{border-color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pt .hd{color:var(--muted); font-size:12px; text-align:center}
+canvas#tri{width:100%; height:230px; display:block; border-radius:14px; background:var(--panel2); margin-top:12px}
+footer{grid-area:o; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; padding:6px 2px 14px}
+footer b{color:var(--text); font-weight:600}
+@media (min-width:940px){
+  .app{padding:24px; grid-template-columns:420px minmax(0,1fr); grid-template-areas:"h h" "t t" "l r" "o o"; align-items:start}
+  .left{position:sticky; top:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 500 500" aria-hidden="true"><path d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"/></svg>
+      <div>
+        <h1>TOOLMENT</h1>
+        <div class="by">Determinant & Area Solver, made by <b>Vinay Kuntal</b></div>
+      </div>
+    </div>
+    <button class="pill" id="themeBtn" aria-label="Change colour theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <span id="themeTxt">Dark</span>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Topics">
+    <button data-t="det">Determinant</button>
+    <button data-t="area">Area of triangle</button>
+  </nav>
+
+  <section class="left">
+    <div class="card" id="matCard">
+      <div class="ctl">
+        <div>
+          <span class="lab">Matrix size</span>
+          <div class="seg" id="sizes" role="group" aria-label="Matrix size"></div>
+        </div>
+        <div class="qs">
+          <button class="qb" id="bId" title="Identity matrix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Identity</button>
+          <button class="qb" id="bRnd" title="Random matrix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/></svg>Random</button>
+          <button class="qb danger" id="bClr" title="Clear"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Clear</button>
+        </div>
+      </div>
+      <div class="matwrap"><div class="matbox"><div class="mgrid" id="mgrid"></div></div></div>
+      <div id="expWrap">
+        <span class="lab">Expand along</span>
+        <select id="expSel" aria-label="Row or column to expand along"></select>
+      </div>
+      <div class="err hidden" id="err" role="alert"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span id="errTxt"></span></div>
+      <button class="btn" id="calc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="calcTxt">Calculate</span></button>
+    </div>
+
+    <div class="card hidden" id="triCard">
+      <h2>Vertices of the triangle</h2>
+      <div class="pts" id="pts"></div>
+      <canvas id="tri" aria-label="The triangle on a graph"></canvas>
+    </div>
+  </section>
+
+  <section class="right" id="out"></section>
+
+  <footer>
+    <div><b>TOOLMENT</b> Determinant & Area Solver, made by <b>Vinay Kuntal</b></div>
+    <div>Supports 2 × 2 up to 5 × 5, decimals and negatives</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const S={theme:'dark'};
+try{ const d=JSON.parse(localStorage.getItem('tlm-det-simple-1')||'null'); if(d) Object.assign(S,d); }catch(e){}
+const save=()=>{ try{ localStorage.setItem('tlm-det-simple-1',JSON.stringify(S)); }catch(e){} };
+function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+const ICON_OK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>';
+const ICON_NO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></svg>';
+const ICON_I='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+
+/* ---------- number helpers ---------- */
+const clean=v=>{ const r=Math.round(v*1e9)/1e9; return Object.is(r,-0)?0:r; };
+const fmtN=v=>{ v=clean(v); return String(Number.isInteger(v)?v:parseFloat(v.toFixed(4))).replace('-','−'); };
+const par=v=>clean(v)<0?'('+fmtN(v)+')':fmtN(v);
+const gcd=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; };
+
+/* ---------- matrix maths ---------- */
+function minorM(m,i,j){ return m.filter((_,r)=>r!==i).map(row=>row.filter((_,c)=>c!==j)); }
+function det(m){
+  const n=m.length; if(n===1) return m[0][0]; if(n===2) return clean(m[0][0]*m[1][1]-m[0][1]*m[1][0]);
+  let d=0; for(let c=0;c<n;c++){ if(m[0][c]!==0) d+=(c%2?-1:1)*m[0][c]*det(minorM(m,0,c)); } return clean(d);
+}
+function matHTML(m,o){
+  o=o||{}; const cols=m[0].length;
+  let s='<span class="mx '+(o.bar?'bar':'br')+(o.sm?' sm':'')+'" style="grid-template-columns:repeat('+cols+',auto)">';
+  for(let i=0;i<m.length;i++) for(let j=0;j<cols;j++) s+='<span class="c'+((o.hiRow===i||o.hiCol===j)?' hi':'')+'">'+(o.html?m[i][j]:fmtN(m[i][j]))+'</span>';
+  return s+'</span>';
+}
+
+/* ---------- state ---------- */
+let size=3, tab='det', expand='auto', showErr=false;
+let M=blank(3);
+let TRI=[['0','0'],['4','0'],['0','3']];
+function blank(n){ return Array.from({length:n},()=>Array(n).fill('')); }
+function parseM(){
+  const mat=[];
+  for(let r=0;r<size;r++){ const row=[]; for(let c=0;c<size;c++){
+    const s=String(M[r][c]).trim(); if(s===''||s==='-'||s==='.'||s==='-.') return {err:'Cell at row '+(r+1)+', column '+(c+1)+' is empty or incomplete.',at:[r,c]};
+    const v=parseFloat(s); if(!isFinite(v)) return {err:'Invalid number at row '+(r+1)+', column '+(c+1)+'.',at:[r,c]}; row.push(v); } mat.push(row); }
+  return {mat};
+}
+
+/* ---------- inputs ---------- */
+function buildSizes(){
+  $('sizes').innerHTML=[2,3,4,5].map(s=>'<button data-s="'+s+'" aria-pressed="'+(s===size)+'">'+s+' × '+s+'</button>').join('');
+  $('sizes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ size=+b.dataset.s; M=blank(size); expand='auto'; showErr=false; buildSizes(); buildGrid(); buildExp(); render(); });
+}
+function buildExp(){
+  let o='<option value="auto">Auto, the line with the most zeros</option>';
+  for(let i=0;i<size;i++) o+='<option value="r'+i+'">Row '+(i+1)+'</option>';
+  for(let i=0;i<size;i++) o+='<option value="c'+i+'">Column '+(i+1)+'</option>';
+  $('expSel').innerHTML=o; $('expSel').value=expand;
+}
+$('expSel').onchange=e=>{ expand=e.target.value; render(); };
+function buildGrid(){
+  const g=$('mgrid'); g.innerHTML=''; g.className='mgrid'+(size===5?' s5':''); g.style.gridTemplateColumns='repeat('+size+',auto)';
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+    const inp=document.createElement('input'); inp.type='text'; inp.id='cell-'+r+'-'+c; inp.value=M[r][c]; inp.placeholder='0'; inp.autocomplete='off'; inp.setAttribute('inputmode','text'); inp.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1));
+    inp.addEventListener('input',()=>{ const v=inp.value; if(v!==''&&!/^-?\d*\.?\d*$/.test(v)){ inp.value=M[r][c]; return; } M[r][c]=v; showErr=false; render(); });
+    inp.addEventListener('keydown',e=>{
+      const f=(rr,cc)=>{ const t=$('cell-'+rr+'-'+cc); if(t){ e.preventDefault(); t.focus(); t.select(); } };
+      if(e.key==='ArrowUp') f(r-1,c); else if(e.key==='ArrowDown') f(r+1,c);
+      else if(e.key==='ArrowLeft'&&inp.selectionStart===0) f(r,c-1); else if(e.key==='ArrowRight'&&inp.selectionEnd===inp.value.length) f(r,c+1);
+      else if(e.key==='Enter'){ e.preventDefault(); if(c<size-1) f(r,c+1); else if(r<size-1) f(r+1,0); else calc(); }
+    });
+    inp.addEventListener('paste',e=>{
+      const txt=(e.clipboardData||window.clipboardData).getData('text'); if(!txt) return; e.preventDefault();
+      txt.trim().split(/\r?\n/).map(l=>l.trim().split(/[\s,]+/)).forEach((cells,i)=>cells.forEach((v,j)=>{ if(r+i<size&&c+j<size&&/^-?\d*\.?\d*$/.test(v)) M[r+i][c+j]=v; }));
+      buildGrid(); showErr=false; render();
+    });
+    g.appendChild(inp);
+  }
+}
+$('bId').onclick=()=>{ M=M.map((row,r)=>row.map((_,c)=>r===c?'1':'0')); buildGrid(); showErr=false; render(); };
+$('bRnd').onclick=()=>{ M=M.map(row=>row.map(()=>String(Math.floor(Math.random()*19)-9))); buildGrid(); showErr=false; render(); };
+$('bClr').onclick=()=>{ M=blank(size); buildGrid(); showErr=false; render(); };
+function calc(){
+  const p=parseM();
+  if(p.err){ showErr=true; render(); const t=$('cell-'+p.at[0]+'-'+p.at[1]); if(t) t.focus(); return; }
+  showErr=false; render(); $('out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('calc').onclick=calc;
+
+/* ---------- tabs and theme ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
+const K={};
+function readColors(){ const cs=getComputedStyle(document.documentElement); ['--text','--muted','--grid','--accent','--ink','--panel','--panel2','--good','--bad','--cool'].forEach(k=>K[k]=cs.getPropertyValue(k).trim()); }
+function applyTheme(){ if(S.theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',S.theme); readColors(); $('themeTxt').textContent=S.theme[0].toUpperCase()+S.theme.slice(1); }
+$('themeBtn').onclick=()=>{ S.theme={dark:'light',light:'auto',auto:'dark'}[S.theme]; applyTheme(); save(); drawTri(); };
+const mq=window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',()=>{ readColors(); drawTri(); });
+
+/* ---------- step-by-step working ---------- */
+function allZeroLine(mat,axis,k){ return mat.every((_,x)=>(axis==='r'?mat[k][x]:mat[x][k])===0); }
+function solve(mat,opts){
+  opts=opts||{}; const n=mat.length, root=el('div','solve');
+  if(n===1){ root.append(el('div','line strong','|'+fmtN(mat[0][0])+'| = '+fmtN(mat[0][0]))); return root; }
+  if(n===2){
+    const a=mat[0][0],b=mat[0][1],c=mat[1][0],d=mat[1][1];
+    root.append(el('div','line mute','For a 2 × 2 determinant, |a b ; c d| = ad − bc.'));
+    root.append(el('div','line','= ('+par(a)+' × '+par(d)+') − ('+par(b)+' × '+par(c)+')'));
+    root.append(el('div','line','= '+fmtN(a*d)+' − '+par(b*c)));
+    root.append(el('div','line strong','= '+fmtN(a*d-b*c)));
+    return root;
+  }
+  let axis='r', idx=0, why='';
+  if(opts.force){ axis=opts.force[0]; idx=opts.force[1]; why=opts.why||''; }
+  else if(opts.expand&&opts.expand!=='auto'){ axis=opts.expand[0]; idx=+opts.expand.slice(1); why='You chose this line.'; }
+  else {
+    let best=-1;
+    for(let r=0;r<n;r++){ const z=mat[r].filter(v=>v===0).length; if(z>best){ best=z; axis='r'; idx=r; } }
+    for(let c=0;c<n;c++){ const z=mat.filter(row=>row[c]===0).length; if(z>best){ best=z; axis='c'; idx=c; } }
+    why=best>0?'It has the most zeros ('+best+'), so there are fewer terms to work out.':'There are no zeros, so we use the first row.';
+  }
+  const word=axis==='r'?'row':'column';
+  const head=el('div','line mute','');
+  head.innerHTML='Expand along '+word+' '+(idx+1)+'. '+why+' Each term is element × cofactor, and the cofactor is (−1)<sup>i+j</sup> times the minor.';
+  root.append(head);
+  const hm=el('div','scroll'); hm.innerHTML=matHTML(mat,{bar:true,hiRow:axis==='r'?idx:-1,hiCol:axis==='c'?idx:-1}); root.append(hm);
+  const cs=[];
+  for(let k=0;k<n;k++){
+    const i=axis==='r'?idx:k, j=axis==='r'?k:idx, a=mat[i][j], sg=(i+j)%2?-1:1;
+    const term=el('div','term'), sub_=(i+1)+''+(j+1);
+    term.append(el('div','th','Term '+(k+1)+': a<sub>'+sub_+'</sub> = '+fmtN(a)+', sign = '+(sg>0?'+':'−')));
+    if(a===0){
+      term.append(el('div','tb','Since a<sub>'+sub_+'</sub> = 0, this term is 0 and we skip its minor.'));
+      cs.push(0);
+    } else {
+      const mn=minorM(mat,i,j), mv=det(mn), c=a*sg*mv; cs.push(c);
+      const tb=el('div','tb','M<sub>'+sub_+'</sub> = '+(mn.length===1?'':matHTML(mn,{bar:true,sm:true}))+' = '+fmtN(mv));
+      if(mn.length===1) tb.innerHTML='M<sub>'+sub_+'</sub> = '+fmtN(mn[0][0]);
+      term.append(tb);
+      if(mn.length===2){ const q=mn; term.append(el('div','tf','= ('+par(q[0][0])+' × '+par(q[1][1])+') − ('+par(q[0][1])+' × '+par(q[1][0])+') = '+fmtN(mv))); }
+      term.append(el('div','tf','a × sign × M = '+par(a)+' × '+(sg>0?'(+1)':'(−1)')+' × '+par(mv)+' = '+fmtN(c)));
+      if(mn.length>=3){
+        const d=el('details','work','<summary>Show how M<sub>'+sub_+'</sub> was found</summary>'); let built=false;
+        d.addEventListener('toggle',()=>{ if(d.open&&!built){ built=true; d.append(solve(mn,{})); } });
+        term.append(d);
+      }
+    }
+    root.append(term);
+  }
+  const tot=cs.reduce((s,v)=>s+v,0);
+  root.append(el('div','line','|A| = '+cs.map(par).join(' + ')));
+  root.append(el('div','line strong','= '+fmtN(tot)));
+  return root;
+}
+
+/* ---------- property hints ---------- */
+function proportional(u,v){
+  const nz=x=>x.some(t=>t!==0); if(!nz(u)||!nz(v)) return false;
+  for(let a=0;a<u.length;a++) for(let b=a+1;b<u.length;b++) if(Math.abs(u[a]*v[b]-u[b]*v[a])>1e-9) return false;
+  return true;
+}
+function propsFor(mat,d){
+  const n=mat.length, out=[];
+  for(let r=0;r<n;r++) if(allZeroLine(mat,'r',r)) out.push('Row '+(r+1)+' is all zeros, so |A| = 0.');
+  for(let c=0;c<n;c++) if(allZeroLine(mat,'c',c)) out.push('Column '+(c+1)+' is all zeros, so |A| = 0.');
+  const cols=transpose(mat);
+  for(let a=0;a<n;a++) for(let b=a+1;b<n;b++){
+    if(proportional(mat[a],mat[b])) out.push('Row '+(a+1)+' and row '+(b+1)+' are '+(mat[a].every((v,i)=>v===mat[b][i])?'identical':'proportional')+', so |A| = 0.');
+    if(proportional(cols[a],cols[b])) out.push('Column '+(a+1)+' and column '+(b+1)+' are '+(cols[a].every((v,i)=>v===cols[b][i])?'identical':'proportional')+', so |A| = 0.');
+  }
+  const up=mat.every((row,i)=>row.every((v,j)=>j>=i||v===0)), lo=mat.every((row,i)=>row.every((v,j)=>j<=i||v===0));
+  if(up||lo){ out.push((up&&lo?'Diagonal':(up?'Upper triangular':'Lower triangular'))+' matrix: |A| is the product of the diagonal entries, '+mat.map((r,i)=>par(r[i])).join(' × ')+' = '+fmtN(mat.reduce((p,r,i)=>p*r[i],1))+'.'); }
+  out.push('The transpose has the same determinant: |Aᵀ| = |A| = '+fmtN(d)+'.');
+  out.push('Swapping two rows (or columns) flips the sign. Multiplying one row by k multiplies |A| by k.');
+  return out;
+}
+function transpose(m){ return m[0].map((_,j)=>m.map(r=>r[j])); }
+
+/* ---------- tabs content ---------- */
+function card(title,node){ const c=el('section','card'); if(title) c.append(el('h2','',title)); if(node) c.append(node); return c; }
+function waiting(msg){ const c=card('',null); c.append(el('div','note',(msg||'Fill every cell of the matrix to see the working.')+' You can also use Identity or Random.')); return c; }
+function renderDet(out,mat){
+  const d=det(mat), c=card('',null);
+  c.innerHTML='<div class="bigres"><div class="k">Determinant of the '+size+' × '+size+' matrix</div><div class="v">|A| = '+fmtN(d)+'</div><span class="badge '+(d===0?'no':'ok')+'">'+(d===0?ICON_NO+'Singular matrix':ICON_OK+'Non-singular matrix')+'</span></div>';
+  out.append(c);
+  const ul=el('ul','props'); propsFor(mat,d).forEach(t=>ul.append(el('li','',ICON_I+'<span>'+t+'</span>'))); out.append(card('Properties spotted',ul));
+  out.append(card('Step by step',solve(mat,{expand})));
+}
+
+/* ---------- area of a triangle ---------- */
+function buildPts(){
+  const p=$('pts'); p.innerHTML='<div class="pt"><span></span><span class="hd">x</span><span class="hd">y</span></div>';
+  ['A','B','C'].forEach((n,i)=>{
+    const row=el('div','pt','<b>'+n+'</b>');
+    [0,1].forEach(k=>{
+      const inp=document.createElement('input'); inp.type='text'; inp.setAttribute('inputmode','text'); inp.value=TRI[i][k]; inp.placeholder='0'; inp.setAttribute('aria-label',n+(k?' y':' x'));
+      inp.addEventListener('input',()=>{ const v=inp.value; if(v!==''&&!/^-?\d*\.?\d*$/.test(v)){ inp.value=TRI[i][k]; return; } TRI[i][k]=v; render(); });
+      row.append(inp);
+    });
+    p.append(row);
+  });
+}
+function triPoints(){
+  const pts=[]; for(let i=0;i<3;i++){ const r=[]; for(let k=0;k<2;k++){ const s=TRI[i][k].trim(); if(s===''||s==='-'||s==='.'||s==='-.') return null; r.push(parseFloat(s)); } pts.push(r); }
+  return pts;
+}
+function renderArea(out){
+  const pts=triPoints();
+  if(!pts){ out.append(waiting('Enter x and y for all three vertices.')); return; }
+  const mat=pts.map(p=>[p[0],p[1],1]), d=det(mat), area=Math.abs(d)/2;
+  const c=card('',null);
+  c.innerHTML='<div class="bigres"><div class="k">Area of triangle ABC</div><div class="v">'+fmtN(area)+' <span style="font-size:.4em;color:var(--muted);font-weight:500">square units</span></div><span class="badge '+(d===0?'no':'ok')+'">'+(d===0?ICON_NO+'The points are collinear':ICON_OK+'A real triangle')+'</span></div>';
+  out.append(c);
+  const f=el('div','solve'); f.append(el('div','line mute','Area = ½ |Δ|, where Δ is the determinant of the vertices with a column of 1s.'));
+  const hm=el('div','scroll'); hm.innerHTML='Δ = '+matHTML(mat,{bar:true}); f.append(hm);
+  f.append(solve(mat,{force:['c',2],why:'The last column is all 1s, so this is the usual choice.'}));
+  f.append(el('div','line','Area = ½ × |'+fmtN(d)+'| = ½ × '+fmtN(Math.abs(d))));
+  f.append(el('div','line strong','= '+fmtN(area)+' square units'));
+  out.append(card('Step by step',f));
+  if(d===0) out.append(card('',el('div','note','Since Δ = 0, the three points lie on one straight line. This is also the condition for collinearity.')));
+}
+const cvT=$('tri'), cx=cvT.getContext('2d');
+function drawTri(){
+  if(tab!=='area') return;
+  const r=cvT.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2), W=r.width, H=r.height; if(!W||!H) return;
+  cvT.width=Math.round(W*dpr); cvT.height=Math.round(H*dpr); cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+  const pts=triPoints(); if(!pts) return;
+  const xs=pts.map(p=>p[0]).concat(0), ys=pts.map(p=>p[1]).concat(0);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys); const pad=Math.max(x1-x0,y1-y0,1)*0.2; x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+  const sc=Math.min((W-30)/(x1-x0),(H-30)/(y1-y0)), ox=(W-(x1-x0)*sc)/2-x0*sc, oy=(H+(y1-y0)*sc)/2+y0*sc;
+  const X=x=>ox+x*sc, Y=y=>oy-y*sc;
+  const raw=60/sc, e=Math.pow(10,Math.floor(Math.log10(raw))), fr=raw/e, step=(fr<1.5?1:fr<3.5?2:fr<7.5?5:10)*e;
+  cx.lineWidth=1; cx.strokeStyle=K['--grid'];
+  for(let x=Math.ceil(x0/step)*step;x<=x1;x+=step){ cx.beginPath(); cx.moveTo(X(x),0); cx.lineTo(X(x),H); cx.stroke(); }
+  for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step){ cx.beginPath(); cx.moveTo(0,Y(y)); cx.lineTo(W,Y(y)); cx.stroke(); }
+  cx.strokeStyle=K['--muted']; cx.lineWidth=1.4; cx.beginPath(); cx.moveTo(0,Y(0)); cx.lineTo(W,Y(0)); cx.moveTo(X(0),0); cx.lineTo(X(0),H); cx.stroke();
+  cx.beginPath(); pts.forEach((p,i)=>i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]))); cx.closePath();
+  cx.globalAlpha=.2; cx.fillStyle=K['--accent']; cx.fill(); cx.globalAlpha=1; cx.strokeStyle=K['--ink']; cx.lineWidth=2.4; cx.lineJoin='round'; cx.stroke();
+  cx.font='600 12px Sora, system-ui, sans-serif'; cx.textBaseline='middle';
+  pts.forEach((p,i)=>{ cx.fillStyle=K['--ink']; cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),5,0,7); cx.fill();
+    const t='ABC'[i]+'('+fmtN(p[0])+', '+fmtN(p[1])+')'; cx.lineWidth=4; cx.strokeStyle=K['--panel2']; cx.strokeText(t,X(p[0])+9,Y(p[1])-10); cx.fillStyle=K['--text']; cx.fillText(t,X(p[0])+9,Y(p[1])-10); });
+}
+new ResizeObserver(drawTri).observe(cvT);
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  const isArea=tab==='area';
+  $('matCard').classList.toggle('hidden',isArea); $('triCard').classList.toggle('hidden',!isArea);
+  $('expWrap').classList.toggle('hidden',tab!=='det');
+  $('calcTxt').textContent={det:'Calculate determinant',area:'Calculate area'}[tab]||'Calculate';
+  const out=$('out'); out.innerHTML='';
+  if(isArea){ renderArea(out); drawTri(); return; }
+  const p=parseM();
+  $('err').classList.toggle('hidden',!(showErr&&p.err)); $('errTxt').textContent=p.err||'';
+  if(p.err){ out.append(waiting()); return; }
+  if(tab==='det') renderDet(out,p.mat);
+}
+applyTheme(); buildSizes(); buildGrid(); buildExp(); buildPts(); render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT Quadrilateral Solver · Made by Vinay Kuntal</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpath fill='%23FFD60A' d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260'/%3E%3C/svg%3E"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #f7f4e8;
+                --panel: #ffffff;
+                --panel2: #000000;
+                --line: #dcd5b8;
+                --text: #16130a;
+                --muted: #6c6649;
+                --accent: #ffc800;
+                --ink: #8f6000;
+                --grid: #ddd7bd;
+                --good: #12853a;
+                --bad: #c8283f;
+                --cool: #0f63b5;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme="light"]) {
+                    --bg: #000;
+                    --panel: #0e0e0c;
+                    --panel2: #000000;
+                    --line: #2c2a1e;
+                    --text: #f7f3dc;
+                    --muted: #a09a80;
+                    --accent: #ffd60a;
+                    --ink: #ffd60a;
+                    --grid: #1b1a12;
+                    --good: #5ce06a;
+                    --bad: #ff5a5f;
+                    --cool: #6ec1ff;
+                }
+            }
+            :root[data-theme="dark"] {
+                --bg: #000;
+                --panel: #0e0e0c;
+                --panel2: #000000;
+                --line: #2c2a1e;
+                --text: #f7f3dc;
+                --muted: #a09a80;
+                --accent: #ffd60a;
+                --ink: #ffd60a;
+                --grid: #1b1a12;
+                --good: #5ce06a;
+                --bad: #ff5a5f;
+                --cool: #6ec1ff;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                scroll-padding-top: env(safe-area-inset-top, 0px);
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font-family:
+                    "Sora",
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                font-size: 14px;
+                line-height: 1.45;
+                font-variant-numeric: tabular-nums;
+            }
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            svg {
+                display: block;
+            }
+            .app {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding: 16px;
+                display: grid;
+                gap: 14px;
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: "h" "v" "l" "r" "o";
+            }
+            header {
+                grid-area: h;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 0;
+            }
+            .mark {
+                flex: none;
+                width: 42px;
+                height: 42px;
+                fill: var(--ink);
+            }
+            h1 {
+                font-size: 18px;
+                font-weight: 600;
+                margin: 0;
+                letter-spacing: 0.06em;
+            }
+            .by {
+                color: var(--muted);
+                font-size: 12.5px;
+            }
+            .by b,
+            footer b {
+                color: var(--text);
+                font-weight: 600;
+            }
+            .pill {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                border: 1px solid var(--line);
+                background: var(--panel);
+                border-radius: 20px;
+                padding: 7px 12px;
+                cursor: pointer;
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+            .left {
+                grid-area: l;
+                display: grid;
+                gap: 12px;
+                align-content: start;
+                min-width: 0;
+            }
+            .right {
+                grid-area: r;
+                display: grid;
+                gap: 12px;
+                align-content: start;
+                min-width: 0;
+            }
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 16px;
+                min-width: 0;
+            }
+            .card h2 {
+                font-size: 14px;
+                margin: 0 0 10px;
+                font-weight: 600;
+            }
+            .lab {
+                font-size: 12.5px;
+                color: var(--muted);
+                margin: 14px 0 6px;
+                display: block;
+            }
+            .seg {
+                display: flex;
+                gap: 3px;
+                background: var(--panel2);
+                padding: 3px;
+                border-radius: 12px;
+            }
+            .seg button {
+                flex: 1;
+                border: 0;
+                background: transparent;
+                color: var(--muted);
+                padding: 8px 6px;
+                border-radius: 9px;
+                cursor: pointer;
+                font-size: 13px;
+            }
+            .seg button[aria-pressed="true"] {
+                background: var(--accent);
+                color: #000;
+                font-weight: 600;
+            }
+            .qs {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 12px;
+            }
+            .qb {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                border: 1px solid var(--line);
+                background: var(--panel);
+                border-radius: 11px;
+                padding: 8px 10px;
+                cursor: pointer;
+                font-size: 12.5px;
+            }
+            .qb.danger {
+                color: var(--bad);
+            }
+            .pill:focus-visible,
+            .qb:focus-visible,
+            .seg button:focus-visible,
+            .row:focus-visible,
+            summary:focus-visible {
+                outline: 2px solid var(--ink);
+                outline-offset: 2px;
+            }
+            .pts {
+                display: grid;
+                gap: 8px;
+            }
+            .pt {
+                display: grid;
+                grid-template-columns: 28px 1fr 1fr;
+                gap: 8px;
+                align-items: center;
+            }
+            .pt b {
+                color: var(--ink);
+            }
+            .pt input {
+                width: 100%;
+                text-align: right;
+                background: var(--panel2);
+                border: 1px solid var(--line);
+                border-radius: 11px;
+                padding: 10px;
+                outline: none;
+            }
+            .pt input:focus {
+                border-color: var(--ink);
+                box-shadow: 0 0 0 3px
+                    color-mix(in srgb, var(--accent) 35%, transparent);
+            }
+            .pt .hd {
+                color: var(--muted);
+                font-size: 12px;
+                text-align: center;
+            }
+            .viz {
+                grid-area: v;
+                padding: 12px;
+            }
+            .bar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 14px;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 10px;
+            }
+            .bar .grp {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            .bar .lab {
+                margin: 0;
+            }
+            .bar .seg {
+                display: inline-flex;
+            }
+            .bar .seg button {
+                padding: 7px 11px;
+            }
+            .tg {
+                border: 1px solid var(--line);
+                background: var(--panel2);
+                color: var(--muted);
+                border-radius: 10px;
+                padding: 7px 10px;
+                cursor: pointer;
+                font-size: 12.5px;
+            }
+            .tg[aria-pressed="true"] {
+                background: var(--accent);
+                color: #000;
+                border-color: var(--accent);
+                font-weight: 600;
+            }
+            .tg:focus-visible {
+                outline: 2px solid var(--ink);
+                outline-offset: 2px;
+            }
+            .hint {
+                color: var(--muted);
+                font-size: 12.5px;
+                margin-top: 8px;
+            }
+            .chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 10px;
+            }
+            .chip {
+                display: inline-flex;
+                gap: 7px;
+                align-items: center;
+                border: 1px solid var(--line);
+                border-left: 4px solid var(--sc, var(--accent));
+                background: var(--panel2);
+                border-radius: 10px;
+                padding: 6px 10px;
+                cursor: pointer;
+                font-size: 12.5px;
+            }
+            .chip b {
+                font-weight: 700;
+            }
+            .chip[aria-pressed="true"] {
+                border-color: var(--ink);
+                background: var(--panel);
+            }
+            .chip.off {
+                opacity: 0.55;
+            }
+            .chip.area {
+                cursor: default;
+                color: var(--ink);
+                font-weight: 700;
+            }
+            .chip:focus-visible {
+                outline: 2px solid var(--ink);
+                outline-offset: 2px;
+            }
+            canvas {
+                width: 100%;
+                height: clamp(320px, 52vh, 560px);
+                display: block;
+                border-radius: 14px;
+                background: var(--panel2);
+                touch-action: none;
+            }
+            .bigres {
+                text-align: center;
+                padding: 6px 0 2px;
+            }
+            .bigres .k {
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+            .bigres .v {
+                font-size: clamp(34px, 9vw, 56px);
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: var(--ink);
+                overflow-wrap: anywhere;
+                line-height: 1.15;
+                margin: 4px 0 10px;
+            }
+            .bigres .v small {
+                font-size: 0.4em;
+                color: var(--muted);
+                font-weight: 500;
+            }
+            .badges {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                justify-content: center;
+            }
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-size: 12.5px;
+                font-weight: 600;
+                border: 1px solid;
+            }
+            .badge.ok {
+                color: var(--good);
+                border-color: color-mix(in srgb, var(--good) 50%, transparent);
+                background: color-mix(in srgb, var(--good) 12%, transparent);
+            }
+            .badge.no {
+                color: var(--bad);
+                border-color: color-mix(in srgb, var(--bad) 50%, transparent);
+                background: color-mix(in srgb, var(--bad) 12%, transparent);
+            }
+            .badge.in {
+                color: var(--cool);
+                border-color: color-mix(in srgb, var(--cool) 50%, transparent);
+                background: color-mix(in srgb, var(--cool) 12%, transparent);
+            }
+            .rows {
+                display: grid;
+                gap: 6px;
+            }
+            .sub {
+                font-size: 12.5px;
+                color: var(--muted);
+                margin: 10px 0 2px;
+            }
+            .row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                text-align: left;
+                background: var(--panel2);
+                border: 1px solid transparent;
+                border-radius: 12px;
+                padding: 10px 12px;
+                cursor: pointer;
+            }
+            .row[aria-pressed="true"] {
+                border-color: var(--ink);
+            }
+            .row .sw {
+                flex: none;
+                width: 22px;
+                height: 0;
+                border-top: 3px solid var(--sc);
+            }
+            .row .sw.d1 {
+                border-top-style: dashed;
+            }
+            .row .sw.d2 {
+                border-top-style: dotted;
+            }
+            .row .n {
+                flex: 1;
+                font-weight: 600;
+            }
+            .row .vv {
+                font-weight: 700;
+            }
+            .row.static {
+                cursor: default;
+            }
+            .line {
+                background: var(--panel2);
+                border-radius: 12px;
+                padding: 9px 12px;
+                overflow-x: auto;
+                white-space: nowrap;
+                margin-bottom: 8px;
+            }
+            .line.mute {
+                color: var(--muted);
+                white-space: normal;
+            }
+            .line.strong {
+                font-weight: 700;
+                color: var(--ink);
+            }
+            details {
+                border-top: 1px dashed var(--line);
+                padding-top: 8px;
+                margin-top: 4px;
+            }
+            summary {
+                cursor: pointer;
+                color: var(--ink);
+                font-size: 13px;
+                font-weight: 600;
+                padding: 2px 0 8px;
+            }
+            .note {
+                color: var(--muted);
+                font-size: 13px;
+            }
+            footer {
+                grid-area: o;
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                color: var(--muted);
+                font-size: 12.5px;
+                padding: 6px 2px 14px;
+            }
+            @media (min-width: 940px) {
+                .app {
+                    padding: 24px;
+                    grid-template-columns: 400px minmax(0, 1fr);
+                    grid-template-areas: "h h" "v v" "l r" "o o";
+                    align-items: start;
+                }
+                .left {
+                    position: sticky;
+                    top: 16px;
+                }
+                .viz {
+                    padding: 18px;
+                }
+                canvas {
+                    height: clamp(420px, 66vh, 700px);
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <header>
+                <div class="brand">
+                    <svg class="mark" viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <h1>TOOLMENT</h1>
+                        <div class="by">
+                            Quadrilateral Solver, made by <b>Vinay Kuntal</b>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    class="pill"
+                    id="themeBtn"
+                    aria-label="Switch between dark and light theme"
+                >
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+                    </svg>
+                    <span id="themeTxt">Dark</span>
+                </button>
+            </header>
+
+            <section class="card viz">
+                <div class="bar">
+                    <div class="grp">
+                        <span class="lab">Diagonals</span>
+                        <div
+                            class="seg"
+                            id="dg"
+                            role="group"
+                            aria-label="Show diagonals"
+                        >
+                            <button data-d="both">Both</button
+                            ><button data-d="ac">AC</button
+                            ><button data-d="bd">BD</button
+                            ><button data-d="none">Off</button>
+                        </div>
+                    </div>
+                    <div class="grp">
+                        <span class="lab">Snap</span>
+                        <div
+                            class="seg"
+                            id="sn"
+                            role="group"
+                            aria-label="Snap to grid"
+                        >
+                            <button data-s="0">Off</button
+                            ><button data-s="0.5">0.5</button
+                            ><button data-s="1">1</button>
+                        </div>
+                    </div>
+                    <div class="grp">
+                        <button class="tg" id="tgL">Lengths</button
+                        ><button class="tg" id="tgA">Angles</button
+                        ><button class="tg" id="tgI">Intersection</button
+                        ><button class="tg" id="tgR">Area</button>
+                    </div>
+                </div>
+                <canvas
+                    id="cv"
+                    aria-label="The quadrilateral on a graph. Drag a vertex to move it."
+                ></canvas>
+                <div
+                    class="chips"
+                    id="rd"
+                    aria-label="All lengths and the area"
+                ></div>
+                <div class="hint">
+                    Drag a vertex to move it. Snap rounds it to the nearest grid
+                    step. Tap a length to highlight it, even when its diagonal
+                    is off.
+                </div>
+            </section>
+
+            <section class="left">
+                <div class="card">
+                    <h2>Vertices of quadrilateral ABCD</h2>
+                    <div class="pts" id="pts"></div>
+                    <div class="qs">
+                        <button class="qb" id="bSq">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linejoin="round"
+                            >
+                                <rect
+                                    x="4"
+                                    y="4"
+                                    width="16"
+                                    height="16"
+                                    rx="1"
+                                /></svg
+                            >Square
+                        </button>
+                        <button class="qb" id="bKi">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M12 2 20 9 12 22 4 9z" /></svg
+                            >Kite
+                        </button>
+                        <button class="qb" id="bRn">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <rect
+                                    x="3"
+                                    y="3"
+                                    width="18"
+                                    height="18"
+                                    rx="2"
+                                />
+                                <circle cx="9" cy="9" r="1.2" />
+                                <circle cx="15" cy="15" r="1.2" /></svg
+                            >Random
+                        </button>
+                        <button class="qb danger" id="bCl">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path
+                                    d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+                                />
+                                <path d="M3 3v5h5" /></svg
+                            >Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="right" id="out"></section>
+
+            <footer>
+                <div>
+                    <b>TOOLMENT</b> Quadrilateral Solver, made by
+                    <b>Vinay Kuntal</b>
+                </div>
+                <div>
+                    Enter vertices in order around the shape. Decimals and
+                    negatives work.
+                </div>
+            </footer>
+        </div>
+
+        <script>
+            (function () {
+                const $ = (id) => document.getElementById(id);
+                const S = {
+                    theme: "dark",
+                    diag: "both",
+                    snap: 1,
+                    lens: true,
+                    ang: true,
+                    ix: true,
+                    area: true,
+                };
+                try {
+                    const d = JSON.parse(
+                        localStorage.getItem("tlm-quad-1") || "null",
+                    );
+                    if (d) Object.assign(S, d);
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem("tlm-quad-1", JSON.stringify(S));
+                    } catch (e) {}
+                };
+                const el = (t, c, h) => {
+                    const e = document.createElement(t);
+                    if (c) e.className = c;
+                    if (h !== undefined) e.innerHTML = h;
+                    return e;
+                };
+                const IC = (d, c) =>
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="' +
+                    d +
+                    '"/></svg>';
+                const OK = IC("m8 12 3 3 5-6"),
+                    NO = IC("m9 9 6 6M15 9l-6 6"),
+                    INF = IC("M12 16v-4M12 8h.01");
+                const clean = (v) => {
+                    const r = Math.round(v * 1e9) / 1e9;
+                    return Object.is(r, -0) ? 0 : r;
+                };
+                const fmt = (v) => {
+                    v = clean(v);
+                    return String(
+                        Number.isInteger(v) ? v : parseFloat(v.toFixed(4)),
+                    ).replace("-", "−");
+                };
+                const par = (v) => (clean(v) < 0 ? "(" + fmt(v) + ")" : fmt(v));
+                const K = {};
+                const N = ["A", "B", "C", "D"];
+                let P = [
+                        ["0", "0"],
+                        ["6", "0"],
+                        ["5", "4"],
+                        ["1", "3"],
+                    ],
+                    hl = null;
+                const IN = [];
+                const SIDES = [
+                        [0, 1],
+                        [1, 2],
+                        [2, 3],
+                        [3, 0],
+                    ],
+                    DIAG = [
+                        [0, 2],
+                        [1, 3],
+                    ];
+                const nm = (s) => N[s[0]] + N[s[1]];
+
+                function getPts() {
+                    const r = [];
+                    for (const p of P) {
+                        const a = parseFloat(p[0]),
+                            b = parseFloat(p[1]);
+                        if (isNaN(a) || isNaN(b)) return null;
+                        r.push([a, b]);
+                    }
+                    return r;
+                }
+                const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+                const cr = (o, a, b) =>
+                    (a[0] - o[0]) * (b[1] - o[1]) -
+                    (a[1] - o[1]) * (b[0] - o[0]);
+                const crosses = (p, q, r, s) =>
+                    cr(p, q, r) * cr(p, q, s) < 0 &&
+                    cr(r, s, p) * cr(r, s, q) < 0;
+
+                /* ---------- inputs ---------- */
+                function buildPts() {
+                    const p = $("pts");
+                    p.innerHTML =
+                        '<div class="pt"><span></span><span class="hd">x</span><span class="hd">y</span></div>';
+                    N.forEach((n, i) => {
+                        const row = el("div", "pt", "<b>" + n + "</b>");
+                        [0, 1].forEach((k) => {
+                            const inp = document.createElement("input");
+                            inp.type = "text";
+                            inp.inputMode = "decimal";
+                            inp.value = P[i][k];
+                            inp.placeholder = "0";
+                            inp.autocomplete = "off";
+                            inp.setAttribute(
+                                "aria-label",
+                                n + (k ? " y" : " x"),
+                            );
+                            inp.addEventListener("input", () => {
+                                const v = inp.value;
+                                if (v !== "" && !/^-?\d*\.?\d*$/.test(v)) {
+                                    inp.value = P[i][k];
+                                    return;
+                                }
+                                P[i][k] = v;
+                                render();
+                            });
+                            (IN[i] = IN[i] || [])[k] = inp;
+                            row.append(inp);
+                        });
+                        p.append(row);
+                    });
+                }
+                const setP = (a) => {
+                    P = a.map((r) => r.map(String));
+                    hl = null;
+                    buildPts();
+                    render();
+                };
+                $("bSq").onclick = () =>
+                    setP([
+                        [0, 0],
+                        [4, 0],
+                        [4, 4],
+                        [0, 4],
+                    ]);
+                $("bKi").onclick = () =>
+                    setP([
+                        [0, 0],
+                        [3, 2],
+                        [0, 6],
+                        [-3, 2],
+                    ]);
+                $("bRn").onclick = () =>
+                    setP(
+                        N.map((_, i) => {
+                            const a =
+                                    (i * Math.PI) / 2 +
+                                    (Math.random() - 0.5) * 0.8,
+                                r = 3 + Math.random() * 4;
+                            return [
+                                Math.round(r * Math.cos(a) * 10) / 10,
+                                Math.round(r * Math.sin(a) * 10) / 10,
+                            ];
+                        }),
+                    );
+                $("bCl").onclick = () => setP(N.map(() => ["", ""]));
+                const TG = [
+                    ["tgL", "lens"],
+                    ["tgA", "ang"],
+                    ["tgI", "ix"],
+                    ["tgR", "area"],
+                ];
+                $("dg")
+                    .querySelectorAll("button")
+                    .forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.diag = b.dataset.d;
+                                save();
+                                syncSeg();
+                                draw();
+                            }),
+                    );
+                $("sn")
+                    .querySelectorAll("button")
+                    .forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.snap = +b.dataset.s;
+                                save();
+                                syncSeg();
+                            }),
+                    );
+                TG.forEach(
+                    ([id, k]) =>
+                        ($(id).onclick = () => {
+                            S[k] = !S[k];
+                            save();
+                            syncSeg();
+                            draw();
+                        }),
+                );
+                function syncSeg() {
+                    $("dg")
+                        .querySelectorAll("button")
+                        .forEach((b) =>
+                            b.setAttribute(
+                                "aria-pressed",
+                                b.dataset.d === S.diag,
+                            ),
+                        );
+                    $("sn")
+                        .querySelectorAll("button")
+                        .forEach((b) =>
+                            b.setAttribute(
+                                "aria-pressed",
+                                +b.dataset.s === S.snap,
+                            ),
+                        );
+                    TG.forEach(([id, k]) =>
+                        $(id).setAttribute("aria-pressed", !!S[k]),
+                    );
+                }
+
+                /* ---------- theme ---------- */
+                function readColors() {
+                    const cs = getComputedStyle(document.documentElement);
+                    [
+                        "--text",
+                        "--muted",
+                        "--grid",
+                        "--accent",
+                        "--ink",
+                        "--panel",
+                        "--panel2",
+                        "--good",
+                        "--bad",
+                        "--cool",
+                    ].forEach((k) => (K[k] = cs.getPropertyValue(k).trim()));
+                }
+                function applyTheme() {
+                    document.documentElement.setAttribute(
+                        "data-theme",
+                        S.theme,
+                    );
+                    readColors();
+                    $("themeTxt").textContent =
+                        S.theme === "dark" ? "Dark" : "Light";
+                }
+                $("themeBtn").onclick = () => {
+                    S.theme = S.theme === "dark" ? "light" : "dark";
+                    applyTheme();
+                    save();
+                    draw();
+                    render();
+                };
+
+                /* ---------- geometry helpers ---------- */
+                const sh = (p) =>
+                    p.reduce((q, a, i) => {
+                        const b = p[(i + 1) % 4];
+                        return q + a[0] * b[1] - b[0] * a[1];
+                    }, 0);
+                function angles(p) {
+                    const s = sh(p);
+                    return p.map((q, i) => {
+                        const a = p[(i + 3) % 4],
+                            n = p[(i + 1) % 4],
+                            u = [a[0] - q[0], a[1] - q[1]],
+                            v = [n[0] - q[0], n[1] - q[1]],
+                            m =
+                                Math.hypot(u[0], u[1]) *
+                                    Math.hypot(v[0], v[1]) || 1,
+                            d =
+                                (Math.acos(
+                                    Math.max(
+                                        -1,
+                                        Math.min(
+                                            1,
+                                            (u[0] * v[0] + u[1] * v[1]) / m,
+                                        ),
+                                    ),
+                                ) *
+                                    180) /
+                                Math.PI;
+                        return cr(a, q, n) * s < 0 ? 360 - d : d;
+                    });
+                }
+                function inter(p) {
+                    const dA = [p[2][0] - p[0][0], p[2][1] - p[0][1]],
+                        dB = [p[3][0] - p[1][0], p[3][1] - p[1][1]],
+                        den = dA[0] * dB[1] - dA[1] * dB[0];
+                    if (Math.abs(den) < 1e-9) return null;
+                    const w = [p[1][0] - p[0][0], p[1][1] - p[0][1]],
+                        t = (w[0] * dB[1] - w[1] * dB[0]) / den,
+                        u = (w[0] * dA[1] - w[1] * dA[0]) / den;
+                    return {
+                        p: [p[0][0] + dA[0] * t, p[0][1] + dA[1] * t],
+                        in: t >= 0 && t <= 1 && u >= 0 && u <= 1,
+                    };
+                }
+
+                function setHl(n) {
+                    hl = hl === n ? null : n;
+                    document
+                        .querySelectorAll(".row[data-n],.chip[data-n]")
+                        .forEach((x) =>
+                            x.setAttribute("aria-pressed", x.dataset.n === hl),
+                        );
+                    draw();
+                }
+
+                /* ---------- results ---------- */
+                function render() {
+                    const out = $("out");
+                    out.innerHTML = "";
+                    const pts = getPts();
+                    if (!pts) {
+                        $("rd").innerHTML = "";
+                        const c = el("section", "card");
+                        c.append(
+                            el(
+                                "div",
+                                "note",
+                                "Enter x and y for all four vertices, or pick Square, Kite or Random.",
+                            ),
+                        );
+                        out.append(c);
+                        draw();
+                        return;
+                    }
+                    const sides = SIDES.map((s) => ({
+                        n: nm(s),
+                        v: dist(pts[s[0]], pts[s[1]]),
+                        s,
+                        t: "side",
+                    }));
+                    const diags = DIAG.map((s) => ({
+                        n: nm(s),
+                        v: dist(pts[s[0]], pts[s[1]]),
+                        s,
+                        t: "diag",
+                    }));
+                    const terms = SIDES.map((s) => {
+                        const a = pts[s[0]],
+                            b = pts[s[1]];
+                        return { n: nm(s), a, b, t: a[0] * b[1] - b[0] * a[1] };
+                    });
+                    const sum = terms.reduce((q, t) => q + t.t, 0),
+                        area = Math.abs(sum) / 2;
+                    const crossed =
+                        crosses(pts[0], pts[1], pts[2], pts[3]) ||
+                        crosses(pts[1], pts[2], pts[3], pts[0]);
+                    const sg = [0, 1, 2, 3].map((i) =>
+                            Math.sign(
+                                clean(
+                                    cr(
+                                        pts[i],
+                                        pts[(i + 1) % 4],
+                                        pts[(i + 2) % 4],
+                                    ),
+                                ),
+                            ),
+                        ),
+                        convex =
+                            !sg.includes(0) && sg.every((x) => x === sg[0]);
+                    const ang = angles(pts),
+                        ix = inter(pts),
+                        vec = (a, b) => [b[0] - a[0], b[1] - a[1]],
+                        sr = (n, v) =>
+                            el(
+                                "div",
+                                "row static",
+                                '<span class="n">' +
+                                    n +
+                                    '</span><span class="vv">' +
+                                    v +
+                                    "</span>",
+                            );
+                    const eq = (x, y) =>
+                            Math.abs(x - y) <=
+                            1e-6 * Math.max(1, Math.abs(x), Math.abs(y)),
+                        pa = (u, v) =>
+                            Math.abs(u[0] * v[1] - u[1] * v[0]) <=
+                            1e-6 *
+                                Math.max(
+                                    1,
+                                    Math.hypot(u[0], u[1]) *
+                                        Math.hypot(v[0], v[1]),
+                                );
+                    const vAB = vec(pts[0], pts[1]),
+                        vBC = vec(pts[1], pts[2]),
+                        pAB = pa(vAB, vec(pts[2], pts[3])),
+                        pBC = pa(vBC, vec(pts[3], pts[0])),
+                        rt =
+                            Math.abs(vAB[0] * vBC[0] + vAB[1] * vBC[1]) <=
+                            1e-6 * Math.max(1, sides[0].v * sides[1].v);
+                    const [s1, s2, s3, s4] = sides.map((o) => o.v);
+                    let shape = "General quadrilateral";
+                    if (pAB && pBC)
+                        shape = eq(s1, s2)
+                            ? rt
+                                ? "Square"
+                                : "Rhombus"
+                            : rt
+                              ? "Rectangle"
+                              : "Parallelogram";
+                    else if (pAB || pBC) shape = "Trapezoid";
+                    else if (
+                        (eq(s1, s4) && eq(s2, s3)) ||
+                        (eq(s1, s2) && eq(s3, s4))
+                    )
+                        shape = "Kite";
+                    const dA = vec(pts[0], pts[2]),
+                        dB = vec(pts[1], pts[3]),
+                        props = [],
+                        mA = [
+                            (pts[0][0] + pts[2][0]) / 2,
+                            (pts[0][1] + pts[2][1]) / 2,
+                        ],
+                        mB = [
+                            (pts[1][0] + pts[3][0]) / 2,
+                            (pts[1][1] + pts[3][1]) / 2,
+                        ];
+                    if (eq(diags[0].v, diags[1].v))
+                        props.push("The diagonals are equal in length.");
+                    if (
+                        Math.abs(dA[0] * dB[0] + dA[1] * dB[1]) <=
+                        1e-9 * diags[0].v * diags[1].v + 1e-9
+                    )
+                        props.push("The diagonals are perpendicular.");
+                    if (eq(mA[0], mB[0]) && eq(mA[1], mB[1]))
+                        props.push("The diagonals bisect each other.");
+
+                    const rd = $("rd");
+                    rd.innerHTML = "";
+                    sides.concat(diags).forEach((o) => {
+                        const on =
+                                o.t === "side" ||
+                                S.diag === "both" ||
+                                (S.diag === "ac" && o.n === "AC") ||
+                                (S.diag === "bd" && o.n === "BD"),
+                            col =
+                                o.t === "side"
+                                    ? "--ink"
+                                    : o.n === "AC"
+                                      ? "--cool"
+                                      : "--good";
+                        const k = el(
+                            "button",
+                            "chip" + (on ? "" : " off"),
+                            "<b>" + o.n + "</b><span>" + fmt(o.v) + "</span>",
+                        );
+                        k.style.setProperty("--sc", "var(" + col + ")");
+                        k.dataset.n = o.n;
+                        k.setAttribute("aria-pressed", hl === o.n);
+                        k.onclick = () => setHl(o.n);
+                        rd.append(k);
+                    });
+                    rd.append(
+                        el(
+                            "span",
+                            "chip area",
+                            "<b>Area</b><span>" + fmt(area) + "</span>",
+                        ),
+                    );
+                    const c = el("section", "card");
+                    let b = "";
+                    if (area === 0)
+                        b +=
+                            '<span class="badge no">' +
+                            NO +
+                            "Area is zero, the points are flat</span>";
+                    else if (crossed)
+                        b +=
+                            '<span class="badge no">' +
+                            NO +
+                            "Sides cross each other</span>";
+                    else
+                        b +=
+                            '<span class="badge ok">' +
+                            OK +
+                            'Simple quadrilateral</span><span class="badge in">' +
+                            INF +
+                            shape +
+                            '</span><span class="badge in">' +
+                            INF +
+                            (convex ? "Convex" : "Concave") +
+                            "</span>";
+                    c.innerHTML =
+                        '<div class="bigres"><div class="k">Area of quadrilateral ABCD</div><div class="v">' +
+                        fmt(area) +
+                        ' <small>square units</small></div><div class="badges">' +
+                        b +
+                        "</div></div>";
+                    out.append(c);
+
+                    const L = el("section", "card");
+                    L.append(el("h2", "", "Lengths"));
+                    L.append(
+                        el(
+                            "div",
+                            "sub",
+                            "Tap a line to highlight it on the graph",
+                        ),
+                    );
+                    const mk = (list, cls) => {
+                        const w = el("div", "rows");
+                        list.forEach((o, i) => {
+                            const col =
+                                    o.t === "side"
+                                        ? "--ink"
+                                        : i
+                                          ? "--good"
+                                          : "--cool",
+                                sw = o.t === "side" ? "" : i ? " d2" : " d1";
+                            const r = el(
+                                "button",
+                                "row",
+                                '<span class="sw' +
+                                    sw +
+                                    '" style="--sc:var(' +
+                                    col +
+                                    ')"></span><span class="n">' +
+                                    o.n +
+                                    '</span><span class="vv">' +
+                                    fmt(o.v) +
+                                    "</span>",
+                            );
+                            r.dataset.n = o.n;
+                            r.setAttribute("aria-pressed", hl === o.n);
+                            r.onclick = () => setHl(o.n);
+                            w.append(r);
+                        });
+                        return w;
+                    };
+                    L.append(el("div", "sub", "Sides"));
+                    L.append(mk(sides));
+                    L.append(el("div", "sub", "Diagonals"));
+                    L.append(mk(diags));
+                    L.append(el("div", "sub", "Perimeter"));
+                    L.append(
+                        sr(
+                            "AB + BC + CD + DA",
+                            fmt(sides.reduce((q, o) => q + o.v, 0)),
+                        ),
+                    );
+                    L.append(el("div", "sub", "Interior angles"));
+                    const ar = el("div", "rows");
+                    ang.forEach((a, i) =>
+                        ar.append(
+                            sr(
+                                "∠" + N[i],
+                                fmt(Math.round(a * 100) / 100) + "°",
+                            ),
+                        ),
+                    );
+                    ar.append(
+                        sr(
+                            "Total",
+                            fmt(
+                                Math.round(
+                                    ang.reduce((q, a) => q + a, 0) * 100,
+                                ) / 100,
+                            ) + "°",
+                        ),
+                    );
+                    L.append(ar);
+                    if (ix) {
+                        L.append(el("div", "sub", "Diagonals meet at"));
+                        L.append(
+                            sr(
+                                "O",
+                                "(" + fmt(ix.p[0]) + ", " + fmt(ix.p[1]) + ")",
+                            ),
+                        );
+                        if (!ix.in)
+                            L.append(
+                                el(
+                                    "div",
+                                    "note",
+                                    "The diagonal lines meet outside the shape.",
+                                ),
+                            );
+                    }
+                    if (props.length) {
+                        L.append(el("div", "sub", "Diagonal properties"));
+                        props.forEach((t) =>
+                            L.append(el("div", "line mute", t)),
+                        );
+                    }
+                    out.append(L);
+
+                    const W = el("section", "card");
+                    W.append(el("h2", "", "Step by step"));
+                    W.append(
+                        el(
+                            "div",
+                            "line mute",
+                            "Shoelace formula: Area = ½ |Σ (x₁y₂ − x₂y₁)| going around A, B, C, D and back to A.",
+                        ),
+                    );
+                    terms.forEach((t) =>
+                        W.append(
+                            el(
+                                "div",
+                                "line",
+                                t.n +
+                                    ": (" +
+                                    par(t.a[0]) +
+                                    " × " +
+                                    par(t.b[1]) +
+                                    ") − (" +
+                                    par(t.b[0]) +
+                                    " × " +
+                                    par(t.a[1]) +
+                                    ") = " +
+                                    fmt(t.t),
+                            ),
+                        ),
+                    );
+                    W.append(
+                        el(
+                            "div",
+                            "line",
+                            "Sum = " +
+                                terms.map((t) => par(t.t)).join(" + ") +
+                                " = " +
+                                fmt(sum),
+                        ),
+                    );
+                    W.append(
+                        el(
+                            "div",
+                            "line strong",
+                            "Area = ½ × |" +
+                                fmt(sum) +
+                                "| = " +
+                                fmt(area) +
+                                " square units",
+                        ),
+                    );
+                    if (crossed)
+                        W.append(
+                            el(
+                                "div",
+                                "note",
+                                "The sides cross, so this value is the net signed area of the two loops, not the area of one shape.",
+                            ),
+                        );
+                    const d = el(
+                        "details",
+                        "",
+                        "<summary>Show how each length was found</summary>",
+                    );
+                    sides.concat(diags).forEach((o) => {
+                        const a = pts[o.s[0]],
+                            q = pts[o.s[1]],
+                            dx = q[0] - a[0],
+                            dy = q[1] - a[1],
+                            s2 = dx * dx + dy * dy;
+                        d.append(
+                            el(
+                                "div",
+                                "line",
+                                o.n +
+                                    " = √((" +
+                                    par(q[0]) +
+                                    " − " +
+                                    par(a[0]) +
+                                    ")² + (" +
+                                    par(q[1]) +
+                                    " − " +
+                                    par(a[1]) +
+                                    ")²) = √(" +
+                                    fmt(dx * dx) +
+                                    " + " +
+                                    fmt(dy * dy) +
+                                    ") = √" +
+                                    fmt(s2) +
+                                    " = " +
+                                    fmt(o.v),
+                            ),
+                        );
+                    });
+                    W.append(d);
+                    out.append(W);
+                    draw();
+                }
+
+                /* ---------- graph ---------- */
+                let VW = null,
+                    lock = null,
+                    drag = -1;
+                const cv = $("cv"),
+                    cx = cv.getContext("2d");
+                function wpt(e) {
+                    const r = cv.getBoundingClientRect(),
+                        L = lock || VW,
+                        px = Math.min(
+                            Math.max(e.clientX - r.left, 10),
+                            r.width - 10,
+                        ),
+                        py = Math.min(
+                            Math.max(e.clientY - r.top, 10),
+                            r.height - 10,
+                        );
+                    let x = (px - L.ox) / L.sc,
+                        y = (L.oy - py) / L.sc;
+                    const s = S.snap;
+                    if (s) {
+                        x = Math.round(x / s) * s;
+                        y = Math.round(y / s) * s;
+                    } else {
+                        x = Math.round(x * 100) / 100;
+                        y = Math.round(y * 100) / 100;
+                    }
+                    return [clean(x), clean(y)];
+                }
+                function near(e) {
+                    const pts = getPts();
+                    if (!pts || !VW) return -1;
+                    const r = cv.getBoundingClientRect(),
+                        mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    let b = -1,
+                        bd = 1e9;
+                    pts.forEach((p, i) => {
+                        const d = Math.hypot(
+                            VW.ox + p[0] * VW.sc - mx,
+                            VW.oy - p[1] * VW.sc - my,
+                        );
+                        if (d < bd) {
+                            bd = d;
+                            b = i;
+                        }
+                    });
+                    return bd <= (e.pointerType === "touch" ? 32 : 20) ? b : -1;
+                }
+                cv.addEventListener("pointerdown", (e) => {
+                    const i = near(e);
+                    if (i < 0) return;
+                    e.preventDefault();
+                    drag = i;
+                    lock = { ...VW };
+                    cv.setPointerCapture(e.pointerId);
+                    cv.style.cursor = "grabbing";
+                });
+                cv.addEventListener("pointermove", (e) => {
+                    if (drag < 0) {
+                        cv.style.cursor = near(e) >= 0 ? "grab" : "default";
+                        return;
+                    }
+                    const w = wpt(e);
+                    P[drag] = [String(w[0]), String(w[1])];
+                    if (IN[drag]) {
+                        IN[drag][0].value = P[drag][0];
+                        IN[drag][1].value = P[drag][1];
+                    }
+                    render();
+                });
+                const endDrag = () => {
+                    if (drag < 0) return;
+                    drag = -1;
+                    lock = null;
+                    cv.style.cursor = "default";
+                    render();
+                };
+                cv.addEventListener("pointerup", endDrag);
+                cv.addEventListener("pointercancel", endDrag);
+                function draw() {
+                    const r = cv.getBoundingClientRect(),
+                        dpr = Math.min(window.devicePixelRatio || 1, 2),
+                        W = r.width,
+                        H = r.height;
+                    if (!W || !H) return;
+                    cv.width = Math.round(W * dpr);
+                    cv.height = Math.round(H * dpr);
+                    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    cx.clearRect(0, 0, W, H);
+                    const pts = getPts();
+                    if (!pts) {
+                        VW = null;
+                        return;
+                    }
+                    const xs = pts.map((p) => p[0]).concat(0),
+                        ys = pts.map((p) => p[1]).concat(0);
+                    let x0 = Math.min(...xs),
+                        x1 = Math.max(...xs),
+                        y0 = Math.min(...ys),
+                        y1 = Math.max(...ys);
+                    const pad = Math.max(x1 - x0, y1 - y0, 1) * 0.22;
+                    x0 -= pad;
+                    x1 += pad;
+                    y0 -= pad;
+                    y1 += pad;
+                    let sc = Math.min(
+                            (W - 30) / (x1 - x0),
+                            (H - 30) / (y1 - y0),
+                        ),
+                        ox = (W - (x1 - x0) * sc) / 2 - x0 * sc,
+                        oy = (H + (y1 - y0) * sc) / 2 + y0 * sc;
+                    if (lock) {
+                        sc = lock.sc;
+                        ox = lock.ox;
+                        oy = lock.oy;
+                    }
+                    VW = { sc, ox, oy };
+                    const X = (x) => ox + x * sc,
+                        Y = (y) => oy - y * sc,
+                        Q = pts.map((p) => [X(p[0]), Y(p[1])]);
+                    const vx0 = -ox / sc,
+                        vx1 = (W - ox) / sc,
+                        vy0 = (oy - H) / sc,
+                        vy1 = oy / sc;
+                    const raw = 60 / sc,
+                        e = Math.pow(10, Math.floor(Math.log10(raw))),
+                        fr = raw / e,
+                        step =
+                            (fr < 1.5 ? 1 : fr < 3.5 ? 2 : fr < 7.5 ? 5 : 10) *
+                            e;
+                    cx.lineWidth = 1;
+                    cx.strokeStyle = K["--grid"];
+                    for (
+                        let x = Math.ceil(vx0 / step) * step;
+                        x <= vx1;
+                        x += step
+                    ) {
+                        cx.beginPath();
+                        cx.moveTo(X(x), 0);
+                        cx.lineTo(X(x), H);
+                        cx.stroke();
+                    }
+                    for (
+                        let y = Math.ceil(vy0 / step) * step;
+                        y <= vy1;
+                        y += step
+                    ) {
+                        cx.beginPath();
+                        cx.moveTo(0, Y(y));
+                        cx.lineTo(W, Y(y));
+                        cx.stroke();
+                    }
+                    cx.strokeStyle = K["--muted"];
+                    cx.lineWidth = 1.2;
+                    cx.beginPath();
+                    cx.moveTo(0, Y(0));
+                    cx.lineTo(W, Y(0));
+                    cx.moveTo(X(0), 0);
+                    cx.lineTo(X(0), H);
+                    cx.stroke();
+                    cx.beginPath();
+                    Q.forEach((p, i) =>
+                        i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]),
+                    );
+                    cx.closePath();
+                    cx.globalAlpha = 0.26;
+                    cx.fillStyle = K["--accent"];
+                    cx.fill("evenodd");
+                    cx.globalAlpha = 1;
+                    if (lock && S.snap) {
+                        const s = S.snap;
+                        let n = 0;
+                        cx.fillStyle = K["--muted"];
+                        cx.globalAlpha = 0.55;
+                        for (let x = Math.ceil(vx0 / s) * s; x <= vx1; x += s)
+                            for (
+                                let y = Math.ceil(vy0 / s) * s;
+                                y <= vy1 && n < 5000;
+                                y += s
+                            ) {
+                                cx.fillRect(X(x) - 1.2, Y(y) - 1.2, 2.4, 2.4);
+                                n++;
+                            }
+                        cx.globalAlpha = 1;
+                    }
+                    const cen = [
+                        Q.reduce((s, p) => s + p[0], 0) / 4,
+                        Q.reduce((s, p) => s + p[1], 0) / 4,
+                    ];
+                    cx.font = "600 12px Sora, system-ui, sans-serif";
+                    cx.textBaseline = "middle";
+                    cx.textAlign = "center";
+                    cx.lineJoin = "round";
+                    cx.lineCap = "round";
+                    const label = (t, x, y, col) => {
+                        cx.lineWidth = 4;
+                        cx.strokeStyle = K["--panel2"];
+                        cx.strokeText(t, x, y);
+                        cx.fillStyle = col;
+                        cx.fillText(t, x, y);
+                    };
+                    const rr = (x, y, w, h, r) => {
+                        cx.moveTo(x + r, y);
+                        cx.arcTo(x + w, y, x + w, y + h, r);
+                        cx.arcTo(x + w, y + h, x, y + h, r);
+                        cx.arcTo(x, y + h, x, y, r);
+                        cx.arcTo(x, y, x + w, y, r);
+                        cx.closePath();
+                    };
+                    const chip = (t, x, y, bc, tc) => {
+                        const f = cx.font,
+                            ta = cx.textAlign;
+                        cx.font = "700 12.5px Sora, system-ui, sans-serif";
+                        cx.textAlign = "center";
+                        const w = cx.measureText(t).width + 16,
+                            h = 24;
+                        cx.beginPath();
+                        rr(x - w / 2, y - h / 2, w, h, 8);
+                        cx.fillStyle = K["--panel"];
+                        cx.fill();
+                        cx.strokeStyle = bc;
+                        cx.lineWidth = 1.6;
+                        cx.stroke();
+                        cx.fillStyle = tc;
+                        cx.fillText(t, x, y + 0.5);
+                        cx.font = f;
+                        cx.textAlign = ta;
+                    };
+                    const seg = (s, col, w, dash) => {
+                        cx.setLineDash(dash || []);
+                        cx.strokeStyle = col;
+                        cx.lineWidth = w;
+                        cx.beginPath();
+                        cx.moveTo(Q[s[0]][0], Q[s[0]][1]);
+                        cx.lineTo(Q[s[1]][0], Q[s[1]][1]);
+                        cx.stroke();
+                        cx.setLineDash([]);
+                    };
+                    // diagonals first so sides sit on top
+                    DIAG.forEach((s, i) => {
+                        const n = nm(s),
+                            on =
+                                S.diag === "both" ||
+                                (S.diag === "ac" && i === 0) ||
+                                (S.diag === "bd" && i === 1) ||
+                                hl === n;
+                        if (!on) return;
+                        const col = i ? K["--good"] : K["--cool"],
+                            h = hl === n;
+                        seg(s, col, h ? 4.5 : 2.6, i ? [3, 6] : [10, 6]);
+                        const a = Q[s[0]],
+                            b = Q[s[1]],
+                            t = 0.3;
+                        if (S.lens)
+                            chip(
+                                n + " = " + fmt(dist(pts[s[0]], pts[s[1]])),
+                                a[0] + (b[0] - a[0]) * t,
+                                a[1] + (b[1] - a[1]) * t,
+                                col,
+                                col,
+                            );
+                    });
+                    SIDES.forEach((s) => {
+                        const n = nm(s),
+                            h = hl === n;
+                        seg(s, h ? K["--text"] : K["--ink"], h ? 5 : 2.6);
+                        const a = Q[s[0]],
+                            b = Q[s[1]],
+                            m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+                        let dx = m[0] - cen[0],
+                            dy = m[1] - cen[1];
+                        const l = Math.hypot(dx, dy) || 1;
+                        if (S.lens)
+                            chip(
+                                n + " = " + fmt(dist(pts[s[0]], pts[s[1]])),
+                                m[0] + (dx / l) * 30,
+                                m[1] + (dy / l) * 20,
+                                K["--ink"],
+                                K["--text"],
+                            );
+                    });
+                    if (S.area)
+                        chip(
+                            "Area = " + fmt(Math.abs(sh(pts)) / 2),
+                            cen[0],
+                            cen[1] + 28,
+                            K["--accent"],
+                            K["--ink"],
+                        );
+                    const ixp = inter(pts);
+                    if (S.ix && S.diag === "both" && ixp && ixp.in) {
+                        const ia = X(ixp.p[0]),
+                            ib = Y(ixp.p[1]);
+                        cx.fillStyle = K["--text"];
+                        cx.beginPath();
+                        cx.arc(ia, ib, 4, 0, 7);
+                        cx.fill();
+                        label("O", ia + 10, ib - 10, K["--text"]);
+                    }
+                    const so = sh(pts);
+                    if (S.ang && so !== 0) {
+                        const ag = angles(pts);
+                        Q.forEach((p, i) => {
+                            const a = Q[(i + 3) % 4],
+                                n = Q[(i + 1) % 4],
+                                ap = Math.atan2(a[1] - p[1], a[0] - p[0]),
+                                aq = Math.atan2(n[1] - p[1], n[0] - p[0]),
+                                s0 = so > 0 ? ap : aq,
+                                e0 = so > 0 ? aq : ap;
+                            let sw = e0 - s0;
+                            sw =
+                                ((sw % (2 * Math.PI)) + 2 * Math.PI) %
+                                (2 * Math.PI);
+                            cx.strokeStyle = K["--muted"];
+                            cx.lineWidth = 1.5;
+                            cx.beginPath();
+                            cx.arc(p[0], p[1], 20, s0, s0 + sw);
+                            cx.stroke();
+                            const md = s0 + sw / 2;
+                            label(
+                                fmt(Math.round(ag[i] * 10) / 10) + "°",
+                                p[0] + Math.cos(md) * 42,
+                                p[1] + Math.sin(md) * 42,
+                                K["--muted"],
+                            );
+                        });
+                    }
+                    Q.forEach((p, i) => {
+                        cx.fillStyle = K["--ink"];
+                        cx.strokeStyle = K["--panel2"];
+                        cx.lineWidth = 2.5;
+                        cx.beginPath();
+                        cx.arc(p[0], p[1], drag === i ? 9 : 7, 0, 7);
+                        cx.stroke();
+                        cx.fill();
+                        const dx = p[0] - cen[0],
+                            dy = p[1] - cen[1],
+                            l = Math.hypot(dx, dy) || 1,
+                            rt = dx >= 0;
+                        cx.textAlign = rt ? "left" : "right";
+                        label(
+                            N[i] +
+                                " (" +
+                                fmt(pts[i][0]) +
+                                ", " +
+                                fmt(pts[i][1]) +
+                                ")",
+                            p[0] + (rt ? 11 : -11),
+                            p[1] + (dy / l) * 14,
+                            K["--ink"],
+                        );
+                        cx.textAlign = "center";
+                    });
+                }
+                new ResizeObserver(draw).observe(cv);
+                const mq = window.matchMedia("(prefers-color-scheme: dark)");
+                if (mq.addEventListener)
+                    mq.addEventListener("change", () => {
+                        readColors();
+                        draw();
+                    });
+
+                applyTheme();
+                syncSeg();
+                buildPts();
+                render();
+            })();
+        </script>
+    </body>
+</html>

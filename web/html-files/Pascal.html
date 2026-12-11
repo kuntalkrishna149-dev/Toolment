@@ -1,0 +1,2151 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Pascal's Triangle</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --card: #050608;
+                --card2: #08090c;
+                --ln: rgba(255, 255, 255, 0.055);
+                --ln2: rgba(255, 255, 255, 0.1);
+                --tx: #f5f7fc;
+                --mu: #6b7994;
+                --y: #ffd60a;
+                --eb: #00d4ff;
+                --pu: #a78bfa;
+                --rd: #f43f5e;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                --or: #fb923c;
+                --te: #22d3ee;
+                color-scheme: dark;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+                position: relative;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                background:
+                    radial-gradient(
+                        40% 30% at 50% 0%,
+                        rgba(0, 212, 255, 0.055),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 0% 45%,
+                        rgba(0, 212, 255, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 100% 45%,
+                        rgba(255, 214, 10, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        35% 30% at 0% 100%,
+                        rgba(167, 139, 250, 0.042),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        30% 26% at 100% 100%,
+                        rgba(244, 63, 94, 0.028),
+                        transparent 70%
+                    );
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+            .shell {
+                position: relative;
+                z-index: 1;
+                max-width: 1900px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 20px clamp(20px, 2.4vw, 44px);
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 18px;
+                padding-bottom: 14px;
+                position: relative;
+            }
+            header::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(244, 63, 94, 0) 0%,
+                    rgba(244, 63, 94, 0.45) 8%,
+                    rgba(167, 139, 250, 0.5) 22%,
+                    rgba(0, 212, 255, 0.55) 50%,
+                    rgba(255, 214, 10, 0.5) 85%,
+                    rgba(255, 214, 10, 0) 100%
+                );
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 38px;
+                height: 38px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.35));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .mute-btn,
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                flex: none;
+                background: transparent;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: 0.2s;
+                padding: 0;
+            }
+            .mute-btn:hover,
+            .icon-btn:hover {
+                border-color: var(--pu);
+                color: var(--pu);
+                box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+            }
+            .mute-btn.muted {
+                color: #3b4a5f;
+            }
+            .mute-btn svg,
+            .icon-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            /* Animated dropdown */
+            .dropdown-wrap {
+                position: relative;
+                margin-bottom: 16px;
+                z-index: 50;
+            }
+            .dropdown-trigger {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                background: var(--card);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                padding: 14px 18px;
+                cursor: pointer;
+                transition: 0.2s;
+                text-align: left;
+                color: var(--tx);
+                font-family: inherit;
+            }
+            .dropdown-trigger:hover {
+                border-color: var(--pu);
+                background: var(--card2);
+            }
+            .dropdown-trigger.open {
+                border-color: var(--y);
+                box-shadow:
+                    0 0 0 1px rgba(255, 214, 10, 0.25),
+                    0 0 24px rgba(255, 214, 10, 0.1);
+            }
+            .dd-icon {
+                width: 46px;
+                height: 46px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                transition: 0.2s;
+            }
+            .dropdown-trigger.open .dd-icon {
+                box-shadow: 0 0 14px rgba(255, 214, 10, 0.3);
+            }
+            .dd-trigger-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-trigger-label {
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 600;
+                margin-bottom: 2px;
+            }
+            .dd-trigger-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--tx);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-chev {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--mu);
+                fill: none;
+                stroke-width: 2.2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                transition:
+                    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    stroke 0.2s;
+            }
+            .dropdown-trigger.open .dd-chev {
+                transform: rotate(180deg);
+                stroke: var(--y);
+            }
+
+            .dropdown-panel {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                right: 0;
+                background: var(--card);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                padding: 8px;
+                opacity: 0;
+                transform: translateY(-8px);
+                visibility: hidden;
+                pointer-events: none;
+                transition:
+                    opacity 0.2s ease,
+                    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    visibility 0s 0.28s;
+                z-index: 200;
+                box-shadow:
+                    0 16px 50px rgba(0, 0, 0, 0.85),
+                    0 0 0 1px rgba(255, 214, 10, 0.06);
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 4px;
+            }
+            .dropdown-panel.open {
+                opacity: 1;
+                transform: translateY(0);
+                visibility: visible;
+                pointer-events: auto;
+                transition:
+                    opacity 0.2s ease,
+                    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    visibility 0s 0s;
+            }
+            .dd-option {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                background: transparent;
+                border: 0;
+                border-radius: 10px;
+                padding: 10px 12px;
+                cursor: pointer;
+                text-align: left;
+                font-family: inherit;
+                color: var(--tx);
+                transition: 0.15s;
+            }
+            .dd-option:hover {
+                background: rgba(255, 255, 255, 0.04);
+            }
+            .dd-option.active {
+                background: rgba(255, 214, 10, 0.08);
+                box-shadow: inset 0 0 0 1px rgba(255, 214, 10, 0.28);
+            }
+            .dd-opt-icon {
+                width: 36px;
+                height: 36px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid var(--ln2);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 800;
+            }
+            .dd-option.active .dd-opt-icon {
+                background: rgba(255, 214, 10, 0.15);
+                border-color: rgba(255, 214, 10, 0.4);
+            }
+            .dd-opt-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-opt-label {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--tx);
+                margin-bottom: 2px;
+            }
+            .dd-opt-desc {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-option.active .dd-opt-label {
+                color: var(--y);
+            }
+
+            /* Main layout */
+            .main {
+                display: grid;
+                grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+                gap: 18px;
+                margin-bottom: 16px;
+                align-items: stretch;
+            }
+            @media (max-width: 1000px) {
+                .main {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .graph-wrap {
+                min-height: 540px;
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #000;
+                border: 1px solid var(--ln);
+                box-shadow:
+                    inset 0 0 60px rgba(0, 212, 255, 0.03),
+                    inset 0 0 100px rgba(167, 139, 250, 0.02);
+            }
+            .graph-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                touch-action: none;
+                cursor: crosshair;
+            }
+            @media (max-width: 1000px) {
+                .graph-wrap {
+                    height: 520px;
+                    min-height: 0;
+                }
+            }
+
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                min-width: 0;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: 16px;
+                padding: 16px;
+            }
+            .card h2 {
+                font-size: 11.5px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0 0 12px 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 8px var(--y);
+            }
+
+            .sl {
+                margin-bottom: 12px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 4px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+            }
+            .sl .hint {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                color: var(--mu);
+                margin-top: 2px;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 0;
+                height: 20px;
+                cursor: pointer;
+            }
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+
+            .big {
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 800;
+                font-size: clamp(24px, 4.5vw, 36px);
+                letter-spacing: -0.02em;
+                color: var(--y);
+                line-height: 1.1;
+                margin: 2px 0 10px;
+                overflow-wrap: anywhere;
+            }
+            .big .small {
+                font-size: 0.55em;
+                color: var(--mu);
+                font-weight: 600;
+                margin-left: 4px;
+            }
+
+            .live-grid {
+                display: grid;
+                gap: 6px;
+            }
+            .live-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 8px 12px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                gap: 8px;
+                transition: 0.15s;
+                overflow-wrap: anywhere;
+            }
+            .live-row span {
+                color: var(--mu);
+                font-weight: 500;
+                flex: none;
+            }
+            .live-row b {
+                color: var(--y);
+                font-weight: 700;
+                font-size: 13.5px;
+                text-align: right;
+            }
+            .live-row.cy b {
+                color: var(--eb);
+            }
+            .live-row.gr b {
+                color: var(--gr);
+            }
+            .live-row.pk b {
+                color: var(--pk);
+            }
+            .live-row.pu b {
+                color: var(--pu);
+            }
+            .live-row.rd b {
+                color: var(--rd);
+            }
+            .live-row.pt {
+                border-color: rgba(255, 214, 10, 0.22);
+                background: rgba(255, 214, 10, 0.03);
+            }
+
+            .expansion {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                line-height: 1.75;
+                color: var(--tx);
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                padding: 4px 0 0;
+            }
+            .expansion .coef {
+                color: var(--y);
+                font-weight: 800;
+            }
+            .expansion .sup {
+                font-size: 0.7em;
+                vertical-align: super;
+                color: var(--tx);
+            }
+
+            .formula {
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                padding: 10px 12px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                line-height: 1.65;
+                color: var(--mu);
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            .formula b {
+                color: var(--y);
+            }
+            .formula .cy {
+                color: var(--eb);
+            }
+            .formula .pu {
+                color: var(--pu);
+            }
+            .formula .gr {
+                color: var(--gr);
+            }
+
+            .chip-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 8px;
+            }
+            .pattern-chip {
+                padding: 6px 11px;
+                background: #020203;
+                border: 1px solid var(--ln2);
+                border-radius: 9px;
+                color: var(--mu);
+                font: inherit;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.15s;
+                letter-spacing: 0.02em;
+            }
+            .pattern-chip:hover {
+                color: var(--tx);
+                border-color: rgba(167, 139, 250, 0.4);
+            }
+            .pattern-chip.active {
+                background: rgba(255, 214, 10, 0.1);
+                border-color: rgba(255, 214, 10, 0.4);
+                color: var(--y);
+            }
+
+            .legend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 12px;
+                margin-top: 6px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+            }
+            .legend span {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .legend .ld {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                flex: none;
+            }
+
+            .note {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px 18px;
+                background: rgba(167, 139, 250, 0.05);
+                border: 1px solid rgba(167, 139, 250, 0.22);
+                border-radius: 14px;
+                margin-bottom: 16px;
+                font-size: 13px;
+                color: var(--mu);
+                line-height: 1.55;
+            }
+            .note svg {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--pu);
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                margin-top: 1px;
+            }
+            .note a {
+                color: var(--y);
+                font-weight: 600;
+                text-decoration: none;
+                border-bottom: 1px dashed rgba(255, 214, 10, 0.4);
+                padding-bottom: 1px;
+                transition: 0.15s;
+            }
+            .note a:hover {
+                color: #fff;
+                border-bottom-color: #fff;
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 20px 0 8px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.05em;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos footer {
+                display: none !important;
+            }
+
+            a:focus-visible,
+            .btn:focus-visible,
+            .icon-btn:focus-visible,
+            .mute-btn:focus-visible,
+            .dropdown-trigger:focus-visible,
+            .dd-option:focus-visible,
+            .pattern-chip:focus-visible,
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div><b>TOOLMENT</b><small>Pascal's Triangle</small></div>
+                </div>
+                <div class="hdr-right">
+                    <button
+                        class="mute-btn"
+                        id="muteBtn"
+                        aria-label="Toggle sound"
+                        title="Sound"
+                    >
+                        <svg id="soundOn" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg
+                            id="soundOff"
+                            viewBox="0 0 24 24"
+                            style="display: none"
+                        >
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+                    <button
+                        class="icon-btn"
+                        id="fsBtn"
+                        aria-label="Fullscreen (/)"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dropdown-wrap">
+                <button
+                    class="dropdown-trigger"
+                    id="ddTrigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                >
+                    <div class="dd-icon" id="ddIcon">△</div>
+                    <div class="dd-trigger-text">
+                        <div class="dd-trigger-label" id="ddLabel">Mode</div>
+                        <div class="dd-trigger-formula" id="ddFormula">
+                            Explore the triangle
+                        </div>
+                    </div>
+                    <svg class="dd-chev" viewBox="0 0 24 24">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
+                <div class="dropdown-panel" id="ddPanel" role="listbox"></div>
+            </div>
+
+            <div class="main">
+                <div class="graph-wrap">
+                    <canvas id="tri"></canvas>
+                </div>
+                <div class="sidebar" id="sidebar"></div>
+            </div>
+
+            <div class="note">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div>
+                    The row sums
+                    <b style="color: var(--tx)">1, 2, 4, 8, 16, …</b> connect
+                    directly to geometric sequences — see the
+                    <a href="SnS.html">Sequences &amp; Series tool</a>.
+                    Coefficients C(n,r) come from
+                    <b style="color: var(--tx)">combinations</b>, which appear
+                    again in the Binomial Theorem.
+                </div>
+            </div>
+
+            <footer>
+                © TOOLMENT · Pascal's Triangle &amp; Binomial Theorem
+            </footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("tri");
+                const ctx = cv.getContext("2d");
+
+                /* ============================================================
+   PREMIUM SOUND ENGINE
+============================================================ */
+                const Sound = (() => {
+                    let actx = null,
+                        master = null,
+                        comp = null,
+                        reverbSend = null;
+                    let enabled = true,
+                        lastTick = 0;
+                    function init() {
+                        if (actx) return true;
+                        try {
+                            actx = new (
+                                window.AudioContext || window.webkitAudioContext
+                            )();
+                            master = actx.createGain();
+                            master.gain.value = 0.42;
+                            comp = actx.createDynamicsCompressor();
+                            comp.threshold.value = -22;
+                            comp.knee.value = 24;
+                            comp.ratio.value = 8;
+                            comp.attack.value = 0.004;
+                            comp.release.value = 0.22;
+                            master.connect(comp);
+                            comp.connect(actx.destination);
+                            const dL = actx.createDelay(1.0),
+                                dR = actx.createDelay(1.0);
+                            dL.delayTime.value = 0.113;
+                            dR.delayTime.value = 0.179;
+                            const fbL = actx.createGain(),
+                                fbR = actx.createGain();
+                            fbL.gain.value = 0.28;
+                            fbR.gain.value = 0.24;
+                            const mgr = actx.createChannelMerger(2);
+                            dL.connect(mgr, 0, 0);
+                            dR.connect(mgr, 0, 1);
+                            dL.connect(fbL);
+                            fbL.connect(dR);
+                            dR.connect(fbR);
+                            fbR.connect(dL);
+                            const ret = actx.createGain();
+                            ret.gain.value = 0.16;
+                            mgr.connect(ret);
+                            ret.connect(comp);
+                            reverbSend = actx.createGain();
+                            reverbSend.gain.value = 0.35;
+                            master.connect(reverbSend);
+                            reverbSend.connect(dL);
+                            reverbSend.connect(dR);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                    function ready() {
+                        if (!enabled) return false;
+                        if (!init()) return false;
+                        if (actx.state === "suspended")
+                            actx.resume().catch(() => {});
+                        return true;
+                    }
+                    function tone(freq, dur, opts) {
+                        if (!ready()) return;
+                        opts = opts || {};
+                        const type = opts.type || "sine";
+                        const vol = opts.vol == null ? 0.32 : opts.vol;
+                        const delay = opts.delay || 0;
+                        const attack =
+                            opts.attack != null ? opts.attack : 0.008;
+                        const harmonics = opts.harmonics || [];
+                        const t0 = actx.currentTime + delay;
+                        const osc = actx.createOscillator();
+                        const g = actx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + attack);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        osc.connect(g);
+                        g.connect(master);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.05);
+                        harmonics.forEach((h) => {
+                            const hOsc = actx.createOscillator(),
+                                hG = actx.createGain();
+                            hOsc.type = "sine";
+                            hOsc.frequency.setValueAtTime(freq * h.ratio, t0);
+                            hG.gain.setValueAtTime(0, t0);
+                            hG.gain.linearRampToValueAtTime(
+                                vol * h.gain,
+                                t0 + attack,
+                            );
+                            hG.gain.exponentialRampToValueAtTime(
+                                0.0006,
+                                t0 + dur * (h.decay || 1),
+                            );
+                            hOsc.connect(hG);
+                            hG.connect(master);
+                            hOsc.start(t0);
+                            hOsc.stop(t0 + dur * (h.decay || 1) + 0.05);
+                        });
+                    }
+                    function noise(dur, vol, freq, Q) {
+                        if (!ready()) return;
+                        const t0 = actx.currentTime;
+                        const len = Math.max(
+                            1,
+                            Math.floor(actx.sampleRate * dur),
+                        );
+                        const buf = actx.createBuffer(1, len, actx.sampleRate);
+                        const d = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++)
+                            d[i] = Math.random() * 2 - 1;
+                        const src = actx.createBufferSource();
+                        src.buffer = buf;
+                        const filter = actx.createBiquadFilter();
+                        filter.type = "bandpass";
+                        filter.frequency.value = freq;
+                        filter.Q.value = Q || 2;
+                        const g = actx.createGain();
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        src.connect(filter);
+                        filter.connect(g);
+                        g.connect(master);
+                        src.start(t0);
+                        src.stop(t0 + dur + 0.01);
+                    }
+                    return {
+                        click: () => {
+                            tone(1200, 0.045, {
+                                type: "sine",
+                                vol: 0.22,
+                                attack: 0.001,
+                            });
+                            tone(2400, 0.03, {
+                                type: "sine",
+                                vol: 0.08,
+                                delay: 0.001,
+                            });
+                        },
+                        pop: () => {
+                            tone(523.25, 0.14, {
+                                type: "sine",
+                                vol: 0.24,
+                                harmonics: [{ ratio: 2, gain: 0.12 }],
+                            });
+                            tone(659.25, 0.14, {
+                                type: "sine",
+                                vol: 0.2,
+                                delay: 0.05,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(783.99, 0.2, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.1,
+                                harmonics: [{ ratio: 2, gain: 0.09 }],
+                            });
+                        },
+                        tick: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 50) return;
+                            lastTick = now;
+                            noise(0.006, 0.06, 3200, 4);
+                            tone(1600, 0.018, { type: "sine", vol: 0.05 });
+                        },
+                        hover: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 35) return;
+                            lastTick = now;
+                            tone(2200, 0.02, { type: "sine", vol: 0.045 });
+                        },
+                        toggle: (on) => {
+                            if (on) {
+                                tone(880, 0.09, { type: "sine", vol: 0.18 });
+                                tone(1318.5, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            } else {
+                                tone(659.25, 0.09, { type: "sine", vol: 0.18 });
+                                tone(440, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            }
+                        },
+                        success: () => {
+                            tone(523.25, 0.55, {
+                                type: "sine",
+                                vol: 0.16,
+                                harmonics: [
+                                    { ratio: 2, gain: 0.08 },
+                                    { ratio: 3, gain: 0.04 },
+                                ],
+                            });
+                            tone(659.25, 0.55, {
+                                type: "sine",
+                                vol: 0.14,
+                                delay: 0.015,
+                                harmonics: [{ ratio: 2, gain: 0.07 }],
+                            });
+                            tone(783.99, 0.55, {
+                                type: "sine",
+                                vol: 0.14,
+                                delay: 0.03,
+                                harmonics: [{ ratio: 2, gain: 0.07 }],
+                            });
+                        },
+                        setEnabled: (v) => {
+                            enabled = !!v;
+                        },
+                        isEnabled: () => enabled,
+                    };
+                })();
+
+                const muteBtn = $("muteBtn");
+                function updateMuteIcon() {
+                    const on = Sound.isEnabled();
+                    muteBtn.classList.toggle("muted", !on);
+                    $("soundOn").style.display = on ? "block" : "none";
+                    $("soundOff").style.display = on ? "none" : "block";
+                    muteBtn.title = on ? "Mute sound" : "Enable sound";
+                }
+                muteBtn.addEventListener("click", () => {
+                    Sound.setEnabled(!Sound.isEnabled());
+                    updateMuteIcon();
+                    Sound.toggle(Sound.isEnabled());
+                });
+                updateMuteIcon();
+
+                /* ============================================================
+   PASCAL'S TRIANGLE
+============================================================ */
+                const MAX_N = 20;
+                const PASCAL = [[1]];
+                for (let i = 1; i <= MAX_N; i++) {
+                    const row = [1];
+                    for (let j = 1; j < i; j++)
+                        row.push(PASCAL[i - 1][j - 1] + PASCAL[i - 1][j]);
+                    row.push(1);
+                    PASCAL.push(row);
+                }
+
+                /* ============================================================
+   HELPERS
+============================================================ */
+                const fmt = (v, d = 2) => {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r).replace("-", "−");
+                };
+                const sup = (n) =>
+                    String(n)
+                        .split("")
+                        .map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c])
+                        .join("");
+
+                /* ============================================================
+   STATE
+============================================================ */
+                const state = {
+                    mode: "explore", // 'explore' | 'expand' | 'patterns'
+                    n: 6,
+                    r: 3,
+                    a: 1,
+                    b: 1,
+                    pattern: "parity", // 'parity' | 'mod3' | 'mod5' | 'fib'
+                    rowsShown: 12,
+                    hoveredCell: null, // { r, c } or null
+                    lastHovered: null, // last hovered for persistent focus
+                };
+
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-pascal-1") || "null",
+                    );
+                    if (s) {
+                        if (
+                            s.mode &&
+                            ["explore", "expand", "patterns"].includes(s.mode)
+                        )
+                            state.mode = s.mode;
+                        if (typeof s.n === "number") state.n = s.n;
+                        if (typeof s.r === "number") state.r = s.r;
+                        if (typeof s.a === "number") state.a = s.a;
+                        if (typeof s.b === "number") state.b = s.b;
+                        if (s.pattern) state.pattern = s.pattern;
+                    }
+                } catch (e) {}
+
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-pascal-1",
+                            JSON.stringify({
+                                mode: state.mode,
+                                n: state.n,
+                                r: state.r,
+                                a: state.a,
+                                b: state.b,
+                                pattern: state.pattern,
+                            }),
+                        );
+                    } catch (e) {}
+                };
+
+                /* ============================================================
+   MODES CONFIG
+============================================================ */
+                const MODES = {
+                    explore: {
+                        label: "Explore",
+                        icon: "△",
+                        color: "#ffd60a",
+                        subtitle: "Hover any cell to see C(n,r)",
+                        desc: "Hover cells, trace parents",
+                    },
+                    expand: {
+                        label: "Expansion",
+                        icon: "(a+b)ⁿ",
+                        color: "#00d4ff",
+                        subtitle: "Row n expanded into a polynomial",
+                        desc: "Row n → (a+b)ⁿ fully expanded",
+                    },
+                    patterns: {
+                        label: "Patterns",
+                        icon: "▦",
+                        color: "#a78bfa",
+                        subtitle: "Hidden fractals & sequences",
+                        desc: "Sierpiński, mod 3/5, Fibonacci",
+                    },
+                };
+
+                /* ============================================================
+   DROPDOWN
+============================================================ */
+                const ddTrigger = $("ddTrigger");
+                const ddPanel = $("ddPanel");
+
+                function buildDropdown() {
+                    ddPanel.innerHTML = "";
+                    Object.entries(MODES).forEach(([id, m]) => {
+                        const btn = document.createElement("button");
+                        btn.className =
+                            "dd-option" + (state.mode === id ? " active" : "");
+                        btn.dataset.mode = id;
+                        btn.innerHTML = `
+      <div class="dd-opt-icon" style="color:${m.color};border-color:${m.color}44">${m.icon}</div>
+      <div class="dd-opt-text">
+        <div class="dd-opt-label">${m.label}</div>
+        <div class="dd-opt-desc">${m.desc}</div>
+      </div>
+    `;
+                        btn.addEventListener("click", () => {
+                            if (state.mode === id) {
+                                closeDropdown();
+                                return;
+                            }
+                            selectMode(id);
+                            closeDropdown();
+                        });
+                        ddPanel.appendChild(btn);
+                    });
+                }
+
+                function updateTriggerUI() {
+                    const m = MODES[state.mode];
+                    $("ddIcon").textContent = m.icon;
+                    $("ddIcon").style.color = m.color;
+                    $("ddIcon").style.borderColor = m.color + "44";
+                    $("ddIcon").style.background = m.color + "14";
+                    $("ddLabel").textContent = m.label;
+                    $("ddFormula").textContent = m.subtitle;
+                }
+
+                function openDropdown() {
+                    ddPanel.classList.add("open");
+                    ddTrigger.classList.add("open");
+                    ddTrigger.setAttribute("aria-expanded", "true");
+                }
+                function closeDropdown() {
+                    ddPanel.classList.remove("open");
+                    ddTrigger.classList.remove("open");
+                    ddTrigger.setAttribute("aria-expanded", "false");
+                }
+                function toggleDropdown() {
+                    if (ddPanel.classList.contains("open")) closeDropdown();
+                    else {
+                        openDropdown();
+                        Sound.click();
+                    }
+                }
+                ddTrigger.addEventListener("click", toggleDropdown);
+                document.addEventListener("click", (e) => {
+                    if (!e.target.closest(".dropdown-wrap")) closeDropdown();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape") closeDropdown();
+                });
+
+                /* ============================================================
+   MODE SWITCH
+============================================================ */
+                function selectMode(mode) {
+                    state.mode = mode;
+                    state.hoveredCell = null;
+                    updateTriggerUI();
+                    buildDropdown();
+                    buildSidebar();
+                    // Adjust rowsShown based on mode
+                    if (mode === "patterns") {
+                        state.rowsShown = Math.max(state.rowsShown, 14);
+                    } else if (mode === "expand") {
+                        state.rowsShown = Math.max(state.n + 3, 10);
+                    } else {
+                        state.rowsShown = Math.max(state.n + 3, 10);
+                    }
+                    drawTriangle();
+                    save();
+                    Sound.pop();
+                }
+
+                /* ============================================================
+   SIDEBAR
+============================================================ */
+                function buildSidebar() {
+                    const box = $("sidebar");
+                    box.innerHTML = "";
+
+                    if (state.mode === "explore") {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>Focus cell</h2>
+        <div class="sl">
+          <label>Row n <b>${state.n}</b></label>
+          <input type="range" id="slN" min="0" max="15" step="1" value="${state.n}">
+        </div>
+        <div class="sl">
+          <label>Position r <b>${state.r}</b></label>
+          <input type="range" id="slR" min="0" max="${state.n}" step="1" value="${state.r}">
+        </div>
+        <div class="hint" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mu);margin-top:8px">
+          Hover any cell in the triangle to update.
+        </div>
+      </div>
+      <div class="card">
+        <h2>C(n, r)</h2>
+        <div class="big" id="bigC"></div>
+        <div class="live-grid" id="readouts"></div>
+      </div>
+      <div class="card">
+        <h2>How this cell is built</h2>
+        <div class="formula" id="working"></div>
+      </div>
+    `;
+                        $("slN").addEventListener("input", (e) => {
+                            state.n = +e.target.value;
+                            if (state.r > state.n) state.r = state.n;
+                            $("slN").parentElement.querySelector(
+                                "label b",
+                            ).textContent = state.n;
+                            const slR = $("slR");
+                            slR.max = String(state.n);
+                            slR.value = state.r;
+                            slR.parentElement.querySelector(
+                                "label b",
+                            ).textContent = state.r;
+                            updateExplore();
+                            drawTriangle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("slR").addEventListener("input", (e) => {
+                            state.r = +e.target.value;
+                            $("slR").parentElement.querySelector(
+                                "label b",
+                            ).textContent = state.r;
+                            updateExplore();
+                            drawTriangle();
+                            Sound.tick();
+                            save();
+                        });
+                        updateExplore();
+                    } else if (state.mode === "expand") {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>Row to expand</h2>
+        <div class="sl">
+          <label>n <b>${state.n}</b></label>
+          <input type="range" id="slN" min="0" max="12" step="1" value="${state.n}">
+        </div>
+        <div class="sl">
+          <label>a <b>${fmt(state.a, 2)}</b></label>
+          <input type="range" id="slA" min="-3" max="3" step="0.1" value="${state.a}">
+        </div>
+        <div class="sl">
+          <label>b <b>${fmt(state.b, 2)}</b></label>
+          <input type="range" id="slB" min="-3" max="3" step="0.1" value="${state.b}">
+        </div>
+        <div class="chip-row">
+          <button class="pattern-chip active" id="setOnes">a=1, b=1 → 2ⁿ</button>
+          <button class="pattern-chip" id="setXY">a=2, b=1 → 3ⁿ</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Symbolic expansion</h2>
+        <div class="expansion" id="expansion"></div>
+      </div>
+      <div class="card">
+        <h2>Evaluation</h2>
+        <div class="live-grid" id="evalOut"></div>
+      </div>
+    `;
+                        $("slN").addEventListener("input", (e) => {
+                            state.n = +e.target.value;
+                            $("slN").parentElement.querySelector(
+                                "label b",
+                            ).textContent = state.n;
+                            state.rowsShown = Math.max(state.n + 3, 10);
+                            updateExpand();
+                            drawTriangle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("slA").addEventListener("input", (e) => {
+                            state.a = +e.target.value;
+                            $("slA").parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.a, 2);
+                            updateExpand();
+                            drawTriangle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("slB").addEventListener("input", (e) => {
+                            state.b = +e.target.value;
+                            $("slB").parentElement.querySelector(
+                                "label b",
+                            ).textContent = fmt(state.b, 2);
+                            updateExpand();
+                            drawTriangle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("setOnes").addEventListener("click", () => {
+                            state.a = 1;
+                            state.b = 1;
+                            $("slA").value = 1;
+                            $("slA").parentElement.querySelector(
+                                "label b",
+                            ).textContent = "1.00";
+                            $("slB").value = 1;
+                            $("slB").parentElement.querySelector(
+                                "label b",
+                            ).textContent = "1.00";
+                            $("setOnes").classList.add("active");
+                            $("setXY").classList.remove("active");
+                            updateExpand();
+                            drawTriangle();
+                            Sound.click();
+                            save();
+                        });
+                        $("setXY").addEventListener("click", () => {
+                            state.a = 2;
+                            state.b = 1;
+                            $("slA").value = 2;
+                            $("slA").parentElement.querySelector(
+                                "label b",
+                            ).textContent = "2.00";
+                            $("slB").value = 1;
+                            $("slB").parentElement.querySelector(
+                                "label b",
+                            ).textContent = "1.00";
+                            $("setXY").classList.add("active");
+                            $("setOnes").classList.remove("active");
+                            updateExpand();
+                            drawTriangle();
+                            Sound.click();
+                            save();
+                        });
+                        updateExpand();
+                    } else if (state.mode === "patterns") {
+                        box.innerHTML = `
+      <div class="card">
+        <h2>Rows shown</h2>
+        <div class="sl">
+          <label>n rows <b>${state.rowsShown}</b></label>
+          <input type="range" id="slRows" min="4" max="18" step="1" value="${state.rowsShown}">
+        </div>
+        <div class="chip-row" id="patternChips">
+          <button class="pattern-chip${state.pattern === "parity" ? " active" : ""}" data-pat="parity">Parity (Sierpiński)</button>
+          <button class="pattern-chip${state.pattern === "mod3" ? " active" : ""}" data-pat="mod3">mod 3</button>
+          <button class="pattern-chip${state.pattern === "mod5" ? " active" : ""}" data-pat="mod5">mod 5</button>
+          <button class="pattern-chip${state.pattern === "fib" ? " active" : ""}" data-pat="fib">Fibonacci diagonals</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>What you're seeing</h2>
+        <div class="formula" id="patternInfo"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="card">
+        <h2>Observation</h2>
+        <div class="live-grid" id="observation"></div>
+      </div>
+    `;
+                        $("slRows").addEventListener("input", (e) => {
+                            state.rowsShown = +e.target.value;
+                            $("slRows").parentElement.querySelector(
+                                "label b",
+                            ).textContent = state.rowsShown;
+                            updatePatterns();
+                            drawTriangle();
+                            Sound.tick();
+                            save();
+                        });
+                        $("patternChips").addEventListener("click", (e) => {
+                            const btn = e.target.closest("[data-pat]");
+                            if (!btn) return;
+                            state.pattern = btn.dataset.pat;
+                            document
+                                .querySelectorAll("#patternChips .pattern-chip")
+                                .forEach((b) =>
+                                    b.classList.toggle(
+                                        "active",
+                                        b.dataset.pat === state.pattern,
+                                    ),
+                                );
+                            updatePatterns();
+                            drawTriangle();
+                            Sound.pop();
+                            save();
+                        });
+                        updatePatterns();
+                    }
+                }
+
+                /* ============================================================
+   EXPLORE MODE UPDATE
+============================================================ */
+                function updateExplore() {
+                    const n = state.n,
+                        r = state.r;
+                    const val = PASCAL[n][r];
+
+                    $("bigC").innerHTML = `C(${n}, ${r}) = ${val}`;
+
+                    // Factorial breakdown
+                    const fact = (k) => {
+                        if (k <= 1) return 1;
+                        let v = 1;
+                        for (let i = 2; i <= k; i++) v *= i;
+                        return v;
+                    };
+                    const nFact = fact(n),
+                        rFact = fact(r),
+                        nrFact = fact(n - r);
+
+                    // Parent values (Pascal's rule)
+                    let parent1, parent2;
+                    let parents;
+                    if (n === 0) {
+                        parents =
+                            '<span class="cy">Top of triangle — no parents.</span>';
+                    } else {
+                        parent1 = r > 0 ? PASCAL[n - 1][r - 1] : 0;
+                        parent2 = r < n ? PASCAL[n - 1][r] : 0;
+                        const terms = [];
+                        if (r > 0)
+                            terms.push(`C(${n - 1}, ${r - 1}) = ${parent1}`);
+                        if (r < n) terms.push(`C(${n - 1}, ${r}) = ${parent2}`);
+                        parents =
+                            terms.join('  <span class="cy">+</span>  ') +
+                            "  = <b>" +
+                            val +
+                            "</b>";
+                    }
+
+                    // Symmetry
+                    const symVal = PASCAL[n][n - r];
+
+                    // Row sum
+                    const rowSum = Math.pow(2, n);
+
+                    // Row sum shown
+                    const rowCells = PASCAL[n];
+                    const rowSumStr =
+                        rowCells
+                            .slice(0, Math.min(rowCells.length, 8))
+                            .join(" + ") + (rowCells.length > 8 ? " + …" : "");
+
+                    // Readouts
+                    $("readouts").innerHTML = `
+    <div class="live-row pt"><span>Row sum of row ${n}</span><b>${rowSum}</b></div>
+    <div class="live-row cy"><span>Symmetry C(${n}, ${n - r})</span><b>${symVal}</b></div>
+    <div class="live-row"><span>Position in row</span><b>${r + 1} of ${n + 1}</b></div>
+    <div class="live-row gr"><span>Distance to nearest edge</span><b>${Math.min(r, n - r)}</b></div>
+  `;
+
+                    // Working
+                    const ratio =
+                        n === 0
+                            ? "—"
+                            : r === 0 || r === n
+                              ? "1 (edge cell)"
+                              : `C(${n}, ${r}) is row ${n}, position ${r}`;
+                    $("working").innerHTML = `
+    <div><b>Formula</b> &nbsp; C(n, r) = n! / (r! · (n−r)!)</div>
+    <div><b>Plug in</b> &nbsp; C(${n}, ${r}) = ${n}! / (${r}! · ${n - r}!)</div>
+    <div><b>Factorials</b> &nbsp; = ${nFact} / (${rFact} · ${nrFact})</div>
+    <div><b>Result</b> &nbsp; = <b>${val}</b></div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.08)">
+      <b class="cy">Pascal's rule</b> &nbsp; parents above:<br>${parents}
+    </div>
+    <div style="margin-top:6px"><b class="gr">Row sum</b> &nbsp; ${rowSumStr} = 2<sup>${n}</sup> = <b>${rowSum}</b></div>
+  `;
+                }
+
+                /* ============================================================
+   EXPAND MODE UPDATE
+============================================================ */
+                function updateExpand() {
+                    const n = state.n,
+                        a = state.a,
+                        b = state.b;
+
+                    // Build symbolic expansion
+                    const terms = [];
+                    for (let r = 0; r <= n; r++) {
+                        const coef = PASCAL[n][r];
+                        let term = "";
+                        const coefStr =
+                            coef === 1
+                                ? ""
+                                : `<span class="coef">${coef}</span>`;
+                        if (n === 0) {
+                            term = "1";
+                        } else if (r === 0) {
+                            term =
+                                coefStr +
+                                "a" +
+                                (n > 1 ? `<span class="sup">${n}</span>` : "");
+                        } else if (r === n) {
+                            term =
+                                coefStr +
+                                "b" +
+                                (n > 1 ? `<span class="sup">${n}</span>` : "");
+                        } else {
+                            const aStr =
+                                "a" +
+                                (n - r > 1
+                                    ? `<span class="sup">${n - r}</span>`
+                                    : "");
+                            const bStr =
+                                "b" +
+                                (r > 1 ? `<span class="sup">${r}</span>` : "");
+                            term = coefStr + aStr + bStr;
+                        }
+                        terms.push(term);
+                    }
+                    $("expansion").innerHTML =
+                        (n === 0 ? "(a+b)<sup>0</sup> = " : "") +
+                        terms.join(" + ");
+
+                    // Evaluation
+                    const coefs = PASCAL[n];
+                    const terms_numeric = [];
+                    let sum = 0;
+                    for (let r = 0; r <= n; r++) {
+                        const coef = PASCAL[n][r];
+                        const av = Math.pow(a, n - r);
+                        const bv = Math.pow(b, r);
+                        const t = coef * av * bv;
+                        sum += t;
+                        terms_numeric.push(t);
+                    }
+                    const direct = Math.pow(a + b, n);
+
+                    $("evalOut").innerHTML = `
+    <div class="live-row pt"><span>a</span><b>${fmt(a, 2)}</b></div>
+    <div class="live-row pt"><span>b</span><b>${fmt(b, 2)}</b></div>
+    <div class="live-row cy"><span>(a + b)ⁿ direct</span><b>${fmt(direct, 4)}</b></div>
+    <div class="live-row gr"><span>Σ coefficients · aⁿ⁻ʳ · bʳ</span><b>${fmt(sum, 4)}</b></div>
+    <div class="live-row"><span>Terms</span><b>${n + 1}</b></div>
+    ${a === 1 && b === 1 ? `<div class="live-row"><span>Row sum (2ⁿ)</span><b>${Math.pow(2, n)}</b></div>` : ""}
+  `;
+                }
+
+                /* ============================================================
+   PATTERNS MODE UPDATE
+============================================================ */
+                function updatePatterns() {
+                    const rows = state.rowsShown;
+                    const info = $("patternInfo");
+                    const legend = $("legend");
+                    const obs = $("observation");
+
+                    if (state.pattern === "parity") {
+                        info.innerHTML = `
+      <b>Parity pattern</b><br>
+      Filling cells whose value is <b>odd</b> (blue) versus <b>even</b> (dark) reveals
+      the <b class="cy">Sierpiński triangle</b> — a self-similar fractal.
+    `;
+                        legend.innerHTML = `
+      <span><span class="ld" style="background:#00d4ff"></span>odd</span>
+      <span><span class="ld" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15)"></span>even</span>
+    `;
+                        // Count odds in row n
+                        let oddCount = 0,
+                            total = 0;
+                        for (let r = 0; r <= rows; r++) {
+                            for (let c = 0; c <= r; c++) {
+                                total++;
+                                if (PASCAL[r][c] % 2 === 1) oddCount++;
+                            }
+                        }
+                        const lastRowOdd = PASCAL[rows].filter(
+                            (v) => v % 2 === 1,
+                        ).length;
+                        obs.innerHTML = `
+      <div class="live-row pt"><span>Odd cells in row ${rows}</span><b>${lastRowOdd} of ${rows + 1}</b></div>
+      <div class="live-row cy"><span>Total odd in first ${rows + 1} rows</span><b>${oddCount}</b></div>
+      <div class="live-row gr"><span>Fractal property</span><b>Self-similar</b></div>
+    `;
+                    } else if (state.pattern === "mod3") {
+                        info.innerHTML = `
+      <b>Values mod 3</b><br>
+      Coloring by <b>value mod 3</b> reveals another fractal structure —
+      three-way self-similarity instead of two-way.
+    `;
+                        legend.innerHTML = `
+      <span><span class="ld" style="background:#f472b6"></span>≡ 0</span>
+      <span><span class="ld" style="background:#ffd60a"></span>≡ 1</span>
+      <span><span class="ld" style="background:#a78bfa"></span>≡ 2</span>
+    `;
+                        const counts = [0, 0, 0];
+                        for (let r = 0; r <= rows; r++)
+                            for (let c = 0; c <= r; c++)
+                                counts[PASCAL[r][c] % 3]++;
+                        obs.innerHTML = `
+      <div class="live-row pk"><span>Cells ≡ 0 mod 3</span><b>${counts[0]}</b></div>
+      <div class="live-row pt"><span>Cells ≡ 1 mod 3</span><b>${counts[1]}</b></div>
+      <div class="live-row pu"><span>Cells ≡ 2 mod 3</span><b>${counts[2]}</b></div>
+    `;
+                    } else if (state.pattern === "mod5") {
+                        info.innerHTML = `
+      <b>Values mod 5</b><br>
+      Coloring by <b>value mod 5</b> reveals a five-way self-similar fractal —
+      symmetric in all five residues.
+    `;
+                        const pal = [
+                            "#00d4ff",
+                            "#ffd60a",
+                            "#a78bfa",
+                            "#f472b6",
+                            "#4ade80",
+                        ];
+                        legend.innerHTML = pal
+                            .map(
+                                (c, i) =>
+                                    `<span><span class="ld" style="background:${c}"></span>≡ ${i}</span>`,
+                            )
+                            .join("");
+                        const counts = [0, 0, 0, 0, 0];
+                        for (let r = 0; r <= rows; r++)
+                            for (let c = 0; c <= r; c++)
+                                counts[PASCAL[r][c] % 5]++;
+                        obs.innerHTML = counts
+                            .map((v, i) => {
+                                const cls = ["cy", "pt", "pu", "pk", "gr"][i];
+                                return `<div class="live-row ${cls}"><span>Cells ≡ ${i} mod 5</span><b>${v}</b></div>`;
+                            })
+                            .join("");
+                    } else if (state.pattern === "fib") {
+                        info.innerHTML = `
+      <b>Fibonacci diagonals</b><br>
+      Cells on the same <b>shallow diagonal</b> (constant <b class="cy">n + r</b>) sum to
+      Fibonacci numbers: 1, 1, 2, 3, 5, 8, 13, 21…
+    `;
+                        legend.innerHTML = `
+      <span><span class="ld" style="background:#ffd60a"></span>diagonal 0</span>
+      <span><span class="ld" style="background:#00d4ff"></span>diagonal 1</span>
+      <span><span class="ld" style="background:#a78bfa"></span>diagonal 2</span>
+      <span><span class="ld" style="background:#f472b6"></span>diagonal 3</span>
+      <span style="opacity:.6">… 8 colors cycling</span>
+    `;
+                        // Compute Fibonacci numbers from diagonals
+                        const fib = [1, 1];
+                        for (let i = 2; i <= rows + 2; i++)
+                            fib.push(fib[i - 1] + fib[i - 2]);
+                        const diagonalSums = [];
+                        for (let d = 0; d <= rows; d++) {
+                            let s = 0;
+                            for (let r = d; r <= rows; r++) {
+                                // cells where (n + c) = d where n = r (row index)
+                                // cell at row R, col C: n + c = R + C
+                                // Wait — this is the cell (row r, col c). Its n+c = r + c.
+                                // Diagonal d contains cells where r + c = d.
+                            }
+                            // Actually: shallow diagonal d contains cells with r + c = d
+                            // Sum over cells where r + c = d:
+                            for (let R = 0; R <= rows; R++) {
+                                const C = d - R;
+                                if (C >= 0 && C <= R) s += PASCAL[R][C];
+                            }
+                            diagonalSums.push(s);
+                        }
+                        obs.innerHTML = diagonalSums
+                            .slice(0, 10)
+                            .map(
+                                (v, i) =>
+                                    `<div class="live-row ${["pt", "cy", "pu", "pk", "gr"][i % 5]}"><span>Diagonal ${i} sum</span><b>${v}</b></div>`,
+                            )
+                            .join("");
+                    }
+                }
+
+                /* ============================================================
+   CANVAS — PASCAL'S TRIANGLE
+============================================================ */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+
+                function resizeCanvas() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    drawTriangle();
+                }
+                new ResizeObserver(resizeCanvas).observe(cv);
+
+                function getLayout() {
+                    const N = Math.min(state.rowsShown, MAX_N);
+                    // cell spacing: need to fit N+1 columns and N+1 rows
+                    const cellSpacing = Math.min(
+                        (W - 24) / (N + 2),
+                        ((H - 24) / (N + 1)) * 1.15,
+                    );
+                    const rowHeight = cellSpacing * 0.88;
+                    const totalH = N * rowHeight;
+                    const topY = (H - totalH) / 2;
+                    const cx = W / 2;
+                    return { cellSpacing, rowHeight, topY, cx, N };
+                }
+
+                function cellPos(r, c, L) {
+                    const x = L.cx + (c - r / 2) * L.cellSpacing;
+                    const y = L.topY + r * L.rowHeight;
+                    return { x, y };
+                }
+
+                function drawTriangle() {
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, W, H);
+
+                    // Subtle radial glow
+                    const bg = ctx.createRadialGradient(
+                        W / 2,
+                        H / 2,
+                        0,
+                        W / 2,
+                        H / 2,
+                        Math.max(W, H) * 1.1,
+                    );
+                    bg.addColorStop(0, "rgba(20,30,45,0.15)");
+                    bg.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, W, H);
+
+                    const L = getLayout();
+                    const N = L.N;
+
+                    // Draw cells
+                    for (let r = 0; r <= N; r++) {
+                        for (let c = 0; c <= r; c++) {
+                            drawCell(r, c, L);
+                        }
+                    }
+
+                    // Parent connector lines (drawn on top, only when hovering)
+                    const hover = state.hoveredCell;
+                    if (hover && hover.r > 0) {
+                        const cur = cellPos(hover.r, hover.c, L);
+                        const radius = L.cellSpacing * 0.36;
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(167,139,250,0.7)";
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 4]);
+                        if (hover.c > 0) {
+                            const p1 = cellPos(hover.r - 1, hover.c - 1, L);
+                            ctx.beginPath();
+                            ctx.moveTo(
+                                cur.x - radius * 0.5,
+                                cur.y - radius * 0.7,
+                            );
+                            ctx.lineTo(
+                                p1.x + radius * 0.3,
+                                p1.y + radius * 0.7,
+                            );
+                            ctx.stroke();
+                        }
+                        if (hover.c < hover.r) {
+                            const p2 = cellPos(hover.r - 1, hover.c, L);
+                            ctx.beginPath();
+                            ctx.moveTo(
+                                cur.x + radius * 0.5,
+                                cur.y - radius * 0.7,
+                            );
+                            ctx.lineTo(
+                                p2.x - radius * 0.3,
+                                p2.y + radius * 0.7,
+                            );
+                            ctx.stroke();
+                        }
+                        ctx.setLineDash([]);
+                        ctx.restore();
+                    }
+
+                    // Row labels on left edge (small numbers)
+                    if (L.cellSpacing > 24) {
+                        ctx.font = `600 ${Math.max(9, Math.min(11, L.cellSpacing * 0.22))}px "JetBrains Mono", monospace`;
+                        ctx.fillStyle = "rgba(255,255,255,0.28)";
+                        ctx.textAlign = "right";
+                        ctx.textBaseline = "middle";
+                        for (let r = 0; r <= N; r++) {
+                            if (r % 2 === 0) {
+                                const p = cellPos(r, 0, L);
+                                ctx.fillText(
+                                    `n=${r}`,
+                                    p.x - L.cellSpacing * 0.6,
+                                    p.y,
+                                );
+                            }
+                        }
+                    }
+                }
+
+                function drawCell(r, c, L) {
+                    const value = PASCAL[r][c];
+                    const pos = cellPos(r, c, L);
+                    const radius = L.cellSpacing * 0.4;
+                    const isEdge = c === 0 || c === r;
+                    const hover = state.hoveredCell;
+                    const isHovered = hover && hover.r === r && hover.c === c;
+                    const isParent =
+                        hover &&
+                        hover.r > 0 &&
+                        r === hover.r - 1 &&
+                        (c === hover.c - 1 || c === hover.c);
+                    const isFocus = r === state.n && c === state.r;
+                    const isInExpandedRow =
+                        state.mode === "expand" && r === state.n;
+
+                    let fillColor = null;
+                    let textColor = "rgba(255,255,255,0.5)";
+                    let strokeColor = null;
+                    let strokeWidth = 1;
+                    let textOpacity = 1;
+
+                    // === PATTERNS MODE ===
+                    if (state.mode === "patterns") {
+                        if (state.pattern === "parity") {
+                            if (value % 2 === 1) {
+                                fillColor = "#00d4ff";
+                                textColor = "#000";
+                            } else {
+                                fillColor = "rgba(255,255,255,0.03)";
+                                textColor = "rgba(255,255,255,0.15)";
+                                strokeColor = "rgba(255,255,255,0.06)";
+                            }
+                        } else if (state.pattern === "mod3") {
+                            const m = value % 3;
+                            fillColor =
+                                m === 0
+                                    ? "#f472b6"
+                                    : m === 1
+                                      ? "#ffd60a"
+                                      : "#a78bfa";
+                            textColor = "#000";
+                        } else if (state.pattern === "mod5") {
+                            const m = value % 5;
+                            const pal = [
+                                "#00d4ff",
+                                "#ffd60a",
+                                "#a78bfa",
+                                "#f472b6",
+                                "#4ade80",
+                            ];
+                            fillColor = pal[m];
+                            textColor = "#000";
+                        } else if (state.pattern === "fib") {
+                            const d = r + c;
+                            const pal = [
+                                "#ffd60a",
+                                "#00d4ff",
+                                "#a78bfa",
+                                "#f472b6",
+                                "#4ade80",
+                                "#fb923c",
+                                "#f43f5e",
+                                "#22d3ee",
+                            ];
+                            fillColor = pal[d % pal.length] + "cc";
+                            textColor = "#000";
+                        }
+                    }
+                    // === EXPLORE / EXPAND MODE ===
+                    else {
+                        if (isHovered) {
+                            fillColor = "#ffd60a";
+                            textColor = "#000";
+                            strokeColor = "#ffd60a";
+                            strokeWidth = 2;
+                        } else if (isParent) {
+                            fillColor = "rgba(167,139,250,0.28)";
+                            textColor = "#c9a0ff";
+                            strokeColor = "rgba(167,139,250,0.55)";
+                            strokeWidth = 1.5;
+                        } else if (isInExpandedRow) {
+                            fillColor = "rgba(255,214,10,0.85)";
+                            textColor = "#000";
+                            strokeColor = "#ffd60a";
+                            strokeWidth = 1.5;
+                        } else if (state.mode === "explore" && isFocus) {
+                            fillColor = "rgba(255,214,10,0.25)";
+                            textColor = "#ffd60a";
+                            strokeColor = "rgba(255,214,10,0.5)";
+                            strokeWidth = 1.5;
+                        } else if (isEdge) {
+                            fillColor = "rgba(0,212,255,0.13)";
+                            textColor = "#00d4ff";
+                            strokeColor = "rgba(0,212,255,0.3)";
+                        } else {
+                            const maxInRow = PASCAL[r][Math.floor(r / 2)] || 1;
+                            const t =
+                                maxInRow > 1
+                                    ? Math.log(value) / Math.log(maxInRow)
+                                    : 0;
+                            const alpha = 0.04 + t * 0.2;
+                            fillColor = `rgba(255,214,10,${alpha})`;
+                            textColor =
+                                t > 0.55 ? "#ffd60a" : "rgba(255,214,10,0.6)";
+                        }
+                    }
+
+                    // Dim non-matching cells in patterns mode a bit
+                    const dimInPattern =
+                        state.mode === "patterns" && state.pattern !== "parity";
+
+                    // Draw
+                    if (fillColor) {
+                        ctx.fillStyle = fillColor;
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    if (strokeColor) {
+                        ctx.strokeStyle = strokeColor;
+                        ctx.lineWidth = strokeWidth;
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // Value text
+                    const textSize = Math.max(8, Math.min(18, radius * 0.95));
+                    ctx.font = `700 ${textSize}px "JetBrains Mono", monospace`;
+                    ctx.fillStyle = textColor;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.globalAlpha = textOpacity;
+                    ctx.fillText(value.toString(), pos.x, pos.y + 1);
+                    ctx.globalAlpha = 1;
+                }
+
+                /* ============================================================
+   POINTER — HOVER DETECTION
+============================================================ */
+                function getCellAtMouse(mx, my) {
+                    const L = getLayout();
+                    const N = L.N;
+                    const radius = L.cellSpacing * 0.4;
+                    let best = null,
+                        bestDist = radius * 1.2;
+                    for (let r = 0; r <= N; r++) {
+                        for (let c = 0; c <= r; c++) {
+                            const p = cellPos(r, c, L);
+                            const d = Math.hypot(p.x - mx, p.y - my);
+                            if (d < bestDist) {
+                                bestDist = d;
+                                best = { r, c };
+                            }
+                        }
+                    }
+                    return best;
+                }
+
+                cv.addEventListener("pointermove", (e) => {
+                    const rect = cv.getBoundingClientRect();
+                    const mx = e.clientX - rect.left;
+                    const my = e.clientY - rect.top;
+                    const cell = getCellAtMouse(mx, my);
+
+                    const changed =
+                        (!cell && state.hoveredCell) ||
+                        (cell &&
+                            (!state.hoveredCell ||
+                                cell.r !== state.hoveredCell.r ||
+                                cell.c !== state.hoveredCell.c));
+
+                    if (changed) {
+                        state.hoveredCell = cell;
+                        if (cell) {
+                            state.n = cell.r;
+                            state.r = cell.c;
+                            Sound.hover();
+                            // Update sidebar if in explore mode
+                            if (state.mode === "explore") {
+                                const slN = $("slN"),
+                                    slR = $("slR");
+                                if (slN) {
+                                    slN.value = state.n;
+                                    slN.parentElement.querySelector(
+                                        "label b",
+                                    ).textContent = state.n;
+                                    slR.max = String(state.n);
+                                    slR.value = state.r;
+                                    slR.parentElement.querySelector(
+                                        "label b",
+                                    ).textContent = state.r;
+                                    updateExplore();
+                                }
+                            }
+                        }
+                        drawTriangle();
+                        save();
+                    }
+                });
+
+                cv.addEventListener("pointerleave", () => {
+                    if (state.hoveredCell) {
+                        state.hoveredCell = null;
+                        drawTriangle();
+                    }
+                });
+
+                cv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    const rect = cv.getBoundingClientRect();
+                    const mx = e.clientX - rect.left;
+                    const my = e.clientY - rect.top;
+                    const cell = getCellAtMouse(mx, my);
+                    if (cell) {
+                        state.n = cell.r;
+                        state.r = cell.c;
+                        if (state.mode === "explore") {
+                            const slN = $("slN"),
+                                slR = $("slR");
+                            if (slN) {
+                                slN.value = state.n;
+                                slN.parentElement.querySelector(
+                                    "label b",
+                                ).textContent = state.n;
+                                slR.max = String(state.n);
+                                slR.value = state.r;
+                                slR.parentElement.querySelector(
+                                    "label b",
+                                ).textContent = state.r;
+                                updateExplore();
+                            }
+                        } else if (state.mode === "expand") {
+                            state.rowsShown = Math.max(state.n + 3, 10);
+                            updateExpand();
+                        }
+                        drawTriangle();
+                        Sound.pop();
+                        save();
+                    }
+                });
+
+                /* ============================================================
+   FULLSCREEN + "/"
+============================================================ */
+                $("fsBtn").addEventListener("click", () => {
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    Sound.click();
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                        else
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        Sound.click();
+                    }
+                    if (e.key === "Escape" && document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                });
+
+                /* ============================================================
+   INIT
+============================================================ */
+                buildDropdown();
+                updateTriggerUI();
+                buildSidebar();
+                resizeCanvas();
+            })();
+        </script>
+    </body>
+</html>

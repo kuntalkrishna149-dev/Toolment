@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Matrix Transformation & Eigen-Lab</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --panel: #050608;
+                --panel2: #0a0c10;
+                --border: rgba(255, 255, 255, 0.08);
+                --text: #f5f7fc;
+                --muted: #6e7d99;
+                --yellow: #ffd60a;
+                --yellow-glow: rgba(255, 214, 10, 0.3);
+                --cyan: #38bdf8;
+                --cyan-glow: rgba(56, 189, 248, 0.4);
+                --pink: #f472b6;
+                --pink-glow: rgba(244, 114, 182, 0.4);
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                background-color: var(--bg);
+                color: var(--text);
+                font-family: "Inter", system-ui, sans-serif;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow-x: hidden;
+                background-image: radial-gradient(
+                    var(--border) 1px,
+                    transparent 1px
+                );
+                background-size: 40px 40px;
+            }
+
+            header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 15px 24px;
+                border-bottom: 1px solid var(--border);
+                background: rgba(0, 0, 0, 0.8);
+                backdrop-filter: blur(10px);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-weight: 800;
+                letter-spacing: 0.1em;
+                color: var(--yellow);
+            }
+
+            .brand svg {
+                width: 28px;
+                height: 28px;
+                fill: currentColor;
+            }
+            .brand small {
+                display: block;
+                font-weight: 500;
+                font-size: 0.7em;
+                color: var(--muted);
+                letter-spacing: 0.05em;
+            }
+
+            .app-container {
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                max-width: 1400px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            @media (min-width: 960px) {
+                .app-container {
+                    flex-direction: row;
+                    padding: 24px;
+                }
+            }
+
+            /* --- CANVAS AREA --- */
+            .canvas-wrapper {
+                position: relative;
+                flex: 1;
+                background: #000;
+                border: 1px solid var(--border);
+                border-radius: 20px;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+                aspect-ratio: 1/1;
+                max-height: calc(100vh - 120px);
+                min-height: 300px;
+            }
+
+            @media (min-width: 960px) {
+                .canvas-wrapper {
+                    aspect-ratio: auto;
+                }
+            }
+
+            canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
+                cursor: crosshair;
+            }
+
+            .canvas-overlay {
+                position: absolute;
+                bottom: 20px;
+                right: 20px;
+                display: flex;
+                gap: 10px;
+                pointer-events: none;
+            }
+
+            .badge {
+                background: rgba(0, 0, 0, 0.7);
+                border: 1px solid var(--border);
+                padding: 6px 12px;
+                border-radius: 8px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                color: var(--muted);
+                backdrop-filter: blur(5px);
+            }
+            .badge span {
+                color: var(--text);
+                font-weight: 700;
+            }
+
+            /* --- SIDEBAR CONTROLS --- */
+            .sidebar {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            @media (min-width: 960px) {
+                .sidebar {
+                    width: 380px;
+                    flex-shrink: 0;
+                }
+            }
+
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                padding: 20px;
+            }
+
+            .card h2 {
+                font-size: 13px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--muted);
+                margin-bottom: 16px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .card h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--yellow);
+                box-shadow: 0 0 8px var(--yellow);
+            }
+
+            /* Matrix Inputs */
+            .matrix-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                position: relative;
+                padding: 10px 25px;
+            }
+
+            .matrix-grid::before,
+            .matrix-grid::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                width: 12px;
+                border: 2px solid var(--muted);
+                pointer-events: none;
+            }
+            .matrix-grid::before {
+                left: 0;
+                border-right: none;
+                border-radius: 8px 0 0 8px;
+            }
+            .matrix-grid::after {
+                right: 0;
+                border-left: none;
+                border-radius: 0 8px 8px 0;
+            }
+
+            .mat-input {
+                background: var(--panel2);
+                border: 1px solid var(--border);
+                color: var(--yellow);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 20px;
+                font-weight: 700;
+                text-align: center;
+                padding: 12px;
+                border-radius: 8px;
+                outline: none;
+                transition: border-color 0.2s;
+                width: 100%;
+            }
+            .mat-input:focus {
+                border-color: var(--yellow);
+            }
+
+            /* Animation Slider */
+            .slider-container {
+                margin-top: 20px;
+            }
+            .slider-container label {
+                display: flex;
+                justify-content: space-between;
+                font-size: 12px;
+                font-family: "JetBrains Mono", monospace;
+                color: var(--muted);
+                margin-bottom: 8px;
+            }
+            .slider-container span {
+                color: var(--cyan);
+            }
+
+            input[type="range"] {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 100%;
+                height: 6px;
+                background: linear-gradient(
+                    to right,
+                    var(--cyan) var(--val, 100%),
+                    var(--panel2) var(--val, 100%)
+                );
+                border-radius: 4px;
+                outline: none;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: var(--text);
+                border: 3px solid var(--cyan);
+                cursor: pointer;
+                box-shadow: 0 0 10px var(--cyan-glow);
+            }
+
+            .btn-morph {
+                background: rgba(56, 189, 248, 0.15);
+                border: 1px solid var(--cyan);
+                color: var(--cyan);
+                border-radius: 8px;
+                padding: 10px;
+                font-family: "Inter", sans-serif;
+                font-weight: 600;
+                font-size: 12px;
+                cursor: pointer;
+                margin-top: 12px;
+                width: 100%;
+                transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+            }
+            .btn-morph:hover {
+                background: var(--cyan);
+                color: #000;
+                box-shadow: 0 0 15px var(--cyan-glow);
+            }
+            .btn-morph.active {
+                background: var(--yellow);
+                border-color: var(--yellow);
+                color: #000;
+                box-shadow: 0 0 15px var(--yellow-glow);
+            }
+
+            /* Results */
+            .results-grid {
+                display: grid;
+                gap: 10px;
+            }
+            .result-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: var(--panel2);
+                padding: 10px 14px;
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                transition: border-color 0.2s;
+            }
+            .result-row .label {
+                color: var(--muted);
+            }
+            .result-row .value {
+                color: var(--text);
+                font-weight: 700;
+            }
+
+            .eigen-row {
+                border-left: 3px solid transparent;
+            }
+            .eigen-row.valid {
+                border-left-color: var(--yellow);
+            }
+            .eigen-row.valid .label {
+                color: var(--yellow);
+            }
+            .eigen-row.valid .value {
+                color: var(--yellow);
+            }
+
+            /* Presets */
+            .presets-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .preset-btn {
+                background: var(--panel2);
+                border: 1px solid var(--border);
+                color: var(--text);
+                font-size: 12px;
+                padding: 10px;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: 0.2s;
+                font-weight: 500;
+            }
+            .preset-btn:hover {
+                border-color: var(--yellow);
+                color: var(--yellow);
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="brand">
+                <svg viewBox="0 0 500 500">
+                    <path
+                        d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                    />
+                </svg>
+                <div>
+                    TOOLMENT<small>Matrix Transformation & Eigen-Lab</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-container">
+            <!-- CANVAS -->
+            <div class="canvas-wrapper">
+                <canvas id="matrixCanvas"></canvas>
+                <div class="canvas-overlay">
+                    <div class="badge">
+                        det(A): <span id="uiDet">1.00</span>
+                    </div>
+                    <div class="badge" id="uiMode">Identity</div>
+                </div>
+            </div>
+
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                <div class="card">
+                    <h2>Transformation Matrix</h2>
+                    <div class="matrix-grid">
+                        <input
+                            type="number"
+                            class="mat-input"
+                            id="inA"
+                            value="1"
+                            step="0.1"
+                        />
+                        <input
+                            type="number"
+                            class="mat-input"
+                            id="inB"
+                            value="0"
+                            step="0.1"
+                        />
+                        <input
+                            type="number"
+                            class="mat-input"
+                            id="inC"
+                            value="0"
+                            step="0.1"
+                        />
+                        <input
+                            type="number"
+                            class="mat-input"
+                            id="inD"
+                            value="1"
+                            step="0.1"
+                        />
+                    </div>
+
+                    <div class="slider-container">
+                        <label
+                            >Identity
+                            <span id="sliderVal">100%</span> Custom</label
+                        >
+                        <input
+                            type="range"
+                            id="animSlider"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            value="1"
+                        />
+                        <button id="morphBtn" class="btn-morph">
+                            ▶ Auto-Morph
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Properties</h2>
+                    <div class="results-grid">
+                        <div class="result-row">
+                            <span class="label">Trace</span>
+                            <span class="value" id="uiTrace">2.00</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="label">Determinant</span>
+                            <span class="value" id="uiDetVal">1.00</span>
+                        </div>
+                        <div class="result-row eigen-row" id="eigenRow1">
+                            <span class="label">Eigenvalue λ₁</span>
+                            <span class="value" id="uiEigen1">1.00</span>
+                        </div>
+                        <div class="result-row eigen-row" id="eigenRow2">
+                            <span class="label">Eigenvalue λ₂</span>
+                            <span class="value" id="uiEigen2">1.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Presets</h2>
+                    <div class="presets-grid">
+                        <button
+                            class="preset-btn"
+                            onclick="setPreset(1, 0, 0, 1)"
+                        >
+                            Identity
+                        </button>
+                        <button
+                            class="preset-btn"
+                            onclick="setPreset(1, 1, 0, 1)"
+                        >
+                            Shear X
+                        </button>
+                        <button
+                            class="preset-btn"
+                            onclick="setPreset(0, -1, 1, 0)"
+                        >
+                            Rotate 90°
+                        </button>
+                        <button
+                            class="preset-btn"
+                            onclick="setPreset(2, 0, 0, 0.5)"
+                        >
+                            Stretch & Squash
+                        </button>
+                        <button
+                            class="preset-btn"
+                            onclick="setPreset(1, 0, 0, -1)"
+                        >
+                            Reflect Y
+                        </button>
+                        <button
+                            class="preset-btn"
+                            onclick="setPreset(1.5, -0.5, 0.5, 1.5)"
+                        >
+                            Spiral
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const canvas = document.getElementById("matrixCanvas");
+            const ctx = canvas.getContext("2d");
+
+            // Inputs
+            const inA = document.getElementById("inA");
+            const inB = document.getElementById("inB");
+            const inC = document.getElementById("inC");
+            const inD = document.getElementById("inD");
+            const animSlider = document.getElementById("animSlider");
+            const morphBtn = document.getElementById("morphBtn");
+
+            // UI outputs
+            const uiDet = document.getElementById("uiDet");
+            const uiTrace = document.getElementById("uiTrace");
+            const uiDetVal = document.getElementById("uiDetVal");
+            const uiEigen1 = document.getElementById("uiEigen1");
+            const uiEigen2 = document.getElementById("uiEigen2");
+            const eigenRow1 = document.getElementById("eigenRow1");
+            const eigenRow2 = document.getElementById("eigenRow2");
+            const sliderVal = document.getElementById("sliderVal");
+            const uiMode = document.getElementById("uiMode");
+
+            let W = 0,
+                H = 0,
+                DPR = 1;
+            let SCALE = 40; // Pixels per unit
+
+            // State
+            let targetMatrix = { a: 1, b: 0, c: 0, d: 1 };
+            let currentMatrix = { a: 1, b: 0, c: 0, d: 1 };
+
+            let targetT = 1;
+            let currentT = 1;
+
+            let autoPlay = false;
+            let morphDirection = 1;
+
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                DPR = Math.min(window.devicePixelRatio || 1, 2);
+                W = rect.width;
+                H = rect.height;
+                canvas.width = W * DPR;
+                canvas.height = H * DPR;
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                // Dynamic scale based on screen size
+                const maxDim = Math.min(W, H);
+                SCALE = maxDim / 12; // Center at 0,0, cover 6 units in each direction
+                draw();
+            }
+            window.addEventListener("resize", resize);
+
+            // --- UI LOGIC ---
+            function updateUI() {
+                targetMatrix.a = parseFloat(inA.value) || 0;
+                targetMatrix.b = parseFloat(inB.value) || 0;
+                targetMatrix.c = parseFloat(inC.value) || 0;
+                targetMatrix.d = parseFloat(inD.value) || 0;
+
+                const M = targetMatrix;
+                const trace = M.a + M.d;
+                const det = M.a * M.d - M.b * M.c;
+                const disc = trace * trace - 4 * det;
+
+                uiTrace.textContent = trace.toFixed(2);
+                uiDetVal.textContent = det.toFixed(2);
+                uiDet.textContent = det.toFixed(2);
+
+                if (disc < -0.001) {
+                    eigenRow1.classList.remove("valid");
+                    eigenRow2.classList.remove("valid");
+                    uiEigen1.textContent = "Complex";
+                    uiEigen2.textContent = "Complex";
+                } else {
+                    const sqrtDisc = Math.sqrt(Math.max(0, disc));
+                    const l1 = (trace + sqrtDisc) / 2;
+                    const l2 = (trace - sqrtDisc) / 2;
+
+                    uiEigen1.textContent = l1.toFixed(2);
+                    uiEigen2.textContent = l2.toFixed(2);
+                    eigenRow1.classList.add("valid");
+                    eigenRow2.classList.add("valid");
+                }
+            }
+
+            function updateSliderUI() {
+                sliderVal.textContent = Math.round(currentT * 100) + "%";
+                animSlider.style.setProperty("--val", currentT * 100 + "%");
+                if (currentT === 0) uiMode.textContent = "Identity";
+                else if (currentT < 1) uiMode.textContent = "Animating";
+                else uiMode.textContent = "Target Matrix";
+            }
+
+            [inA, inB, inC, inD].forEach((input) => {
+                input.addEventListener("input", () => {
+                    updateUI();
+                    if (currentT === 0) {
+                        targetT = 1;
+                    }
+                });
+            });
+
+            animSlider.addEventListener("input", (e) => {
+                autoPlay = false;
+                morphBtn.classList.remove("active");
+                morphBtn.textContent = "▶ Auto-Morph";
+
+                currentT = parseFloat(e.target.value);
+                targetT = currentT;
+                updateSliderUI();
+                draw();
+            });
+
+            morphBtn.addEventListener("click", () => {
+                autoPlay = !autoPlay;
+                if (autoPlay) {
+                    morphBtn.classList.add("active");
+                    morphBtn.textContent = "⏸ Stop Auto-Morph";
+                } else {
+                    morphBtn.classList.remove("active");
+                    morphBtn.textContent = "▶ Auto-Morph";
+                    targetT = currentT >= 0.5 ? 1 : 0;
+                }
+            });
+
+            function setPreset(a, b, c, d) {
+                inA.value = a;
+                inB.value = b;
+                inC.value = c;
+                inD.value = d;
+                targetMatrix = { a, b, c, d };
+                updateUI();
+
+                targetT = 1;
+                currentT = 0;
+                animSlider.value = 0;
+                updateSliderUI();
+
+                autoPlay = false;
+                morphBtn.classList.remove("active");
+                morphBtn.textContent = "▶ Auto-Morph";
+            }
+
+            // --- ANIMATION LOOP ---
+            function loop() {
+                const ease = 0.1;
+                let moved = false;
+
+                ["a", "b", "c", "d"].forEach((k) => {
+                    const diff = targetMatrix[k] - currentMatrix[k];
+                    if (Math.abs(diff) > 0.001) {
+                        currentMatrix[k] += diff * ease;
+                        moved = true;
+                    } else {
+                        currentMatrix[k] = targetMatrix[k];
+                    }
+                });
+
+                if (autoPlay) {
+                    if (currentT >= 0.99 && morphDirection === 1) {
+                        morphDirection = -1;
+                    } else if (currentT <= 0.01 && morphDirection === -1) {
+                        morphDirection = 1;
+                    }
+                    currentT += morphDirection * 0.012;
+                    currentT = Math.max(0, Math.min(1, currentT));
+                    animSlider.value = currentT;
+                    updateSliderUI();
+                    moved = true;
+                } else {
+                    const dT = targetT - currentT;
+                    if (Math.abs(dT) > 0.001) {
+                        currentT += dT * ease;
+                        animSlider.value = currentT;
+                        updateSliderUI();
+                        moved = true;
+                    } else {
+                        currentT = targetT;
+                    }
+                }
+
+                if (moved) draw();
+                requestAnimationFrame(loop);
+            }
+
+            // --- MATH & DRAWING ---
+            function getRenderMatrix() {
+                return {
+                    a: 1 * (1 - currentT) + currentMatrix.a * currentT,
+                    b: 0 * (1 - currentT) + currentMatrix.b * currentT,
+                    c: 0 * (1 - currentT) + currentMatrix.c * currentT,
+                    d: 1 * (1 - currentT) + currentMatrix.d * currentT,
+                };
+            }
+
+            function getInverse(M) {
+                const det = M.a * M.d - M.b * M.c;
+                if (Math.abs(det) < 1e-6) return null; // Singular
+                return {
+                    a: M.d / det,
+                    b: -M.b / det,
+                    c: -M.c / det,
+                    d: M.a / det,
+                };
+            }
+
+            function getEigenData(M) {
+                const trace = M.a + M.d;
+                const det = M.a * M.d - M.b * M.c;
+                const disc = trace * trace - 4 * det;
+                if (disc < 0) return null;
+
+                const sqrtDisc = Math.sqrt(Math.max(0, disc));
+                const l1 = (trace + sqrtDisc) / 2;
+                const l2 = (trace - sqrtDisc) / 2;
+
+                const v1 = getEigenvector(M, l1, 0);
+                const v2 = getEigenvector(M, l2, 1);
+                return { l1, l2, v1, v2 };
+            }
+
+            function getEigenvector(M, lambda, index) {
+                let x, y;
+                if (Math.abs(M.b) > 0.001) {
+                    x = -M.b;
+                    y = M.a - lambda;
+                } else if (Math.abs(M.c) > 0.001) {
+                    x = lambda - M.d;
+                    y = M.c;
+                } else {
+                    if (
+                        Math.abs(M.a - lambda) < 0.001 &&
+                        Math.abs(M.d - lambda) < 0.001
+                    ) {
+                        x = index === 0 ? 1 : 0;
+                        y = index === 0 ? 0 : 1;
+                    } else if (Math.abs(M.a - lambda) < 0.001) {
+                        x = 1;
+                        y = 0;
+                    } else {
+                        x = 0;
+                        y = 1;
+                    }
+                }
+
+                const len = Math.hypot(x, y);
+                if (len < 0.001)
+                    return { x: index === 0 ? 1 : 0, y: index === 0 ? 0 : 1 };
+                return { x: x / len, y: y / len };
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                const cx = W / 2;
+                const cy = H / 2;
+                const M = getRenderMatrix();
+                const eigenData =
+                    currentT > 0.99 ? getEigenData(currentMatrix) : null;
+
+                // --- INFINITE GRID CALCULATION ---
+                const M_inv = getInverse(M);
+                let minX = -15,
+                    maxX = 15;
+                let minY = -15,
+                    maxY = 15;
+
+                if (M_inv) {
+                    // Get screen corners in transformed space
+                    const corners = [
+                        { x: (0 - cx) / SCALE, y: (cy - 0) / SCALE }, // Top-Left
+                        { x: (W - cx) / SCALE, y: (cy - 0) / SCALE }, // Top-Right
+                        { x: (W - cx) / SCALE, y: (cy - H) / SCALE }, // Bottom-Right
+                        { x: (0 - cx) / SCALE, y: (cy - H) / SCALE }, // Bottom-Left
+                    ];
+
+                    let xs = [],
+                        ys = [];
+                    corners.forEach((p) => {
+                        const ox = M_inv.a * p.x + M_inv.b * p.y;
+                        const oy = M_inv.c * p.x + M_inv.d * p.y;
+                        xs.push(ox);
+                        ys.push(oy);
+                    });
+
+                    // Add a small buffer (2 units) to ensure lines just outside the screen are drawn
+                    minX = Math.floor(Math.min(...xs)) - 2;
+                    maxX = Math.ceil(Math.max(...xs)) + 2;
+                    minY = Math.floor(Math.min(...ys)) - 2;
+                    maxY = Math.ceil(Math.max(...ys)) + 2;
+
+                    // Safety clamp to prevent massive loops if determinant is close to 0
+                    const MAX_RANGE = 100;
+                    if (maxX - minX > MAX_RANGE) {
+                        minX = -MAX_RANGE;
+                        maxX = MAX_RANGE;
+                    }
+                    if (maxY - minY > MAX_RANGE) {
+                        minY = -MAX_RANGE;
+                        maxY = MAX_RANGE;
+                    }
+                }
+
+                // 1. Base Grid (Untransformed, faint)
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                // Draw a fixed base grid just for reference at the origin
+                for (let i = -10; i <= 10; i++) {
+                    ctx.moveTo(cx + i * SCALE, 0);
+                    ctx.lineTo(cx + i * SCALE, H);
+                    ctx.moveTo(0, cy + i * SCALE);
+                    ctx.lineTo(W, cy + i * SCALE);
+                }
+                ctx.stroke();
+
+                // 2. Base Axes
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+                ctx.beginPath();
+                ctx.moveTo(cx - W, cy);
+                ctx.lineTo(cx + W, cy);
+                ctx.moveTo(cx, cy - H);
+                ctx.lineTo(cx, cy + H);
+                ctx.stroke();
+
+                // 3. Transformed Infinite Grid
+                ctx.strokeStyle =
+                    currentT > 0.99
+                        ? "rgba(56, 189, 248, 0.4)"
+                        : "rgba(255, 214, 10, 0.5)";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+
+                // Draw vertical lines
+                for (let i = minX; i <= maxX; i++) {
+                    let p1 = transformPoint(i, minY, M, cx, cy);
+                    let p2 = transformPoint(i, maxY, M, cx, cy);
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                }
+                // Draw horizontal lines
+                for (let i = minY; i <= maxY; i++) {
+                    let p1 = transformPoint(minX, i, M, cx, cy);
+                    let p2 = transformPoint(maxX, i, M, cx, cy);
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                }
+                ctx.stroke();
+
+                // 4. Basis Vectors
+                const e1 = transformPoint(1, 0, M, cx, cy);
+                const e2 = transformPoint(0, 1, M, cx, cy);
+
+                drawVector(cx, cy, e1.x, e1.y, "#f472b6", "i");
+                drawVector(cx, cy, e2.x, e2.y, "#4ade80", "j");
+
+                // 5. Eigenvectors
+                if (eigenData && currentT > 0.99) {
+                    drawEigenLine(
+                        eigenData.v1,
+                        "#ffd60a",
+                        `λ₁ = ${eigenData.l1.toFixed(2)}`,
+                    );
+                    drawEigenLine(
+                        eigenData.v2,
+                        "#38bdf8",
+                        `λ₂ = ${eigenData.l2.toFixed(2)}`,
+                    );
+                }
+
+                // 6. Origin
+                ctx.fillStyle = "#fff";
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function transformPoint(x, y, M, cx, cy) {
+                const tx = M.a * x + M.b * y;
+                const ty = M.c * x + M.d * y;
+                return {
+                    x: cx + tx * SCALE,
+                    y: cy - ty * SCALE,
+                };
+            }
+
+            function drawVector(ox, oy, tx, ty, color, label) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = color;
+
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+
+                const angle = Math.atan2(ty - oy, tx - ox);
+                const headLen = 10;
+                ctx.beginPath();
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(
+                    tx - headLen * Math.cos(angle - Math.PI / 6),
+                    ty - headLen * Math.sin(angle - Math.PI / 6),
+                );
+                ctx.lineTo(
+                    tx - headLen * Math.cos(angle + Math.PI / 6),
+                    ty - headLen * Math.sin(angle + Math.PI / 6),
+                );
+                ctx.closePath();
+                ctx.fill();
+
+                if (label) {
+                    ctx.font = '700 14px "JetBrains Mono", monospace';
+                    ctx.fillStyle = color;
+                    ctx.shadowBlur = 0;
+                    ctx.fillText(label, tx + 8, ty - 8);
+                }
+                ctx.restore();
+            }
+
+            function drawEigenLine(v, color, label) {
+                const cx = W / 2;
+                const cy = H / 2;
+                const len = 50; // Draw a very long line to simulate infinity
+
+                const p1 = {
+                    x: cx - v.x * len * SCALE,
+                    y: cy + v.y * len * SCALE,
+                };
+                const p2 = {
+                    x: cx + v.x * len * SCALE,
+                    y: cy - v.y * len * SCALE,
+                };
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([8, 6]);
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = color;
+
+                for (let i = -10; i <= 10; i++) {
+                    if (i === 0) continue;
+                    const px = cx + v.x * i * SCALE;
+                    const py = cy - v.y * i * SCALE;
+                    // Only draw dots if they are within the visible screen (plus a small margin)
+                    if (px > -50 && px < W + 50 && py > -50 && py < H + 50) {
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillStyle = color;
+                ctx.shadowBlur = 0;
+                ctx.fillText(label, p2.x + 8, p2.y + 8);
+                ctx.restore();
+            }
+
+            // Init
+            resize();
+            updateUI();
+            updateSliderUI();
+            requestAnimationFrame(loop);
+        </script>
+    </body>
+</html>

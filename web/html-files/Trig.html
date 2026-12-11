@@ -1,0 +1,2064 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Trigonometry Explorer</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000;
+                --card: #050608;
+                --card2: #08090c;
+                --ln: rgba(255, 255, 255, 0.055);
+                --ln2: rgba(255, 255, 255, 0.1);
+                --tx: #f5f7fc;
+                --mu: #6b7994;
+                --y: #ffd60a;
+                --eb: #00d4ff;
+                --pu: #a78bfa;
+                --rd: #f43f5e;
+                --pk: #f472b6;
+                --gr: #4ade80;
+                --or: #fb923c;
+                --te: #22d3ee;
+                color-scheme: dark;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font:
+                    14px/1.45 Inter,
+                    system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+                position: relative;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 0;
+                background:
+                    radial-gradient(
+                        40% 30% at 50% 0%,
+                        rgba(0, 212, 255, 0.055),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 0% 45%,
+                        rgba(0, 212, 255, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        28% 22% at 100% 45%,
+                        rgba(255, 214, 10, 0.028),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        35% 30% at 0% 100%,
+                        rgba(167, 139, 250, 0.042),
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        30% 26% at 100% 100%,
+                        rgba(244, 63, 94, 0.028),
+                        transparent 70%
+                    );
+            }
+            body.nos {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+
+            /* WIDER shell */
+            .shell {
+                position: relative;
+                z-index: 1;
+                max-width: 1900px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 20px clamp(20px, 2.4vw, 44px);
+            }
+
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 20px;
+                padding-bottom: 16px;
+                position: relative;
+            }
+            header::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(244, 63, 94, 0) 0%,
+                    rgba(244, 63, 94, 0.45) 8%,
+                    rgba(167, 139, 250, 0.5) 22%,
+                    rgba(0, 212, 255, 0.55) 50%,
+                    rgba(255, 214, 10, 0.5) 85%,
+                    rgba(255, 214, 10, 0) 100%
+                );
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 38px;
+                height: 38px;
+                fill: var(--y);
+                flex: none;
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.35));
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .mute-btn,
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                flex: none;
+                background: transparent;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: 0.2s;
+                padding: 0;
+            }
+            .mute-btn:hover,
+            .icon-btn:hover {
+                border-color: var(--pu);
+                color: var(--pu);
+                box-shadow: 0 0 14px rgba(167, 139, 250, 0.25);
+            }
+            .mute-btn.muted {
+                color: #3b4a5f;
+            }
+            .mute-btn svg,
+            .icon-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            .viz-row {
+                display: grid;
+                grid-template-columns: 2fr 3fr;
+                gap: 18px;
+                margin-bottom: 18px;
+            }
+            .uc-wrap,
+            .wave-wrap {
+                height: clamp(320px, 52vh, 540px);
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #000;
+                border: 1px solid var(--ln);
+                box-shadow:
+                    inset 0 0 60px rgba(0, 212, 255, 0.03),
+                    inset 0 0 100px rgba(167, 139, 250, 0.02);
+            }
+            .uc-wrap canvas,
+            .wave-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                cursor: crosshair;
+                touch-action: none;
+            }
+            .wave-wrap canvas:active {
+                cursor: grabbing;
+            }
+            @media (max-width: 900px) {
+                .viz-row {
+                    grid-template-columns: 1fr;
+                    gap: 12px;
+                }
+                .uc-wrap,
+                .wave-wrap {
+                    height: 340px;
+                }
+            }
+
+            .controls {
+                display: grid;
+                grid-template-columns: 1.3fr 1fr;
+                gap: 18px;
+                margin-bottom: 18px;
+            }
+            @media (max-width: 900px) {
+                .controls {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: 16px;
+                padding: 18px;
+            }
+            .card h2 {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0 0 14px 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .card h2::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--y);
+                box-shadow: 0 0 8px var(--y);
+            }
+
+            .fn-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                margin-bottom: 18px;
+            }
+            .fn-grid button {
+                padding: 12px 6px;
+                background: #020203;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.2s;
+                letter-spacing: 0.02em;
+                white-space: nowrap;
+            }
+            .fn-grid button:hover {
+                color: var(--tx);
+                border-color: rgba(167, 139, 250, 0.35);
+            }
+            .fn-grid button.active {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+                font-weight: 800;
+                box-shadow:
+                    0 0 20px rgba(255, 214, 10, 0.25),
+                    0 0 0 1px rgba(167, 139, 250, 0.25),
+                    0 0 24px rgba(167, 139, 250, 0.15);
+            }
+            @media (max-width: 500px) {
+                .fn-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            .sl {
+                margin-bottom: 16px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 4px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+            }
+            .sl .hint {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                color: var(--mu);
+                margin-top: 2px;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--y);
+                margin: 0;
+                height: 20px;
+                cursor: pointer;
+            }
+
+            .play-btn {
+                width: 100%;
+                padding: 12px;
+                background: var(--y);
+                border: 1px solid var(--y);
+                border-radius: 12px;
+                color: #000;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13.5px;
+                font-weight: 800;
+                letter-spacing: 0.05em;
+                cursor: pointer;
+                transition: 0.25s;
+                margin-top: 6px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+            .play-btn:hover {
+                background: #fff;
+                border-color: #fff;
+            }
+            .play-btn.playing {
+                background: transparent;
+                color: var(--y);
+                border-color: var(--y);
+                box-shadow:
+                    0 0 26px rgba(0, 212, 255, 0.25),
+                    0 0 18px rgba(167, 139, 250, 0.2),
+                    0 0 8px rgba(255, 214, 10, 0.2);
+            }
+            .play-btn.playing:hover {
+                background: rgba(255, 214, 10, 0.1);
+            }
+            .play-btn svg {
+                width: 14px;
+                height: 14px;
+                fill: currentColor;
+            }
+
+            .live-grid {
+                display: grid;
+                gap: 6px;
+                margin-top: 16px;
+            }
+            .live-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 8px 12px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 9px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                gap: 8px;
+                transition: 0.15s;
+            }
+            .live-row span {
+                color: var(--mu);
+                font-weight: 500;
+            }
+            .live-row b {
+                color: var(--y);
+                font-weight: 700;
+                font-size: 13.5px;
+            }
+            .live-row.cy b {
+                color: var(--eb);
+            }
+            .live-row.gr b {
+                color: var(--gr);
+            }
+            .live-row.pk b {
+                color: var(--pk);
+            }
+            .live-row.pu b {
+                color: var(--pu);
+            }
+            .live-row.or b {
+                color: var(--or);
+            }
+            .live-row.te b {
+                color: var(--te);
+            }
+            .live-row.tan-undef b {
+                color: var(--rd);
+                font-style: italic;
+                font-weight: 500;
+            }
+            .live-row.id b {
+                color: var(--gr);
+            }
+            .live-row.id {
+                border-color: rgba(0, 212, 255, 0.18);
+                background: rgba(0, 212, 255, 0.03);
+            }
+            .live-row.deg {
+                border-color: rgba(167, 139, 250, 0.25);
+                background: rgba(167, 139, 250, 0.04);
+            }
+
+            /* ASTC SECTION */
+            .astc-card {
+                margin-bottom: 0;
+            }
+            .astc-layout {
+                display: grid;
+                grid-template-columns: 320px 1fr;
+                gap: 24px;
+                align-items: center;
+            }
+            @media (max-width: 760px) {
+                .astc-layout {
+                    grid-template-columns: 1fr;
+                    gap: 18px;
+                }
+                .astc-wheel-wrap {
+                    max-width: 300px;
+                    margin: 0 auto;
+                    width: 100%;
+                }
+            }
+            .astc-wheel-wrap {
+                position: relative;
+                width: 100%;
+            }
+            #astcSvg {
+                width: 100%;
+                height: auto;
+                display: block;
+                border-radius: 12px;
+            }
+            #astcSvg .astc-letter {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 26px;
+                font-weight: 800;
+                fill: rgba(167, 139, 250, 0.6);
+                text-anchor: middle;
+                dominant-baseline: middle;
+                user-select: none;
+                transition: fill 0.2s;
+            }
+            #astcSvg .astc-q-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10px;
+                fill: rgba(167, 139, 250, 0.5);
+                text-anchor: middle;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+            }
+            #astcSvg .astc-axis-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 9px;
+                fill: rgba(255, 255, 255, 0.35);
+                font-weight: 600;
+            }
+            #astcSvg path {
+                transition:
+                    fill 0.2s,
+                    stroke 0.2s,
+                    stroke-width 0.2s;
+            }
+            #astcSvg #astcAngleLine {
+                filter: drop-shadow(0 0 6px rgba(255, 214, 10, 0.6));
+            }
+            #astcSvg #astcDot {
+                filter: drop-shadow(0 0 8px rgba(255, 214, 10, 0.8));
+            }
+
+            .astc-info {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                min-width: 0;
+            }
+            .astc-headline {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                padding: 14px 18px;
+                background: rgba(167, 139, 250, 0.06);
+                border: 1px solid rgba(167, 139, 250, 0.28);
+                border-radius: 12px;
+            }
+            .astc-q {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 600;
+                display: flex;
+                align-items: baseline;
+                gap: 6px;
+            }
+            .astc-q b {
+                font-size: 20px;
+                color: var(--pu);
+                font-weight: 800;
+                font-family: "JetBrains Mono", monospace;
+            }
+            .astc-qdesc {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                color: var(--y);
+                font-weight: 700;
+                letter-spacing: 0.01em;
+            }
+            .astc-list {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 7px;
+            }
+            @media (max-width: 500px) {
+                .astc-list {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            .astc-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 11px 14px;
+                background: #020203;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                transition: 0.15s;
+            }
+            .astc-item.pos {
+                border-color: rgba(74, 222, 128, 0.28);
+                background: rgba(74, 222, 128, 0.045);
+            }
+            .astc-item.neg {
+                border-color: rgba(244, 63, 94, 0.28);
+                background: rgba(244, 63, 94, 0.045);
+            }
+            .astc-fn {
+                color: var(--mu);
+                font-weight: 500;
+                font-size: 12px;
+            }
+            .astc-sign {
+                font-size: 16px;
+                font-weight: 800;
+                line-height: 1;
+            }
+            .astc-item.pos .astc-sign {
+                color: var(--gr);
+            }
+            .astc-item.neg .astc-sign {
+                color: var(--rd);
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 24px 0 8px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.05em;
+            }
+            body.nos header {
+                display: none !important;
+            }
+            body.nos footer {
+                display: none !important;
+            }
+
+            a:focus-visible,
+            .btn:focus-visible,
+            .icon-btn:focus-visible,
+            .mute-btn:focus-visible,
+            .fn-grid button:focus-visible,
+            .play-btn:focus-visible,
+            input[type="range"]:focus-visible {
+                outline: 2px solid var(--pu);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <b>TOOLMENT</b><small>Trigonometry Explorer</small>
+                    </div>
+                </div>
+                <div class="hdr-right">
+                    <button
+                        class="mute-btn"
+                        id="muteBtn"
+                        aria-label="Toggle sound"
+                        title="Sound"
+                    >
+                        <svg id="soundOn" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                        <svg
+                            id="soundOff"
+                            viewBox="0 0 24 24"
+                            style="display: none"
+                        >
+                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path d="M23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+                    <button
+                        class="icon-btn"
+                        id="fsBtn"
+                        aria-label="Fullscreen (/)"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="viz-row">
+                <div class="uc-wrap"><canvas id="uc"></canvas></div>
+                <div class="wave-wrap"><canvas id="wave"></canvas></div>
+            </div>
+
+            <div class="controls">
+                <div class="card">
+                    <h2>Function</h2>
+                    <div class="fn-grid" id="fnGrid">
+                        <button data-fn="sin" class="active">a sin(bx)</button>
+                        <button data-fn="cos">a cos(bx)</button>
+                        <button data-fn="tan">a tan(bx)</button>
+                        <button data-fn="sec">a sec(bx)</button>
+                        <button data-fn="cosec">a cosec(bx)</button>
+                        <button data-fn="cot">a cot(bx)</button>
+                    </div>
+                    <div class="sl">
+                        <label>a <b id="vA">1.00</b></label>
+                        <input
+                            type="range"
+                            id="slA"
+                            min="0.2"
+                            max="3"
+                            step="0.05"
+                            value="1"
+                        />
+                        <div class="hint">Amplitude scale</div>
+                    </div>
+                    <div class="sl">
+                        <label>b <b id="vB">1.00</b></label>
+                        <input
+                            type="range"
+                            id="slB"
+                            min="0.2"
+                            max="4"
+                            step="0.05"
+                            value="1"
+                        />
+                        <div class="hint" id="hintB">Period = 2π/b ≈ 6.28</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Position &amp; values</h2>
+                    <div class="sl">
+                        <label>x <b id="vX">0.00</b></label>
+                        <input
+                            type="range"
+                            id="slX"
+                            min="0"
+                            max="12.57"
+                            step="0.01"
+                            value="0"
+                        />
+                    </div>
+                    <button class="play-btn" id="playBtn">
+                        <svg id="playIcon" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <span id="playText">Play</span>
+                    </button>
+                    <div class="live-grid">
+                        <div class="live-row deg">
+                            <span>θ (degrees)</span><b id="vDeg">0.0°</b>
+                        </div>
+                        <div class="live-row">
+                            <span>θ = bx (radians)</span><b id="vTheta">0.00</b>
+                        </div>
+                        <div class="live-row cy">
+                            <span>sin θ</span><b id="vSin">0.00</b>
+                        </div>
+                        <div class="live-row gr">
+                            <span>cos θ</span><b id="vCos">1.00</b>
+                        </div>
+                        <div class="live-row" id="rowFn">
+                            <span>fn(θ)</span><b id="vFn">0.00</b>
+                        </div>
+                        <div class="live-row pu">
+                            <span>y = a · fn(θ)</span><b id="vY">0.00</b>
+                        </div>
+                        <div class="live-row id">
+                            <span>sin² + cos²</span><b id="vId">1.00</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="card astc-card">
+                <h2>ASTC · Signs in each quadrant</h2>
+                <div class="astc-layout">
+                    <div class="astc-wheel-wrap">
+                        <svg
+                            viewBox="0 0 300 300"
+                            id="astcSvg"
+                            aria-label="ASTC quadrant diagram"
+                        >
+                            <path
+                                id="astcQ1"
+                                d="M 150 150 L 150 30 A 120 120 0 0 1 270 150 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+                            <path
+                                id="astcQ2"
+                                d="M 150 150 L 30 150 A 120 120 0 0 1 150 30 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+                            <path
+                                id="astcQ3"
+                                d="M 150 150 L 150 270 A 120 120 0 0 1 30 150 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+                            <path
+                                id="astcQ4"
+                                d="M 150 150 L 270 150 A 120 120 0 0 1 150 270 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+
+                            <line
+                                x1="26"
+                                y1="150"
+                                x2="274"
+                                y2="150"
+                                stroke="rgba(255,255,255,0.22)"
+                                stroke-width="1.4"
+                            />
+                            <line
+                                x1="150"
+                                y1="26"
+                                x2="150"
+                                y2="274"
+                                stroke="rgba(255,255,255,0.22)"
+                                stroke-width="1.4"
+                            />
+
+                            <text x="212" y="86" class="astc-letter">A</text>
+                            <text x="88" y="86" class="astc-letter">S</text>
+                            <text x="88" y="212" class="astc-letter">T</text>
+                            <text x="212" y="212" class="astc-letter">C</text>
+
+                            <text x="212" y="104" class="astc-q-label">I</text>
+                            <text x="88" y="104" class="astc-q-label">II</text>
+                            <text x="88" y="230" class="astc-q-label">III</text>
+                            <text x="212" y="230" class="astc-q-label">IV</text>
+
+                            <text
+                                x="278"
+                                y="153"
+                                class="astc-axis-label"
+                                text-anchor="start"
+                            >
+                                0°
+                            </text>
+                            <text
+                                x="150"
+                                y="20"
+                                class="astc-axis-label"
+                                text-anchor="middle"
+                            >
+                                90°
+                            </text>
+                            <text
+                                x="22"
+                                y="153"
+                                class="astc-axis-label"
+                                text-anchor="end"
+                            >
+                                180°
+                            </text>
+                            <text
+                                x="150"
+                                y="288"
+                                class="astc-axis-label"
+                                text-anchor="middle"
+                            >
+                                270°
+                            </text>
+
+                            <line
+                                id="astcAngleLine"
+                                x1="150"
+                                y1="150"
+                                x2="270"
+                                y2="150"
+                                stroke="#ffd60a"
+                                stroke-width="2.4"
+                                stroke-linecap="round"
+                            />
+                            <circle
+                                id="astcDot"
+                                cx="270"
+                                cy="150"
+                                r="6"
+                                fill="#ffd60a"
+                                stroke="#000"
+                                stroke-width="1.5"
+                            />
+                        </svg>
+                    </div>
+
+                    <div class="astc-info">
+                        <div class="astc-headline">
+                            <div class="astc-q">
+                                Quadrant <b id="astcQNum">I</b>
+                            </div>
+                            <div class="astc-qdesc" id="astcQDesc">
+                                All positive
+                            </div>
+                        </div>
+                        <div class="astc-list" id="astcList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <footer>© TOOLMENT · Trigonometry Explorer</footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const ucCv = $("uc");
+                const wvCv = $("wave");
+                const ucCtx = ucCv.getContext("2d");
+                const wvCtx = wvCv.getContext("2d");
+
+                /* ============================================================
+   PREMIUM SOUND ENGINE
+============================================================ */
+                const Sound = (() => {
+                    let actx = null,
+                        master = null,
+                        comp = null,
+                        reverbSend = null;
+                    let enabled = true,
+                        lastTick = 0;
+
+                    function init() {
+                        if (actx) return true;
+                        try {
+                            actx = new (
+                                window.AudioContext || window.webkitAudioContext
+                            )();
+                            master = actx.createGain();
+                            master.gain.value = 0.42;
+                            comp = actx.createDynamicsCompressor();
+                            comp.threshold.value = -22;
+                            comp.knee.value = 24;
+                            comp.ratio.value = 8;
+                            comp.attack.value = 0.004;
+                            comp.release.value = 0.22;
+                            master.connect(comp);
+                            comp.connect(actx.destination);
+
+                            const delayL = actx.createDelay(1.0);
+                            const delayR = actx.createDelay(1.0);
+                            delayL.delayTime.value = 0.113;
+                            delayR.delayTime.value = 0.179;
+                            const fbL = actx.createGain();
+                            const fbR = actx.createGain();
+                            fbL.gain.value = 0.28;
+                            fbR.gain.value = 0.24;
+                            const merger = actx.createChannelMerger(2);
+                            delayL.connect(merger, 0, 0);
+                            delayR.connect(merger, 0, 1);
+                            delayL.connect(fbL);
+                            fbL.connect(delayR);
+                            delayR.connect(fbR);
+                            fbR.connect(delayL);
+                            const returnGain = actx.createGain();
+                            returnGain.gain.value = 0.16;
+                            merger.connect(returnGain);
+                            returnGain.connect(comp);
+                            reverbSend = actx.createGain();
+                            reverbSend.gain.value = 0.35;
+                            master.connect(reverbSend);
+                            reverbSend.connect(delayL);
+                            reverbSend.connect(delayR);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+
+                    function ready() {
+                        if (!enabled) return false;
+                        if (!init()) return false;
+                        if (actx.state === "suspended")
+                            actx.resume().catch(() => {});
+                        return true;
+                    }
+
+                    function tone(freq, dur, opts) {
+                        if (!ready()) return;
+                        opts = opts || {};
+                        const type = opts.type || "sine";
+                        const vol = opts.vol == null ? 0.32 : opts.vol;
+                        const delay = opts.delay || 0;
+                        const attack =
+                            opts.attack != null ? opts.attack : 0.008;
+                        const harmonics = opts.harmonics || [];
+                        const t0 = actx.currentTime + delay;
+                        const osc = actx.createOscillator();
+                        const g = actx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + attack);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        osc.connect(g);
+                        g.connect(master);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.05);
+                        harmonics.forEach((h) => {
+                            const hOsc = actx.createOscillator();
+                            const hGain = actx.createGain();
+                            hOsc.type = "sine";
+                            hOsc.frequency.setValueAtTime(freq * h.ratio, t0);
+                            hGain.gain.setValueAtTime(0, t0);
+                            hGain.gain.linearRampToValueAtTime(
+                                vol * h.gain,
+                                t0 + attack,
+                            );
+                            hGain.gain.exponentialRampToValueAtTime(
+                                0.0006,
+                                t0 + dur * (h.decay || 1),
+                            );
+                            hOsc.connect(hGain);
+                            hGain.connect(master);
+                            hOsc.start(t0);
+                            hOsc.stop(t0 + dur * (h.decay || 1) + 0.05);
+                        });
+                    }
+
+                    function noise(dur, vol, freq, Q) {
+                        if (!ready()) return;
+                        const t0 = actx.currentTime;
+                        const len = Math.max(
+                            1,
+                            Math.floor(actx.sampleRate * dur),
+                        );
+                        const buf = actx.createBuffer(1, len, actx.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++)
+                            data[i] = Math.random() * 2 - 1;
+                        const src = actx.createBufferSource();
+                        src.buffer = buf;
+                        const filter = actx.createBiquadFilter();
+                        filter.type = "bandpass";
+                        filter.frequency.value = freq;
+                        filter.Q.value = Q || 2;
+                        const g = actx.createGain();
+                        g.gain.setValueAtTime(0, t0);
+                        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+                        g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
+                        src.connect(filter);
+                        filter.connect(g);
+                        g.connect(master);
+                        src.start(t0);
+                        src.stop(t0 + dur + 0.01);
+                    }
+
+                    return {
+                        click: () => {
+                            tone(1200, 0.045, {
+                                type: "sine",
+                                vol: 0.22,
+                                attack: 0.001,
+                            });
+                            tone(2400, 0.03, {
+                                type: "sine",
+                                vol: 0.08,
+                                delay: 0.001,
+                            });
+                        },
+                        pop: () => {
+                            tone(523.25, 0.14, {
+                                type: "sine",
+                                vol: 0.24,
+                                harmonics: [{ ratio: 2, gain: 0.12 }],
+                            });
+                            tone(659.25, 0.14, {
+                                type: "sine",
+                                vol: 0.2,
+                                delay: 0.05,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(783.99, 0.2, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.1,
+                                harmonics: [{ ratio: 2, gain: 0.09 }],
+                            });
+                        },
+                        tick: () => {
+                            const now = performance.now();
+                            if (now - lastTick < 50) return;
+                            lastTick = now;
+                            noise(0.006, 0.06, 3200, 4);
+                            tone(1600, 0.018, { type: "sine", vol: 0.05 });
+                        },
+                        play: () => {
+                            tone(523.25, 0.2, {
+                                type: "sine",
+                                vol: 0.26,
+                                harmonics: [{ ratio: 3, gain: 0.08 }],
+                            });
+                            tone(659.25, 0.2, {
+                                type: "sine",
+                                vol: 0.22,
+                                delay: 0.06,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(783.99, 0.22, {
+                                type: "sine",
+                                vol: 0.2,
+                                delay: 0.12,
+                                harmonics: [{ ratio: 2, gain: 0.1 }],
+                            });
+                            tone(1046.5, 0.28, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.18,
+                                harmonics: [{ ratio: 2, gain: 0.12 }],
+                            });
+                        },
+                        pause: () => {
+                            tone(880, 0.1, { type: "sine", vol: 0.2 });
+                            tone(659.25, 0.14, {
+                                type: "sine",
+                                vol: 0.18,
+                                delay: 0.05,
+                            });
+                            tone(523.25, 0.18, {
+                                type: "sine",
+                                vol: 0.15,
+                                delay: 0.1,
+                            });
+                        },
+                        toggle: (on) => {
+                            if (on) {
+                                tone(880, 0.09, { type: "sine", vol: 0.18 });
+                                tone(1318.5, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            } else {
+                                tone(659.25, 0.09, { type: "sine", vol: 0.18 });
+                                tone(440, 0.11, {
+                                    type: "sine",
+                                    vol: 0.14,
+                                    delay: 0.035,
+                                });
+                            }
+                        },
+                        setEnabled: (v) => {
+                            enabled = !!v;
+                        },
+                        isEnabled: () => enabled,
+                    };
+                })();
+
+                const muteBtn = $("muteBtn");
+                function updateMuteIcon() {
+                    const on = Sound.isEnabled();
+                    muteBtn.classList.toggle("muted", !on);
+                    $("soundOn").style.display = on ? "block" : "none";
+                    $("soundOff").style.display = on ? "none" : "block";
+                    muteBtn.title = on ? "Mute sound" : "Enable sound";
+                }
+                muteBtn.addEventListener("click", () => {
+                    Sound.setEnabled(!Sound.isEnabled());
+                    updateMuteIcon();
+                    Sound.toggle(Sound.isEnabled());
+                });
+                updateMuteIcon();
+
+                /* ============================================================
+   FUNCTIONS
+============================================================ */
+                const FNS = {
+                    sin: {
+                        f: (t) => Math.sin(t),
+                        color: "#00d4ff",
+                        label: "sin",
+                        cls: "cy",
+                    },
+                    cos: {
+                        f: (t) => Math.cos(t),
+                        color: "#4ade80",
+                        label: "cos",
+                        cls: "gr",
+                    },
+                    tan: {
+                        f: (t) => Math.tan(t),
+                        color: "#f472b6",
+                        label: "tan",
+                        cls: "pk",
+                    },
+                    sec: {
+                        f: (t) => 1 / Math.cos(t),
+                        color: "#a78bfa",
+                        label: "sec",
+                        cls: "pu",
+                    },
+                    cosec: {
+                        f: (t) => 1 / Math.sin(t),
+                        color: "#fb923c",
+                        label: "cosec",
+                        cls: "or",
+                    },
+                    cot: {
+                        f: (t) => 1 / Math.tan(t),
+                        color: "#22d3ee",
+                        label: "cot",
+                        cls: "te",
+                    },
+                };
+
+                /* ============================================================
+   STATE
+============================================================ */
+                const state = {
+                    fn: "sin",
+                    a: 1,
+                    b: 1,
+                    x: 0,
+                    xMax: 4 * Math.PI,
+                    playing: false,
+                    _lastQ: null,
+                };
+                try {
+                    const s = JSON.parse(
+                        localStorage.getItem("tlm-trig-4") || "null",
+                    );
+                    if (s) {
+                        if (s.fn && FNS[s.fn]) state.fn = s.fn;
+                        if (typeof s.a === "number") state.a = s.a;
+                        if (typeof s.b === "number") state.b = s.b;
+                    }
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem(
+                            "tlm-trig-4",
+                            JSON.stringify({
+                                fn: state.fn,
+                                a: state.a,
+                                b: state.b,
+                            }),
+                        );
+                    } catch (e) {}
+                };
+
+                const fmt = (v, d = 2) => {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r).replace("-", "−");
+                };
+                const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+                function currentTheta() {
+                    return state.b * state.x;
+                }
+                function currentFnVal(theta) {
+                    const f = FNS[state.fn];
+                    return f ? f.f(theta) : 0;
+                }
+                function currentY() {
+                    return state.a * currentFnVal(currentTheta());
+                }
+                function currentDeg() {
+                    return (currentTheta() * 180) / Math.PI;
+                }
+                function normDeg() {
+                    let d = currentDeg() % 360;
+                    if (d < 0) d += 360;
+                    return d;
+                }
+
+                /* ============================================================
+   UNIT CIRCLE
+============================================================ */
+                let UCVW = 0,
+                    UCVH = 0,
+                    UCDPR = 1;
+                function resizeUC() {
+                    const r = ucCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    UCDPR = Math.min(window.devicePixelRatio || 1, 2);
+                    UCVW = r.width;
+                    UCVH = r.height;
+                    ucCv.width = Math.round(UCVW * UCDPR);
+                    ucCv.height = Math.round(UCVH * UCDPR);
+                    drawUC();
+                }
+                new ResizeObserver(resizeUC).observe(ucCv);
+
+                function roundRectPath(ctx, x, y, w, h, r) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.arcTo(x + w, y, x + w, y + h, r);
+                    ctx.arcTo(x + w, y + h, x, y + h, r);
+                    ctx.arcTo(x, y + h, x, y, r);
+                    ctx.arcTo(x, y, x + w, y, r);
+                    ctx.closePath();
+                }
+
+                function drawUC() {
+                    if (!UCVW || !UCVH) return;
+                    const ctx = ucCtx;
+                    ctx.setTransform(UCDPR, 0, 0, UCDPR, 0, 0);
+                    ctx.clearRect(0, 0, UCVW, UCVH);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, UCVW, UCVH);
+
+                    const cx = UCVW / 2,
+                        cy = UCVH / 2;
+                    const R = Math.min(UCVW, UCVH) * 0.34;
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.04)";
+                    ctx.lineWidth = 1;
+                    const step = R / 4;
+                    for (let gx = cx - R; gx <= cx + R; gx += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(gx, cy - R);
+                        ctx.lineTo(gx, cy + R);
+                        ctx.stroke();
+                    }
+                    for (let gy = cy - R; gy <= cy + R; gy += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx - R, gy);
+                        ctx.lineTo(cx + R, gy);
+                        ctx.stroke();
+                    }
+
+                    const showDegLabels = R > 90;
+                    ctx.save();
+                    for (let deg = 0; deg < 360; deg += 15) {
+                        const isMajor = deg % 45 === 0;
+                        const rad = (deg * Math.PI) / 180;
+                        const inner = R + 5;
+                        const outer = R + (isMajor ? 15 : 9);
+                        const x1 = cx + Math.cos(rad) * inner;
+                        const y1 = cy - Math.sin(rad) * inner;
+                        const x2 = cx + Math.cos(rad) * outer;
+                        const y2 = cy - Math.sin(rad) * outer;
+                        ctx.strokeStyle = isMajor
+                            ? "rgba(167,139,250,0.7)"
+                            : "rgba(167,139,250,0.32)";
+                        ctx.lineWidth = isMajor ? 1.6 : 1;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                        if (isMajor && showDegLabels) {
+                            const labelR = R + 26;
+                            const lx = cx + Math.cos(rad) * labelR;
+                            const ly = cy - Math.sin(rad) * labelR;
+                            ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                            ctx.fillStyle = "rgba(167,139,250,0.85)";
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = "middle";
+                            ctx.fillText(deg + "°", lx, ly);
+                        }
+                    }
+                    ctx.restore();
+
+                    const theta = currentTheta();
+                    const currDeg = normDeg();
+                    {
+                        const rad = (currDeg * Math.PI) / 180;
+                        const inner = R + 4;
+                        const outer = R + 18;
+                        const x1 = cx + Math.cos(rad) * inner;
+                        const y1 = cy - Math.sin(rad) * inner;
+                        const x2 = cx + Math.cos(rad) * outer;
+                        const y2 = cy - Math.sin(rad) * outer;
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(167,139,250,1)";
+                        ctx.lineWidth = 2.6;
+                        ctx.shadowColor = "rgba(167,139,250,0.8)";
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - R - 14, cy);
+                    ctx.lineTo(cx + R + 14, cy);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - R - 14);
+                    ctx.lineTo(cx, cy + R + 14);
+                    ctx.stroke();
+                    ctx.fillStyle = "rgba(255,255,255,0.35)";
+                    ctx.beginPath();
+                    ctx.moveTo(cx + R + 18, cy);
+                    ctx.lineTo(cx + R + 10, cy - 4);
+                    ctx.lineTo(cx + R + 10, cy + 4);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - R - 18);
+                    ctx.lineTo(cx - 4, cy - R - 10);
+                    ctx.lineTo(cx + 4, cy - R - 10);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.save();
+                    ctx.shadowColor = "rgba(0,212,255,0.55)";
+                    ctx.shadowBlur = 14;
+                    ctx.strokeStyle = "rgba(0,212,255,0.85)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const cosT = Math.cos(theta);
+                    const sinT = Math.sin(theta);
+                    const px = cx + cosT * R;
+                    const py = cy - sinT * R;
+
+                    const arcR = R * 0.22;
+                    if (Math.abs(theta) > 0.001) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(255,214,10,0.6)";
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, arcR, 0, -theta, theta > 0);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(244,114,182,0.7)";
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(74,222,128,0.7)";
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(cx, py);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,214,10,0.8)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(px, py);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    const sinW = ctx.measureText("sin").width + 12;
+                    ctx.fillStyle = "rgba(5,6,8,0.9)";
+                    ctx.strokeStyle = "#f472b6";
+                    ctx.lineWidth = 1.2;
+                    roundRectPath(ctx, px - sinW / 2, cy + 6, sinW, 16, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = "#f472b6";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("sin", px, cy + 15);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    const cosW = ctx.measureText("cos").width + 12;
+                    ctx.fillStyle = "rgba(5,6,8,0.9)";
+                    ctx.strokeStyle = "#4ade80";
+                    ctx.lineWidth = 1.2;
+                    roundRectPath(ctx, cx - 24 - cosW / 2, py - 8, cosW, 16, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = "#4ade80";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("cos", cx - 24, py + 1);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.fillStyle = "#00d4ff";
+                    ctx.shadowColor = "#00d4ff";
+                    ctx.shadowBlur = 18;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const coordText = `(${fmt(cosT, 2)}, ${fmt(sinT, 2)})`;
+                    ctx.save();
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    const coordW = ctx.measureText(coordText).width;
+                    const coordH = 18;
+                    let lx = px,
+                        ly = py;
+                    if (cosT >= 0) lx = px + 12;
+                    else lx = px - 12 - coordW;
+                    if (sinT >= 0) ly = py - 24;
+                    else ly = py + 6;
+                    ctx.fillStyle = "rgba(5,6,8,0.92)";
+                    ctx.strokeStyle = "rgba(0,212,255,0.6)";
+                    ctx.lineWidth = 1;
+                    roundRectPath(ctx, lx - 4, ly, coordW + 8, coordH, 5);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = "#00d4ff";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(coordText, lx, ly + coordH / 2);
+                    ctx.restore();
+
+                    const degText = fmt(currDeg, 1) + "°";
+                    const radText = fmt(theta, 3) + " rad";
+                    ctx.save();
+                    ctx.font = '800 20px "JetBrains Mono", monospace';
+                    const degW = ctx.measureText(degText).width;
+                    ctx.font = '500 10.5px "JetBrains Mono", monospace';
+                    const radW = ctx.measureText(radText).width;
+                    const boxW = Math.max(degW, radW) + 24;
+                    const boxH = 52;
+                    const boxX = 12,
+                        boxY = 12;
+                    ctx.fillStyle = "rgba(167,139,250,0.08)";
+                    ctx.strokeStyle = "rgba(167,139,250,0.4)";
+                    ctx.lineWidth = 1.2;
+                    roundRectPath(ctx, boxX, boxY, boxW, boxH, 10);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.font = '800 20px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "#a78bfa";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    ctx.fillText(degText, boxX + 12, boxY + 8);
+                    ctx.font = '500 10.5px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(0,212,255,0.75)";
+                    ctx.fillText(radText, boxX + 12, boxY + 34);
+                    ctx.restore();
+                }
+
+                /* ============================================================
+   WAVE
+============================================================ */
+                let WVVW = 0,
+                    WVVH = 0,
+                    WVDPR = 1;
+                const WAVE_Y_MIN = -5,
+                    WAVE_Y_MAX = 5;
+
+                function resizeWave() {
+                    const r = wvCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    WVDPR = Math.min(window.devicePixelRatio || 1, 2);
+                    WVVW = r.width;
+                    WVVH = r.height;
+                    wvCv.width = Math.round(WVVW * WVDPR);
+                    wvCv.height = Math.round(WVVH * WVDPR);
+                    drawWave();
+                }
+                new ResizeObserver(resizeWave).observe(wvCv);
+
+                function wvToScreen(x, y) {
+                    const pad = 44;
+                    const plotW = WVVW - pad - 24;
+                    const plotH = WVVH - 30 - 26;
+                    return {
+                        x: pad + (x / state.xMax) * plotW,
+                        y:
+                            30 +
+                            (1 - (y - WAVE_Y_MIN) / (WAVE_Y_MAX - WAVE_Y_MIN)) *
+                                plotH,
+                    };
+                }
+                function wvFromSx(sx) {
+                    const pad = 44;
+                    const plotW = WVVW - pad - 24;
+                    const x = ((sx - pad) / plotW) * state.xMax;
+                    return clamp(x, 0, state.xMax);
+                }
+
+                function drawWave() {
+                    if (!WVVW || !WVVH) return;
+                    const ctx = wvCtx;
+                    ctx.setTransform(WVDPR, 0, 0, WVDPR, 0, 0);
+                    ctx.clearRect(0, 0, WVVW, WVVH);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, WVVW, WVVH);
+
+                    const pad = 44;
+                    const plotW = WVVW - pad - 24;
+                    const plotH = WVVH - 30 - 26;
+                    const plotTop = 30;
+                    const plotBot = WVVH - 26;
+                    const f = FNS[state.fn];
+                    const color = f.color;
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    const piCount = Math.ceil(state.xMax / Math.PI);
+                    for (let i = 0; i <= piCount; i++) {
+                        const xx = i * Math.PI;
+                        if (xx > state.xMax + 1e-9) break;
+                        const p = wvToScreen(xx, 0);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, plotTop);
+                        ctx.lineTo(p.x, plotBot);
+                        ctx.stroke();
+                    }
+                    for (let y = WAVE_Y_MIN; y <= WAVE_Y_MAX; y += 1) {
+                        const p = wvToScreen(0, y);
+                        ctx.beginPath();
+                        ctx.moveTo(pad, p.y);
+                        ctx.lineTo(pad + plotW, p.y);
+                        ctx.stroke();
+                    }
+
+                    const zeroP = wvToScreen(0, 0);
+                    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(pad, zeroP.y);
+                    ctx.lineTo(pad + plotW, zeroP.y);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(pad, plotTop);
+                    ctx.lineTo(pad, plotBot);
+                    ctx.stroke();
+
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.32)";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    for (let i = 0; i <= piCount; i++) {
+                        const xx = i * Math.PI;
+                        if (xx > state.xMax + 1e-9) break;
+                        const p = wvToScreen(xx, 0);
+                        let label = i === 0 ? "0" : i === 1 ? "π" : i + "π";
+                        ctx.fillText(label, p.x, plotBot + 4);
+                    }
+
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    for (let y = WAVE_Y_MIN + 1; y <= WAVE_Y_MAX - 1; y += 1) {
+                        if (Math.abs(y) < 1e-9) continue;
+                        const p = wvToScreen(0, y);
+                        ctx.fillText(String(y).replace("-", "−"), pad - 4, p.y);
+                    }
+
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.4;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    let started = false,
+                        prevPy = null;
+                    const N = Math.min(1000, plotW * 2);
+                    for (let i = 0; i <= N; i++) {
+                        const x = (i / N) * state.xMax;
+                        const theta = state.b * x;
+                        let y = state.a * currentFnVal(theta);
+                        if (
+                            !isFinite(y) ||
+                            y < WAVE_Y_MIN - 1 ||
+                            y > WAVE_Y_MAX + 1
+                        ) {
+                            started = false;
+                            prevPy = null;
+                            continue;
+                        }
+                        const p = wvToScreen(x, y);
+                        if (prevPy !== null && Math.abs(p.y - prevPy) > 80)
+                            started = false;
+                        if (!started) {
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else ctx.lineTo(p.x, p.y);
+                        prevPy = p.y;
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const curP = wvToScreen(state.x, 0);
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(0,212,255,0.35)";
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(curP.x, plotTop);
+                    ctx.lineTo(curP.x, plotBot);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const cyv = currentY();
+                    if (
+                        isFinite(cyv) &&
+                        cyv >= WAVE_Y_MIN - 1 &&
+                        cyv <= WAVE_Y_MAX + 1
+                    ) {
+                        const cp = wvToScreen(state.x, cyv);
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(0,212,255,0.4)";
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([3, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(pad, cp.y);
+                        ctx.lineTo(cp.x, cp.y);
+                        ctx.stroke();
+                        ctx.restore();
+                        ctx.save();
+                        ctx.fillStyle = "#00d4ff";
+                        ctx.shadowColor = "#00d4ff";
+                        ctx.shadowBlur = 16;
+                        ctx.beginPath();
+                        ctx.arc(cp.x, cp.y, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = "#000";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    const eq = `y = ${fmt(state.a, 2)}·${state.fn}(${fmt(state.b, 2)}x)`;
+                    ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeText(eq, 12, 8);
+                    ctx.fillStyle = color;
+                    ctx.fillText(eq, 12, 8);
+                }
+
+                /* ============================================================
+   ASTC
+============================================================ */
+                const ASTC_SIGNS = {
+                    sin: [1, 1, -1, -1],
+                    cos: [1, -1, -1, 1],
+                    tan: [1, -1, 1, -1],
+                    sec: [1, -1, -1, 1],
+                    cosec: [1, 1, -1, -1],
+                    cot: [1, -1, 1, -1],
+                };
+                const ASTC_QDESC = [
+                    "All positive",
+                    "Sine positive",
+                    "Tangent positive",
+                    "Cosine positive",
+                ];
+                const ASTC_QLABEL = ["I", "II", "III", "IV"];
+
+                function drawASTC() {
+                    const deg = normDeg();
+                    const q = Math.floor(deg / 90) + 1;
+
+                    const rad = (deg * Math.PI) / 180;
+                    const cx = 150,
+                        cy = 150,
+                        r = 120;
+                    const px = cx + Math.cos(rad) * r;
+                    const py = cy - Math.sin(rad) * r;
+                    const line = document.getElementById("astcAngleLine");
+                    const dot = document.getElementById("astcDot");
+                    if (line) {
+                        line.setAttribute("x2", px.toFixed(2));
+                        line.setAttribute("y2", py.toFixed(2));
+                    }
+                    if (dot) {
+                        dot.setAttribute("cx", px.toFixed(2));
+                        dot.setAttribute("cy", py.toFixed(2));
+                    }
+
+                    if (state._lastQ === q) return;
+                    state._lastQ = q;
+
+                    for (let i = 1; i <= 4; i++) {
+                        const path = document.getElementById("astcQ" + i);
+                        if (!path) continue;
+                        if (i === q) {
+                            path.setAttribute("fill", "rgba(255,214,10,0.16)");
+                            path.setAttribute(
+                                "stroke",
+                                "rgba(255,214,10,0.85)",
+                            );
+                            path.setAttribute("stroke-width", "2.2");
+                        } else {
+                            path.setAttribute("fill", "rgba(255,255,255,0.02)");
+                            path.setAttribute(
+                                "stroke",
+                                "rgba(255,255,255,0.08)",
+                            );
+                            path.setAttribute("stroke-width", "1");
+                        }
+                    }
+
+                    const letters = document.querySelectorAll(
+                        "#astcSvg .astc-letter",
+                    );
+                    letters.forEach((el, i) => {
+                        if (i === q - 1) el.setAttribute("fill", "#ffd60a");
+                        else el.setAttribute("fill", "rgba(167,139,250,0.6)");
+                    });
+
+                    const qNumEl = document.getElementById("astcQNum");
+                    const qDescEl = document.getElementById("astcQDesc");
+                    if (qNumEl) qNumEl.textContent = ASTC_QLABEL[q - 1];
+                    if (qDescEl) qDescEl.textContent = ASTC_QDESC[q - 1];
+
+                    const list = document.getElementById("astcList");
+                    if (list) {
+                        list.innerHTML = Object.keys(ASTC_SIGNS)
+                            .map((fn) => {
+                                const s = ASTC_SIGNS[fn][q - 1];
+                                const cls = s > 0 ? "pos" : "neg";
+                                const sym = s > 0 ? "+" : "−";
+                                return `<div class="astc-item ${cls}">
+        <span class="astc-fn">${fn}</span>
+        <b class="astc-sign">${sym}</b>
+      </div>`;
+                            })
+                            .join("");
+                    }
+                }
+
+                /* ============================================================
+   READOUTS
+============================================================ */
+                function updateReadouts() {
+                    const theta = currentTheta();
+                    const s = Math.sin(theta);
+                    const c = Math.cos(theta);
+                    const fnVal = currentFnVal(theta);
+                    const y = state.a * fnVal;
+                    const deg = currentDeg();
+
+                    $("vTheta").textContent = fmt(theta, 3);
+                    $("vDeg").textContent = fmt(deg, 1) + "°";
+                    $("vSin").textContent = fmt(s, 4);
+                    $("vCos").textContent = fmt(c, 4);
+
+                    const f = FNS[state.fn];
+                    $("rowFn").querySelector("span").textContent =
+                        "fn(θ) = " + f.label + "(θ)";
+                    const fnEl = $("vFn");
+                    const fnRow = fnEl.parentElement;
+                    fnRow.className = "live-row " + f.cls;
+
+                    if (!isFinite(fnVal) || Math.abs(fnVal) > 1e6) {
+                        fnEl.textContent = "undefined";
+                        fnRow.classList.add("tan-undef");
+                    } else {
+                        fnEl.textContent = fmt(fnVal, 4);
+                    }
+
+                    const yEl = $("vY");
+                    if (!isFinite(y) || Math.abs(y) > 1e6)
+                        yEl.textContent = "undefined";
+                    else yEl.textContent = fmt(y, 4);
+
+                    $("vId").textContent = fmt(s * s + c * c, 4);
+                    $("vX").textContent = fmt(state.x, 2);
+                    if (document.activeElement !== $("slX"))
+                        $("slX").value = state.x;
+
+                    drawASTC();
+                }
+
+                function updateParamLabels() {
+                    $("vA").textContent = fmt(state.a, 2);
+                    $("vB").textContent = fmt(state.b, 2);
+                    $("hintB").textContent =
+                        `Period = 2π/b ≈ ${fmt((2 * Math.PI) / state.b, 2)}`;
+                }
+
+                function updatePlayBtn() {
+                    const btn = $("playBtn");
+                    if (state.playing) {
+                        btn.classList.add("playing");
+                        $("playText").textContent = "Pause";
+                        $("playIcon").innerHTML =
+                            '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+                    } else {
+                        btn.classList.remove("playing");
+                        $("playText").textContent = "Play";
+                        $("playIcon").innerHTML = '<path d="M8 5v14l11-7z"/>';
+                    }
+                }
+
+                /* ============================================================
+   EVENTS
+============================================================ */
+                $("slA").addEventListener("input", (e) => {
+                    state.a = +e.target.value;
+                    updateParamLabels();
+                    drawWave();
+                    updateReadouts();
+                    save();
+                    Sound.tick();
+                });
+                $("slB").addEventListener("input", (e) => {
+                    state.b = +e.target.value;
+                    updateParamLabels();
+                    drawUC();
+                    drawWave();
+                    updateReadouts();
+                    save();
+                    Sound.tick();
+                });
+                $("slX").addEventListener("input", (e) => {
+                    state.x = +e.target.value;
+                    if (state.playing) {
+                        state.playing = false;
+                        updatePlayBtn();
+                    }
+                    drawUC();
+                    drawWave();
+                    updateReadouts();
+                    save();
+                    Sound.tick();
+                });
+                $("playBtn").addEventListener("click", () => {
+                    state.playing = !state.playing;
+                    updatePlayBtn();
+                    if (state.playing) Sound.play();
+                    else Sound.pause();
+                });
+
+                document.querySelectorAll("#fnGrid button").forEach((b) => {
+                    b.addEventListener("click", () => {
+                        state.fn = b.dataset.fn;
+                        document
+                            .querySelectorAll("#fnGrid button")
+                            .forEach((x) =>
+                                x.classList.toggle("active", x === b),
+                            );
+                        drawUC();
+                        drawWave();
+                        updateReadouts();
+                        save();
+                        Sound.pop();
+                    });
+                });
+
+                let dragging = false;
+                wvCv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    dragging = true;
+                    if (state.playing) {
+                        state.playing = false;
+                        updatePlayBtn();
+                    }
+                    const r = wvCv.getBoundingClientRect();
+                    state.x = wvFromSx(e.clientX - r.left);
+                    drawUC();
+                    drawWave();
+                    updateReadouts();
+                    try {
+                        wvCv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                    Sound.tick();
+                });
+                wvCv.addEventListener("pointermove", (e) => {
+                    if (!dragging) return;
+                    e.preventDefault();
+                    const r = wvCv.getBoundingClientRect();
+                    state.x = wvFromSx(e.clientX - r.left);
+                    drawUC();
+                    drawWave();
+                    updateReadouts();
+                });
+                wvCv.addEventListener("pointerup", (e) => {
+                    dragging = false;
+                    try {
+                        wvCv.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+                wvCv.addEventListener("pointercancel", () => {
+                    dragging = false;
+                });
+
+                $("fsBtn").addEventListener("click", () => {
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    Sound.click();
+                });
+                addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+                        document.activeElement?.tagName,
+                    );
+                    if (e.key === "/" && !typing) {
+                        e.preventDefault();
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                        else
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        Sound.click();
+                    }
+                    if (e.key === "Escape" && document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    if (e.key === " " && !typing) {
+                        e.preventDefault();
+                        $("playBtn").click();
+                    }
+                });
+
+                let lastT = performance.now();
+                function loop(now) {
+                    const dt = Math.min((now - lastT) / 1000, 0.05);
+                    lastT = now;
+                    if (state.playing) {
+                        state.x += dt * 1.5;
+                        if (state.x > state.xMax) state.x = 0;
+                        drawUC();
+                        drawWave();
+                        updateReadouts();
+                    }
+                    requestAnimationFrame(loop);
+                }
+
+                document.querySelectorAll("#fnGrid button").forEach((b) => {
+                    b.classList.toggle("active", b.dataset.fn === state.fn);
+                });
+                $("slA").value = state.a;
+                $("slB").value = state.b;
+                $("slX").max = String(state.xMax);
+                $("slX").value = state.x;
+                updateParamLabels();
+                updateReadouts();
+                updatePlayBtn();
+                resizeUC();
+                resizeWave();
+                requestAnimationFrame(loop);
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#000000" />
+        <meta
+            name="description"
+            content="TOOLMENT Laboratory — Browse and launch interactive 2D and 3D mathematics tools for NCERT & CBSE Classes 11 and 12."
+        />
+        <title>TOOLMENT — Mathematical Laboratory</title>
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'><path d='M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260' fill='%23ffd60a'/></svg>"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Jersey+10&family=Nova+Mono&family=Sora:wght@500;600;700&family=Underdog&family=Unica+One&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="./main.css" />
+    </head>
+    <body>
+        <div class="film-grain" aria-hidden="true"></div>
+        <div class="progress" id="scrollProgress"></div>
+
+        <header class="topbar">
+            <div class="wrap topbar-inner">
+                <a class="brand" href="index.html" aria-label="TOOLMENT home">
+                    <div class="brand-mark">
+                        <svg viewBox="0 0 500 500" aria-hidden="true">
+                            <path
+                                d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                            />
+                        </svg>
+                    </div>
+                    <span class="brand-word">TOOL<span>MENT</span></span>
+                </a>
+
+                <nav class="nav-links" aria-label="Laboratory navigation">
+                    <a href="index.html">Home</a>
+                    <a href="#toolsHub">All Tools</a>
+                    <button type="button" id="navFavs">Favorites</button>
+                </nav>
+
+                <div class="nav-actions">
+                    <a class="btn" href="index.html" aria-label="Back to home">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 12H5M11 18l-6-6 6-6" />
+                        </svg>
+                        <span class="t">Home</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <section class="hero" id="top">
+            <div class="fluted-bg" aria-hidden="true">
+                <div class="fluted-light" id="flutedLight"></div>
+                <div class="fluted-slats"></div>
+            </div>
+
+            <div class="wrap hero-inner">
+                <div>
+                    <span class="eyebrow">Mathematical Laboratory</span>
+                    <h1 class="hero-title">
+                        Master the <em class="c-blue">Formulas.</em><br />
+                        Visualize the <em class="c-yellow">Math.</em>
+                    </h1>
+                    <p class="hero-mantra" id="heroMantra">
+                        CREATE TO UNDERSTAND.
+                    </p>
+                    <div class="hero-stats">
+                        <span class="stat-pill"><b id="count">0</b> Labs</span>
+                        <span class="stat-pill"
+                            ><b id="catn">0</b> Domains</span
+                        >
+                        <span class="stat-pill">NCERT &amp; CBSE 11–12</span>
+                    </div>
+                </div>
+
+                <div class="tm2d-wrap" aria-hidden="true">
+                    <div class="tm2d-badge">
+                        <span class="tm2d-ring"></span>
+                        <svg class="tm2d-svg" viewBox="0 0 500 500">
+                            <path
+                                d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                            />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="hub" id="toolsHub">
+            <div class="hub-controls">
+                <div class="wrap">
+                    <div class="search-row">
+                        <label class="search" id="sb">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M20 20l-4-4" />
+                            </svg>
+                            <input
+                                id="q"
+                                placeholder="Search tools, topics or formulas"
+                                autocomplete="off"
+                                spellcheck="false"
+                                aria-label="Search math tools"
+                            />
+                            <span class="search-hint-keys">
+                                <kbd class="kbd-slash">/</kbd>
+                                <kbd class="kbd-enter">Enter ↵</kbd>
+                            </span>
+                            <button
+                                type="button"
+                                class="clr"
+                                id="clr"
+                                aria-label="Clear search"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 5l14 14M19 5L5 19" />
+                                </svg>
+                            </button>
+                        </label>
+                        <span class="result-count" id="resultText"></span>
+                    </div>
+
+                    <div
+                        class="chips"
+                        id="chips"
+                        role="tablist"
+                        aria-label="Filter by topic"
+                    ></div>
+                </div>
+            </div>
+
+            <div class="wrap">
+                <div class="cards" id="cards"></div>
+                <div class="empty" id="empty"></div>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="wrap">
+                <div class="footer-grid">
+                    <div class="footer-about">
+                        <a class="brand" href="index.html">
+                            <div class="brand-mark">
+                                <svg viewBox="0 0 500 500" aria-hidden="true">
+                                    <path
+                                        d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                                    />
+                                </svg>
+                            </div>
+                            <span class="brand-word"
+                                >TOOL<span>MENT</span></span
+                            >
+                        </a>
+                        <p class="footer-tagline">
+                            Master the Formulas. Visualize the Math.
+                        </p>
+                        <p class="footer-desc">
+                            An interactive mathematics laboratory for NCERT
+                            &amp; CBSE Classes 11 and 12, built with plain HTML,
+                            CSS, JavaScript, SVG, and Canvas with zero external
+                            dependencies.
+                        </p>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Popular Tools</h4>
+                        <div
+                            id="ftTools"
+                            style="
+                                display: flex;
+                                flex-direction: column;
+                                gap: 10px;
+                            "
+                        ></div>
+                    </div>
+
+                    <div class="footer-col">
+                        <h4>Credits</h4>
+                        <p class="footer-desc">
+                            Designed &amp; developed by
+                            <strong>Vinay Kuntal</strong>.
+                        </p>
+                        <p class="footer-desc">
+                            Under the guidance of
+                            <strong>Mrs. Kumudini K. Pathak</strong>,
+                            Mathematics Teacher.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="footer-bar">
+                    <span class="footer-copy">
+                        &copy; <span id="yr"></span> <strong>TOOLMENT</strong> ·
+                        Created by <strong>Vinay Kuntal</strong>
+                    </span>
+                    <div class="footer-utils">
+                        <span class="shortcut-pill">Search <kbd>/</kbd></span>
+                        <span class="shortcut-pill"
+                            >Fullscreen <kbd>F</kbd></span
+                        >
+                        <div class="footer-btn-group">
+                            <button
+                                type="button"
+                                class="footer-text-btn"
+                                id="fsBtn"
+                                title="Toggle full screen (F)"
+                            >
+                                <span id="fsLabel">Fullscreen</span>
+                            </button>
+                            <span class="footer-dot" aria-hidden="true">·</span>
+                            <button
+                                type="button"
+                                class="footer-text-btn"
+                                id="up"
+                                aria-label="Back to top"
+                            >
+                                Top ↑
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <script src="./tools-data.js"></script>
+        <script src="./main.js"></script>
+    </body>
+</html>

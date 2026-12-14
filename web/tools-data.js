@@ -1,6 +1,4 @@
-/* -------------------------------------------------------------
-   SVG ICONS
-------------------------------------------------------------- */
+/* --- SVG ICONS --- */
 const I = {
     matrix: '<path d="M6 4v16M18 4v16"/><path d="M9.5 9h2.5M13.5 9h1M9.5 15h2.5M13.5 15h1"/>',
     triangle:
@@ -42,9 +40,7 @@ const I = {
         '<path d="M3 3v18h18" stroke-opacity=".5"/><path d="M5 19l5-11M5 19l11-3M5 19L16 8"/><path d="M10 8l6 0M16 16V8" stroke-dasharray="2 2" stroke-opacity=".6"/><circle cx="16" cy="8" r="1.5" fill="currentColor"/>',
 };
 
-/* -------------------------------------------------------------
-   TOOLS
-------------------------------------------------------------- */
+/* --- TOOLS --- */
 const TOOLS = {
     triangle: {
         name: "Triangle Visualizer & 3D",
@@ -258,7 +254,7 @@ const TOOLS = {
     },
     graphs: {
         name: "Common Graphs Explorer",
-        file: "html-files/Graphs.html",
+        file: "html-files/graphs.html",
         img: "images/graphs.png",
         by: "Vinay Kuntal",
         cat: "Algebra",

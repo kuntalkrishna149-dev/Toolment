@@ -1,0 +1,2226 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Trigonometry Explorer</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #000000;
+                --panel: #0a0a0c;
+                --panel-2: #111114;
+                --panel-3: #17171b;
+                --line: rgba(255, 255, 255, 0.08);
+                --line-strong: rgba(255, 255, 255, 0.16);
+                --tx: #f5f5f7;
+                --mu: #8e8e98;
+                --dim: #555560;
+                --y: #ffd60a;
+                --y-soft: rgba(255, 214, 10, 0.12);
+                --eb: #58c4dd;
+                --pu: #a78bfa;
+                --rd: #ff6b6b;
+                --pk: #f472b6;
+                --gr: #34d399;
+                --or: #fb923c;
+                --te: #22d3ee;
+                --ease: cubic-bezier(0.22, 1, 0.36, 1);
+                --t-fast: 0.18s;
+                --t-med: 0.28s;
+                --radius: 16px;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                -webkit-tap-highlight-color: transparent;
+            }
+            html,
+            body {
+                background: var(--bg);
+                color: var(--tx);
+                font:
+                    14px/1.45 "Inter",
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            button,
+            input {
+                font-family: inherit;
+                color: inherit;
+            }
+            svg {
+                display: block;
+            }
+            svg.i {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.85;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+
+            /* Shell (keeps original wide layout) */
+            .shell {
+                max-width: 1680px;
+                width: 100%;
+                margin: 0 auto;
+                padding: calc(16px + env(safe-area-inset-top, 0px))
+                    clamp(14px, 2.2vw, 32px)
+                    calc(28px + env(safe-area-inset-bottom, 0px));
+            }
+
+            /* Header */
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 18px;
+                padding-bottom: 14px;
+                border-bottom: 1px solid var(--line);
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                user-select: none;
+            }
+            .logo {
+                width: 32px;
+                height: 32px;
+                fill: var(--y);
+                flex: none;
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.22em;
+                font-size: 13.5px;
+                font-weight: 800;
+                color: var(--y);
+                line-height: 1.1;
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11px;
+                display: block;
+                margin-top: 2px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            /* Segmented Unit Toggle (RAD / DEG) */
+            .seg {
+                display: inline-flex;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 3px;
+                gap: 2px;
+            }
+            .seg button {
+                height: 28px;
+                padding: 0 12px;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                cursor: pointer;
+                transition:
+                    background var(--t-med) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .seg button:hover {
+                color: var(--tx);
+            }
+            .seg button.active {
+                background: var(--y);
+                color: #000000;
+            }
+            .seg button:active {
+                transform: scale(0.96);
+            }
+
+            .pill-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                height: 34px;
+                padding: 0 13px;
+                border-radius: 10px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                color: var(--mu);
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .pill-btn:hover {
+                color: var(--tx);
+                border-color: var(--line-strong);
+                background: var(--panel-2);
+            }
+            .pill-btn:active {
+                transform: scale(0.97);
+            }
+            .pill-btn.active {
+                background: var(--y);
+                color: #000000;
+                border-color: var(--y);
+            }
+
+            /* Visualization Row (kept 2fr : 3fr layout) */
+            .viz-row {
+                display: grid;
+                grid-template-columns: 2fr 3fr;
+                gap: 16px;
+                margin-bottom: 16px;
+            }
+            .uc-wrap,
+            .wave-wrap {
+                height: clamp(330px, 50vh, 520px);
+                position: relative;
+                border-radius: var(--radius);
+                overflow: hidden;
+                background: #000000;
+                border: 1px solid var(--line);
+                transition: border-color var(--t-med) var(--ease);
+            }
+            .uc-wrap:hover,
+            .wave-wrap:hover {
+                border-color: var(--line-strong);
+            }
+            .uc-wrap canvas,
+            .wave-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                cursor: crosshair;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            .uc-wrap canvas:active,
+            .wave-wrap canvas:active {
+                cursor: grabbing;
+            }
+
+            /* Controls Row (kept 1.3fr : 1fr layout) */
+            .controls {
+                display: grid;
+                grid-template-columns: 1.3fr 1fr;
+                gap: 16px;
+                margin-bottom: 16px;
+            }
+
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                padding: 18px;
+                transition: border-color var(--t-med) var(--ease);
+            }
+            .card-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .card h2 {
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0;
+            }
+            .card-tag {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--dim);
+            }
+
+            /* Function Selector Grid */
+            .fn-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                margin-bottom: 18px;
+            }
+            .fn-grid button {
+                height: 40px;
+                padding: 0 8px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .fn-grid button:hover {
+                color: var(--tx);
+                border-color: var(--line-strong);
+                background: var(--panel-2);
+            }
+            .fn-grid button.active {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000000;
+                font-weight: 800;
+            }
+            .fn-grid button:active {
+                transform: scale(0.97);
+            }
+
+            /* Precision Range Sliders */
+            .sl {
+                margin-bottom: 16px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 8px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+            }
+            .sl .hint {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--dim);
+                margin-top: 6px;
+                font-variant-numeric: tabular-nums;
+            }
+            input[type="range"] {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 100%;
+                height: 4px;
+                border-radius: 999px;
+                background: var(--panel-3);
+                outline: none;
+                cursor: pointer;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: var(--y);
+                border: 2px solid #000000;
+                cursor: pointer;
+                transition: transform var(--t-fast) var(--ease);
+            }
+            input[type="range"]::-webkit-slider-thumb:hover {
+                transform: scale(1.16);
+            }
+            input[type="range"]::-moz-range-thumb {
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: var(--y);
+                border: 2px solid #000000;
+                cursor: pointer;
+            }
+
+            /* Playback Row (Play/Pause + Speed) */
+            .play-row {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 8px;
+                margin-top: 10px;
+            }
+            .play-btn {
+                height: 40px;
+                padding: 0 14px;
+                background: var(--y);
+                border: 1px solid var(--y);
+                border-radius: 11px;
+                color: #000000;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .play-btn:hover {
+                opacity: 0.92;
+            }
+            .play-btn:active {
+                transform: scale(0.98);
+            }
+            .play-btn.playing {
+                background: var(--y-soft);
+                color: var(--y);
+                border-color: rgba(255, 214, 10, 0.45);
+            }
+            .play-btn svg {
+                width: 14px;
+                height: 14px;
+                fill: currentColor;
+            }
+            .speed-seg {
+                display: inline-flex;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 11px;
+                padding: 3px;
+                gap: 2px;
+                align-items: center;
+            }
+            .speed-seg button {
+                height: 32px;
+                padding: 0 9px;
+                border: 0;
+                border-radius: 8px;
+                background: transparent;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                font-weight: 700;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease);
+            }
+            .speed-seg button:hover {
+                color: var(--tx);
+            }
+            .speed-seg button.active {
+                background: var(--panel-3);
+                color: var(--y);
+            }
+
+            /* Live Value Rows */
+            .live-grid {
+                display: grid;
+                gap: 6px;
+                margin-top: 14px;
+            }
+            .live-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 8px 12px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                gap: 8px;
+                transition:
+                    border-color var(--t-med) var(--ease),
+                    background var(--t-med) var(--ease);
+            }
+            .live-row span {
+                color: var(--mu);
+                font-weight: 500;
+            }
+            .live-row b {
+                color: var(--y);
+                font-weight: 700;
+                font-size: 13px;
+                font-variant-numeric: tabular-nums;
+            }
+            .live-row.cy b {
+                color: var(--eb);
+            }
+            .live-row.gr b {
+                color: var(--gr);
+            }
+            .live-row.pk b {
+                color: var(--pk);
+            }
+            .live-row.pu b {
+                color: var(--pu);
+            }
+            .live-row.or b {
+                color: var(--or);
+            }
+            .live-row.te b {
+                color: var(--te);
+            }
+            .live-row.tan-undef b {
+                color: var(--rd);
+                font-style: italic;
+                font-weight: 600;
+            }
+            .live-row.primary-unit {
+                border-color: rgba(255, 214, 10, 0.28);
+                background: rgba(255, 214, 10, 0.04);
+            }
+            .live-row.id {
+                border-color: rgba(52, 211, 153, 0.22);
+                background: rgba(52, 211, 153, 0.03);
+            }
+            .live-row.id b {
+                color: var(--gr);
+            }
+
+            /* ASTC Section (kept original layout) */
+            .astc-card {
+                margin-bottom: 0;
+            }
+            .astc-layout {
+                display: grid;
+                grid-template-columns: 300px 1fr;
+                gap: 24px;
+                align-items: center;
+            }
+            .astc-wheel-wrap {
+                position: relative;
+                width: 100%;
+            }
+            #astcSvg {
+                width: 100%;
+                height: auto;
+                display: block;
+                border-radius: 12px;
+            }
+            #astcSvg .astc-letter {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 25px;
+                font-weight: 800;
+                fill: rgba(255, 255, 255, 0.35);
+                text-anchor: middle;
+                dominant-baseline: middle;
+                user-select: none;
+                transition: fill var(--t-med) var(--ease);
+            }
+            #astcSvg .astc-q-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10px;
+                fill: var(--dim);
+                text-anchor: middle;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+            }
+            #astcSvg .astc-axis-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 9.5px;
+                fill: var(--mu);
+                font-weight: 600;
+            }
+            #astcSvg path {
+                transition:
+                    fill var(--t-med) var(--ease),
+                    stroke var(--t-med) var(--ease),
+                    stroke-width var(--t-med) var(--ease);
+            }
+
+            .astc-info {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                min-width: 0;
+            }
+            .astc-headline {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                padding: 14px 16px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+            }
+            .astc-q {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+                font-weight: 600;
+                display: flex;
+                align-items: baseline;
+                gap: 7px;
+            }
+            .astc-q b {
+                font-size: 20px;
+                color: var(--y);
+                font-weight: 800;
+            }
+            .astc-qdesc {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                color: var(--tx);
+                font-weight: 700;
+            }
+            .astc-list {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .astc-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 11px 14px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                transition:
+                    border-color var(--t-med) var(--ease),
+                    background var(--t-med) var(--ease);
+            }
+            .astc-item.pos {
+                border-color: rgba(52, 211, 153, 0.28);
+                background: rgba(52, 211, 153, 0.045);
+            }
+            .astc-item.neg {
+                border-color: rgba(255, 107, 107, 0.28);
+                background: rgba(255, 107, 107, 0.045);
+            }
+            .astc-fn {
+                color: var(--mu);
+                font-weight: 500;
+                font-size: 12px;
+            }
+            .astc-sign {
+                font-size: 16px;
+                font-weight: 800;
+                line-height: 1;
+            }
+            .astc-item.pos .astc-sign {
+                color: var(--gr);
+            }
+            .astc-item.neg .astc-sign {
+                color: var(--rd);
+            }
+
+            /* Focus Fullscreen Mode (Zero Bleed-Through) */
+            .fs-bar {
+                display: none;
+            }
+            body.stage-locked {
+                overflow: hidden !important;
+                background: #000000 !important;
+            }
+            body.stage-locked header,
+            body.stage-locked .controls,
+            body.stage-locked .astc-card {
+                display: none !important;
+            }
+            body.stage-locked .shell {
+                padding: 0 !important;
+                max-width: none !important;
+            }
+            body.stage-locked .viz-row {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 9999 !important;
+                margin: 0 !important;
+                padding: calc(64px + env(safe-area-inset-top, 0px)) 16px
+                    calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+                gap: 14px !important;
+                background: #000000 !important;
+                height: 100dvh !important;
+            }
+            body.stage-locked .uc-wrap,
+            body.stage-locked .wave-wrap {
+                height: 100% !important;
+            }
+            body.stage-locked .fs-bar {
+                display: flex;
+                position: fixed;
+                top: calc(12px + env(safe-area-inset-top, 0px));
+                left: 16px;
+                right: 16px;
+                z-index: 10002;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .fs-pill-group {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                padding: 6px 12px;
+                border-radius: 10px;
+                background: rgba(10, 10, 12, 0.9);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(10px);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            @media (max-width: 900px) {
+                .viz-row {
+                    grid-template-columns: 1fr;
+                    gap: 12px;
+                }
+                .uc-wrap,
+                .wave-wrap {
+                    height: 330px;
+                }
+                body.stage-locked .viz-row {
+                    grid-template-columns: 1fr;
+                    grid-template-rows: 1fr 1fr;
+                }
+                .controls {
+                    grid-template-columns: 1fr;
+                }
+            }
+            @media (max-width: 760px) {
+                .astc-layout {
+                    grid-template-columns: 1fr;
+                    gap: 18px;
+                }
+                .astc-wheel-wrap {
+                    max-width: 280px;
+                    margin: 0 auto;
+                }
+            }
+            @media (max-width: 500px) {
+                .fn-grid,
+                .astc-list {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <b>TOOLMENT</b>
+                        <small>Trigonometry Explorer</small>
+                    </div>
+                </div>
+                <div class="hdr-right">
+                    <div
+                        class="seg"
+                        id="unitSeg"
+                        role="group"
+                        aria-label="Angle unit"
+                    >
+                        <button type="button" data-unit="rad" class="active">
+                            RAD
+                        </button>
+                        <button type="button" data-unit="deg">DEG</button>
+                    </div>
+                    <button
+                        class="pill-btn"
+                        id="focusBtn"
+                        type="button"
+                        title="Focus graphs (/)"
+                    >
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        <span>Focus</span>
+                    </button>
+                    <button
+                        class="pill-btn"
+                        id="fsBtn"
+                        type="button"
+                        title="Full Webpage Fullscreen (/)"
+                    >
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path
+                                d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                            />
+                        </svg>
+                        <span>Full Page</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Focus Fullscreen Floating Bar -->
+            <div class="fs-bar" id="fsBar">
+                <div class="fs-pill-group">
+                    <span id="fsEq" style="color: var(--eb); font-weight: 700"
+                        >y = 1.00·sin(1.00x)</span
+                    >
+                    <span style="color: var(--dim)">|</span>
+                    <span id="fsAngle" style="color: var(--y); font-weight: 700"
+                        >0.00 rad</span
+                    >
+                </div>
+                <div class="hdr-right">
+                    <div
+                        class="seg"
+                        id="fsUnitSeg"
+                        role="group"
+                        aria-label="Angle unit"
+                    >
+                        <button type="button" data-unit="rad" class="active">
+                            RAD
+                        </button>
+                        <button type="button" data-unit="deg">DEG</button>
+                    </div>
+                    <button class="pill-btn" id="fsPlayBtn" type="button">
+                        Play
+                    </button>
+                    <button class="pill-btn" id="fsExitBtn" type="button">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                        <span>Exit</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="viz-row">
+                <div class="uc-wrap">
+                    <canvas
+                        id="uc"
+                        aria-label="Interactive unit circle"
+                    ></canvas>
+                </div>
+                <div class="wave-wrap">
+                    <canvas
+                        id="wave"
+                        aria-label="Interactive trigonometric wave"
+                    ></canvas>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Function</h2>
+                        <span class="card-tag" id="eqTag">y = sin(x)</span>
+                    </div>
+                    <div class="fn-grid" id="fnGrid">
+                        <button type="button" data-fn="sin" class="active">
+                            a sin(bx)
+                        </button>
+                        <button type="button" data-fn="cos">a cos(bx)</button>
+                        <button type="button" data-fn="tan">a tan(bx)</button>
+                        <button type="button" data-fn="sec">a sec(bx)</button>
+                        <button type="button" data-fn="cosec">
+                            a cosec(bx)
+                        </button>
+                        <button type="button" data-fn="cot">a cot(bx)</button>
+                    </div>
+                    <div class="sl">
+                        <label>Amplitude a <b id="vA">1.00</b></label>
+                        <input
+                            type="range"
+                            id="slA"
+                            min="0.2"
+                            max="3"
+                            step="0.05"
+                            value="1"
+                        />
+                        <div class="hint">Vertical scale</div>
+                    </div>
+                    <div class="sl">
+                        <label>Frequency b <b id="vB">1.00</b></label>
+                        <input
+                            type="range"
+                            id="slB"
+                            min="0.2"
+                            max="4"
+                            step="0.05"
+                            value="1"
+                        />
+                        <div class="hint" id="hintB">
+                            Period = 2π/b ≈ 6.28 rad
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Position &amp; Values</h2>
+                        <span class="card-tag" id="unitTag">Radians</span>
+                    </div>
+                    <div class="sl">
+                        <label
+                            ><span id="lblX">x (rad)</span>
+                            <b id="vX">0.00</b></label
+                        >
+                        <input
+                            type="range"
+                            id="slX"
+                            min="0"
+                            max="12.5664"
+                            step="0.01"
+                            value="0"
+                        />
+                    </div>
+                    <div class="play-row">
+                        <button class="play-btn" id="playBtn" type="button">
+                            <svg id="playIcon" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z" />
+                            </svg>
+                            <span id="playText">Play</span>
+                        </button>
+                        <div
+                            class="speed-seg"
+                            id="speedSeg"
+                            role="group"
+                            aria-label="Animation speed"
+                        >
+                            <button type="button" data-spd="0.5">0.5×</button>
+                            <button type="button" data-spd="1" class="active">
+                                1×
+                            </button>
+                            <button type="button" data-spd="2">2×</button>
+                        </div>
+                    </div>
+                    <div class="live-grid">
+                        <div class="live-row primary-unit" id="rowRad">
+                            <span>θ = bx (radians)</span
+                            ><b id="vTheta">0.000</b>
+                        </div>
+                        <div class="live-row" id="rowDeg">
+                            <span>θ (degrees)</span><b id="vDeg">0.0°</b>
+                        </div>
+                        <div class="live-row cy">
+                            <span>sin θ</span><b id="vSin">0.0000</b>
+                        </div>
+                        <div class="live-row gr">
+                            <span>cos θ</span><b id="vCos">1.0000</b>
+                        </div>
+                        <div class="live-row" id="rowFn">
+                            <span>fn(θ)</span><b id="vFn">0.0000</b>
+                        </div>
+                        <div class="live-row pu">
+                            <span>y = a · fn(θ)</span><b id="vY">0.0000</b>
+                        </div>
+                        <div class="live-row id">
+                            <span>sin²θ + cos²θ</span><b id="vId">1.0000</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="card astc-card">
+                <div class="card-head">
+                    <h2>ASTC · Signs in Each Quadrant</h2>
+                    <span class="card-tag" id="astcUnitTag">0 → 2π</span>
+                </div>
+                <div class="astc-layout">
+                    <div class="astc-wheel-wrap">
+                        <svg
+                            viewBox="0 0 300 300"
+                            id="astcSvg"
+                            aria-label="ASTC quadrant diagram"
+                        >
+                            <path
+                                id="astcQ1"
+                                d="M 150 150 L 150 30 A 120 120 0 0 1 270 150 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+                            <path
+                                id="astcQ2"
+                                d="M 150 150 L 30 150 A 120 120 0 0 1 150 30 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+                            <path
+                                id="astcQ3"
+                                d="M 150 150 L 150 270 A 120 120 0 0 1 30 150 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+                            <path
+                                id="astcQ4"
+                                d="M 150 150 L 270 150 A 120 120 0 0 1 150 270 Z"
+                                fill="rgba(255,255,255,0.02)"
+                                stroke="rgba(255,255,255,0.08)"
+                                stroke-width="1"
+                            />
+
+                            <line
+                                x1="26"
+                                y1="150"
+                                x2="274"
+                                y2="150"
+                                stroke="rgba(255,255,255,0.22)"
+                                stroke-width="1.4"
+                            />
+                            <line
+                                x1="150"
+                                y1="26"
+                                x2="150"
+                                y2="274"
+                                stroke="rgba(255,255,255,0.22)"
+                                stroke-width="1.4"
+                            />
+
+                            <text x="212" y="86" class="astc-letter">A</text>
+                            <text x="88" y="86" class="astc-letter">S</text>
+                            <text x="88" y="212" class="astc-letter">T</text>
+                            <text x="212" y="212" class="astc-letter">C</text>
+
+                            <text x="212" y="106" class="astc-q-label">I</text>
+                            <text x="88" y="106" class="astc-q-label">II</text>
+                            <text x="88" y="232" class="astc-q-label">III</text>
+                            <text x="212" y="232" class="astc-q-label">IV</text>
+
+                            <text
+                                id="astcAx0"
+                                x="278"
+                                y="153"
+                                class="astc-axis-label"
+                                text-anchor="start"
+                            >
+                                0
+                            </text>
+                            <text
+                                id="astcAx90"
+                                x="150"
+                                y="19"
+                                class="astc-axis-label"
+                                text-anchor="middle"
+                            >
+                                π/2
+                            </text>
+                            <text
+                                id="astcAx180"
+                                x="22"
+                                y="153"
+                                class="astc-axis-label"
+                                text-anchor="end"
+                            >
+                                π
+                            </text>
+                            <text
+                                id="astcAx270"
+                                x="150"
+                                y="289"
+                                class="astc-axis-label"
+                                text-anchor="middle"
+                            >
+                                3π/2
+                            </text>
+
+                            <line
+                                id="astcAngleLine"
+                                x1="150"
+                                y1="150"
+                                x2="270"
+                                y2="150"
+                                stroke="#ffd60a"
+                                stroke-width="2.4"
+                                stroke-linecap="round"
+                            />
+                            <circle
+                                id="astcDot"
+                                cx="270"
+                                cy="150"
+                                r="5.5"
+                                fill="#ffd60a"
+                                stroke="#000000"
+                                stroke-width="1.5"
+                            />
+                        </svg>
+                    </div>
+
+                    <div class="astc-info">
+                        <div class="astc-headline">
+                            <div class="astc-q">
+                                Quadrant <b id="astcQNum">I</b>
+                            </div>
+                            <div class="astc-qdesc" id="astcQDesc">
+                                All positive
+                            </div>
+                        </div>
+                        <div class="astc-list" id="astcList"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const ucCv = $("uc");
+                const wvCv = $("wave");
+                const ucCtx = ucCv.getContext("2d");
+                const wvCtx = wvCv.getContext("2d");
+
+                const FNS = {
+                    sin: {
+                        f: (t) => Math.sin(t),
+                        color: "#58c4dd",
+                        label: "sin",
+                        cls: "cy",
+                    },
+                    cos: {
+                        f: (t) => Math.cos(t),
+                        color: "#34d399",
+                        label: "cos",
+                        cls: "gr",
+                    },
+                    tan: {
+                        f: (t) => Math.tan(t),
+                        color: "#f472b6",
+                        label: "tan",
+                        cls: "pk",
+                    },
+                    sec: {
+                        f: (t) => 1 / Math.cos(t),
+                        color: "#a78bfa",
+                        label: "sec",
+                        cls: "pu",
+                    },
+                    cosec: {
+                        f: (t) => 1 / Math.sin(t),
+                        color: "#fb923c",
+                        label: "cosec",
+                        cls: "or",
+                    },
+                    cot: {
+                        f: (t) => 1 / Math.tan(t),
+                        color: "#22d3ee",
+                        label: "cot",
+                        cls: "te",
+                    },
+                };
+
+                const RAD_MAJOR_LABELS = [
+                    "0",
+                    "π/4",
+                    "π/2",
+                    "3π/4",
+                    "π",
+                    "5π/4",
+                    "3π/2",
+                    "7π/4",
+                ];
+
+                const state = {
+                    fn: "sin",
+                    unit: "rad", // "rad" | "deg"
+                    a: 1,
+                    b: 1,
+                    x: 0.7854, // start at pi/4 (45 deg) so geometry is immediately alive
+                    curA: 1,
+                    curB: 1,
+                    curX: 0.7854,
+                    xMax: 4 * Math.PI,
+                    playing: false,
+                    speed: 1,
+                    focus: false,
+                    curveReveal: 1,
+                    pulsePhase: 0,
+                    _lastQ: null,
+                };
+
+                const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+                const fmt = (v, d = 2) => {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return (0).toFixed(d);
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return r.toFixed(d).replace("-", "−");
+                };
+
+                function curTheta() {
+                    return state.curB * state.curX;
+                }
+                function targetTheta() {
+                    return state.b * state.x;
+                }
+                function fnVal(theta) {
+                    const f = FNS[state.fn];
+                    return f ? f.f(theta) : 0;
+                }
+                function normDegOf(theta) {
+                    let d = ((theta * 180) / Math.PI) % 360;
+                    if (d < 0) d += 360;
+                    return d;
+                }
+
+                function roundRectPath(ctx, x, y, w, h, r) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.arcTo(x + w, y, x + w, y + h, r);
+                    ctx.arcTo(x + w, y + h, x, y + h, r);
+                    ctx.arcTo(x, y + h, x, y, r);
+                    ctx.arcTo(x, y, x + w, y, r);
+                    ctx.closePath();
+                }
+
+                /* ---------- Unit Circle ---------- */
+                let UCVW = 0,
+                    UCVH = 0,
+                    UCDPR = 1;
+                function resizeUC() {
+                    const r = ucCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    UCDPR = Math.min(window.devicePixelRatio || 1, 2);
+                    UCVW = r.width;
+                    UCVH = r.height;
+                    ucCv.width = Math.round(UCVW * UCDPR);
+                    ucCv.height = Math.round(UCVH * UCDPR);
+                }
+                new ResizeObserver(resizeUC).observe(ucCv);
+
+                function drawUC() {
+                    if (!UCVW || !UCVH) return;
+                    const ctx = ucCtx;
+                    ctx.setTransform(UCDPR, 0, 0, UCDPR, 0, 0);
+                    ctx.fillStyle = "#000000";
+                    ctx.fillRect(0, 0, UCVW, UCVH);
+
+                    const cx = UCVW / 2;
+                    const cy = UCVH / 2;
+                    const R = Math.min(UCVW, UCVH) * 0.34;
+                    const theta = curTheta();
+                    const currDeg = normDegOf(theta);
+                    const f = FNS[state.fn];
+
+                    // Subtle neutral grid inside unit square
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    const step = R / 4;
+                    for (let gx = cx - R; gx <= cx + R + 0.5; gx += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(gx, cy - R);
+                        ctx.lineTo(gx, cy + R);
+                        ctx.stroke();
+                    }
+                    for (let gy = cy - R; gy <= cy + R + 0.5; gy += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx - R, gy);
+                        ctx.lineTo(cx + R, gy);
+                        ctx.stroke();
+                    }
+
+                    // Degree / Radian protractor ticks
+                    const showLabels = R > 84;
+                    ctx.save();
+                    for (let idx = 0; idx < 24; idx++) {
+                        const deg = idx * 15;
+                        const isMajor = deg % 45 === 0;
+                        const rad = (deg * Math.PI) / 180;
+                        const inner = R + 5;
+                        const outer = R + (isMajor ? 14 : 9);
+                        ctx.strokeStyle = isMajor
+                            ? "rgba(255,255,255,0.34)"
+                            : "rgba(255,255,255,0.14)";
+                        ctx.lineWidth = isMajor ? 1.5 : 1;
+                        ctx.beginPath();
+                        ctx.moveTo(
+                            cx + Math.cos(rad) * inner,
+                            cy - Math.sin(rad) * inner,
+                        );
+                        ctx.lineTo(
+                            cx + Math.cos(rad) * outer,
+                            cy - Math.sin(rad) * outer,
+                        );
+                        ctx.stroke();
+
+                        if (isMajor && showLabels) {
+                            const labelR = R + 27;
+                            const lx = cx + Math.cos(rad) * labelR;
+                            const ly = cy - Math.sin(rad) * labelR;
+                            ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                            ctx.fillStyle = "rgba(255,255,255,0.52)";
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = "middle";
+                            const lbl =
+                                state.unit === "rad"
+                                    ? RAD_MAJOR_LABELS[deg / 45]
+                                    : deg + "°";
+                            ctx.fillText(lbl, lx, ly);
+                        }
+                    }
+                    ctx.restore();
+
+                    // Active angle needle tick on rim
+                    {
+                        const rad = (currDeg * Math.PI) / 180;
+                        ctx.save();
+                        ctx.strokeStyle = "#ffd60a";
+                        ctx.lineWidth = 2.4;
+                        ctx.shadowColor = "rgba(255,214,10,0.7)";
+                        ctx.shadowBlur = 8;
+                        ctx.beginPath();
+                        ctx.moveTo(
+                            cx + Math.cos(rad) * (R + 3),
+                            cy - Math.sin(rad) * (R + 3),
+                        );
+                        ctx.lineTo(
+                            cx + Math.cos(rad) * (R + 17),
+                            cy - Math.sin(rad) * (R + 17),
+                        );
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Axes
+                    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - R - 14, cy);
+                    ctx.lineTo(cx + R + 14, cy);
+                    ctx.moveTo(cx, cy - R - 14);
+                    ctx.lineTo(cx, cy + R + 14);
+                    ctx.stroke();
+
+                    // Unit circle ring
+                    ctx.save();
+                    ctx.shadowColor = "rgba(88,196,221,0.45)";
+                    ctx.shadowBlur = 12;
+                    ctx.strokeStyle = "rgba(88,196,221,0.85)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const cosT = Math.cos(theta);
+                    const sinT = Math.sin(theta);
+                    const px = cx + cosT * R;
+                    const py = cy - sinT * R;
+
+                    // Translucent gold angle sweep wedge
+                    const normRad = (currDeg * Math.PI) / 180;
+                    if (normRad > 0.002) {
+                        const arcR = R * 0.28;
+                        ctx.save();
+                        ctx.fillStyle = "rgba(255, 214, 10, 0.14)";
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy);
+                        ctx.arc(cx, cy, arcR, 0, -normRad, true);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.strokeStyle = "rgba(255, 214, 10, 0.78)";
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, arcR, 0, -normRad, true);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Filled right triangle (0 -> (cos,0) -> (cos,sin))
+                    ctx.save();
+                    ctx.fillStyle = "rgba(88, 196, 221, 0.07)";
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(px, cy);
+                    ctx.lineTo(px, py);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+
+                    // sin vertical segment (pink/azure)
+                    ctx.save();
+                    ctx.strokeStyle = "#f472b6";
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // cos horizontal segment (emerald)
+                    ctx.save();
+                    ctx.strokeStyle = "#34d399";
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(px, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Radius vector (gold)
+                    ctx.save();
+                    ctx.strokeStyle = "#ffd60a";
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(px, py);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Pulsing halo on active point
+                    const pulse = 0.5 + 0.5 * Math.sin(state.pulsePhase);
+                    ctx.save();
+                    ctx.strokeStyle = f.color;
+                    ctx.globalAlpha = 0.25 + 0.3 * pulse;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 9 + 4 * pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Active point dot
+                    ctx.save();
+                    ctx.fillStyle = f.color;
+                    ctx.shadowColor = f.color;
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000000";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Coordinates tag
+                    const coordText = `(${fmt(cosT, 2)}, ${fmt(sinT, 2)})`;
+                    ctx.save();
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    const cw = ctx.measureText(coordText).width;
+                    let lx = cosT >= 0 ? px + 13 : px - 13 - cw;
+                    let ly = sinT >= 0 ? py - 24 : py + 8;
+                    lx = clamp(lx, 10, UCVW - cw - 14);
+                    ly = clamp(ly, 68, UCVH - 28);
+                    ctx.fillStyle = "rgba(10,10,12,0.92)";
+                    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+                    ctx.lineWidth = 1;
+                    roundRectPath(ctx, lx - 5, ly, cw + 10, 19, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = f.color;
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(coordText, lx, ly + 9.5);
+                    ctx.restore();
+
+                    // Top-left live angle badge (leads with active unit: RAD or DEG)
+                    const primaryTxt =
+                        state.unit === "rad"
+                            ? `${fmt(theta, 2)} rad`
+                            : `${fmt(currDeg, 1)}°`;
+                    const subTxt =
+                        state.unit === "rad"
+                            ? `${fmt(currDeg, 1)}°`
+                            : `${fmt(theta, 3)} rad`;
+                    ctx.save();
+                    ctx.font = '800 17px "JetBrains Mono", monospace';
+                    const pw = ctx.measureText(primaryTxt).width;
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    const sw = ctx.measureText(subTxt).width;
+                    const bw = Math.max(pw, sw) + 22;
+                    ctx.fillStyle = "rgba(10,10,12,0.9)";
+                    ctx.strokeStyle = "rgba(255,214,10,0.32)";
+                    ctx.lineWidth = 1;
+                    roundRectPath(ctx, 12, 12, bw, 46, 10);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.font = '800 17px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "#ffd60a";
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "top";
+                    ctx.fillText(primaryTxt, 23, 18);
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "#8e8e98";
+                    ctx.fillText(subTxt, 23, 39);
+                    ctx.restore();
+
+                    // Bottom hint
+                    ctx.save();
+                    ctx.font = '500 10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.28)";
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "bottom";
+                    ctx.fillText("Drag circle", UCVW - 12, UCVH - 10);
+                    ctx.restore();
+                }
+
+                /* ---------- Wave Graph ---------- */
+                let WVVW = 0,
+                    WVVH = 0,
+                    WVDPR = 1;
+                const WAVE_Y_MIN = -4.5,
+                    WAVE_Y_MAX = 4.5;
+
+                function resizeWave() {
+                    const r = wvCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    WVDPR = Math.min(window.devicePixelRatio || 1, 2);
+                    WVVW = r.width;
+                    WVVH = r.height;
+                    wvCv.width = Math.round(WVVW * WVDPR);
+                    wvCv.height = Math.round(WVVH * WVDPR);
+                }
+                new ResizeObserver(resizeWave).observe(wvCv);
+
+                function wvToScreen(x, y) {
+                    const padL = 44,
+                        padR = 22,
+                        padT = 36,
+                        padB = 28;
+                    const plotW = WVVW - padL - padR;
+                    const plotH = WVVH - padT - padB;
+                    return {
+                        x: padL + (x / state.xMax) * plotW,
+                        y:
+                            padT +
+                            (1 - (y - WAVE_Y_MIN) / (WAVE_Y_MAX - WAVE_Y_MIN)) *
+                                plotH,
+                    };
+                }
+                function wvFromSx(sx) {
+                    const padL = 44,
+                        padR = 22;
+                    const plotW = WVVW - padL - padR;
+                    return clamp(
+                        ((sx - padL) / plotW) * state.xMax,
+                        0,
+                        state.xMax,
+                    );
+                }
+
+                function drawWave() {
+                    if (!WVVW || !WVVH) return;
+                    const ctx = wvCtx;
+                    ctx.setTransform(WVDPR, 0, 0, WVDPR, 0, 0);
+                    ctx.fillStyle = "#000000";
+                    ctx.fillRect(0, 0, WVVW, WVVH);
+
+                    const padL = 44,
+                        padR = 22,
+                        padT = 36,
+                        padB = 28;
+                    const plotW = WVVW - padL - padR;
+                    const plotBot = WVVH - padB;
+                    const f = FNS[state.fn];
+                    const color = f.color;
+
+                    // Grid lines
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    const piCount = Math.ceil(state.xMax / Math.PI);
+                    for (let i = 0; i <= piCount; i++) {
+                        const xx = i * Math.PI;
+                        if (xx > state.xMax + 1e-9) break;
+                        const p = wvToScreen(xx, 0);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, padT);
+                        ctx.lineTo(p.x, plotBot);
+                        ctx.stroke();
+                    }
+                    for (let y = -4; y <= 4; y += 1) {
+                        const p = wvToScreen(0, y);
+                        ctx.beginPath();
+                        ctx.moveTo(padL, p.y);
+                        ctx.lineTo(padL + plotW, p.y);
+                        ctx.stroke();
+                    }
+
+                    // Axes
+                    const zeroP = wvToScreen(0, 0);
+                    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(padL, zeroP.y);
+                    ctx.lineTo(padL + plotW, zeroP.y);
+                    ctx.moveTo(padL, padT);
+                    ctx.lineTo(padL, plotBot);
+                    ctx.stroke();
+
+                    // X-axis tick labels (RAD or DEG)
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.42)";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    for (let i = 0; i <= piCount; i++) {
+                        const xx = i * Math.PI;
+                        if (xx > state.xMax + 1e-9) break;
+                        const p = wvToScreen(xx, 0);
+                        const lbl =
+                            state.unit === "rad"
+                                ? i === 0
+                                    ? "0"
+                                    : i === 1
+                                      ? "π"
+                                      : i + "π"
+                                : `${i * 180}°`;
+                        ctx.fillText(lbl, p.x, plotBot + 6);
+                    }
+
+                    // Y-axis tick labels
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    for (let y = -4; y <= 4; y += 1) {
+                        if (y === 0) continue;
+                        const p = wvToScreen(0, y);
+                        ctx.fillText(
+                            String(y).replace("-", "−"),
+                            padL - 7,
+                            p.y,
+                        );
+                    }
+
+                    // Subtle shaded area under curve up to curX (for bounded sin/cos)
+                    if (state.fn === "sin" || state.fn === "cos") {
+                        ctx.save();
+                        ctx.fillStyle = color;
+                        ctx.globalAlpha = 0.08;
+                        ctx.beginPath();
+                        const steps = Math.max(
+                            2,
+                            Math.round((state.curX / state.xMax) * 320),
+                        );
+                        const p0 = wvToScreen(0, 0);
+                        ctx.moveTo(p0.x, p0.y);
+                        for (let i = 0; i <= steps; i++) {
+                            const x = (i / steps) * state.curX;
+                            const y = state.curA * fnVal(state.curB * x);
+                            const p = wvToScreen(x, y);
+                            ctx.lineTo(p.x, p.y);
+                        }
+                        const pEnd = wvToScreen(state.curX, 0);
+                        ctx.lineTo(pEnd.x, pEnd.y);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    // Main animated wave curve (with smooth reveal sweep)
+                    const maxRevealX = state.xMax * state.curveReveal;
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.5;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    let started = false;
+                    let prevPy = null;
+                    const N = Math.min(
+                        900,
+                        Math.max(240, Math.round(plotW * 1.8)),
+                    );
+                    for (let i = 0; i <= N; i++) {
+                        const x = (i / N) * maxRevealX;
+                        const y = state.curA * fnVal(state.curB * x);
+                        if (
+                            !isFinite(y) ||
+                            y < WAVE_Y_MIN - 1.5 ||
+                            y > WAVE_Y_MAX + 1.5
+                        ) {
+                            started = false;
+                            prevPy = null;
+                            continue;
+                        }
+                        const p = wvToScreen(x, y);
+                        if (prevPy !== null && Math.abs(p.y - prevPy) > 75) {
+                            started = false;
+                        }
+                        if (!started) {
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                        prevPy = p.y;
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Vertical cursor line at curX
+                    const curP = wvToScreen(state.curX, 0);
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,214,10,0.35)";
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(curP.x, padT);
+                    ctx.lineTo(curP.x, plotBot);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Active point on wave
+                    const cyv = state.curA * fnVal(curTheta());
+                    if (
+                        isFinite(cyv) &&
+                        cyv >= WAVE_Y_MIN - 0.5 &&
+                        cyv <= WAVE_Y_MAX + 0.5
+                    ) {
+                        const cp = wvToScreen(state.curX, cyv);
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(255,214,10,0.35)";
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([3, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(padL, cp.y);
+                        ctx.lineTo(cp.x, cp.y);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        const pulse = 0.5 + 0.5 * Math.sin(state.pulsePhase);
+                        ctx.save();
+                        ctx.strokeStyle = "#ffd60a";
+                        ctx.globalAlpha = 0.25 + 0.3 * pulse;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(cp.x, cp.y, 9 + 4 * pulse, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        ctx.save();
+                        ctx.fillStyle = "#ffd60a";
+                        ctx.shadowColor = "#ffd60a";
+                        ctx.shadowBlur = 14;
+                        ctx.beginPath();
+                        ctx.arc(cp.x, cp.y, 5.8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = "#000000";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Equation badge in top-left of wave canvas
+                    const eq = `y = ${fmt(state.curA, 2)}·${state.fn}(${fmt(state.curB, 2)}x)`;
+                    ctx.save();
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    const ew = ctx.measureText(eq).width;
+                    ctx.fillStyle = "rgba(10,10,12,0.9)";
+                    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+                    ctx.lineWidth = 1;
+                    roundRectPath(ctx, 12, 10, ew + 18, 22, 7);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = color;
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(eq, 21, 21);
+                    ctx.restore();
+
+                    // Top-right hint (never overlaps x-axis labels)
+                    ctx.save();
+                    ctx.font = '500 10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.28)";
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("Drag wave", WVVW - 14, 21);
+                    ctx.restore();
+                }
+
+                /* ---------- ASTC Wheel ---------- */
+                const ASTC_SIGNS = {
+                    sin: [1, 1, -1, -1],
+                    cos: [1, -1, -1, 1],
+                    tan: [1, -1, 1, -1],
+                    sec: [1, -1, -1, 1],
+                    cosec: [1, 1, -1, -1],
+                    cot: [1, -1, 1, -1],
+                };
+                const ASTC_QDESC = [
+                    "All positive",
+                    "Sine & Cosec positive",
+                    "Tangent & Cot positive",
+                    "Cosine & Sec positive",
+                ];
+                const ASTC_QLABEL = ["I", "II", "III", "IV"];
+
+                function updateASTC(theta) {
+                    const deg = normDegOf(theta);
+                    const q = Math.floor(deg / 90) + 1;
+                    const rad = (deg * Math.PI) / 180;
+                    const px = 150 + Math.cos(rad) * 120;
+                    const py = 150 - Math.sin(rad) * 120;
+
+                    $("astcAngleLine").setAttribute("x2", px.toFixed(2));
+                    $("astcAngleLine").setAttribute("y2", py.toFixed(2));
+                    $("astcDot").setAttribute("cx", px.toFixed(2));
+                    $("astcDot").setAttribute("cy", py.toFixed(2));
+
+                    if (state._lastQ === q) return;
+                    state._lastQ = q;
+
+                    for (let i = 1; i <= 4; i++) {
+                        const path = $("astcQ" + i);
+                        if (i === q) {
+                            path.setAttribute("fill", "rgba(255,214,10,0.14)");
+                            path.setAttribute(
+                                "stroke",
+                                "rgba(255,214,10,0.75)",
+                            );
+                            path.setAttribute("stroke-width", "2");
+                        } else {
+                            path.setAttribute("fill", "rgba(255,255,255,0.02)");
+                            path.setAttribute(
+                                "stroke",
+                                "rgba(255,255,255,0.08)",
+                            );
+                            path.setAttribute("stroke-width", "1");
+                        }
+                    }
+
+                    document
+                        .querySelectorAll("#astcSvg .astc-letter")
+                        .forEach((el, i) => {
+                            el.setAttribute(
+                                "fill",
+                                i === q - 1
+                                    ? "#ffd60a"
+                                    : "rgba(255,255,255,0.32)",
+                            );
+                        });
+
+                    $("astcQNum").textContent = ASTC_QLABEL[q - 1];
+                    $("astcQDesc").textContent = ASTC_QDESC[q - 1];
+
+                    $("astcList").innerHTML = Object.keys(ASTC_SIGNS)
+                        .map((fn) => {
+                            const s = ASTC_SIGNS[fn][q - 1];
+                            return `<div class="astc-item ${s > 0 ? "pos" : "neg"}">
+                                <span class="astc-fn">${fn}</span>
+                                <b class="astc-sign">${s > 0 ? "+" : "−"}</b>
+                            </div>`;
+                        })
+                        .join("");
+                }
+
+                /* ---------- Readouts & Unit Sync ---------- */
+                function updateUnitUI() {
+                    const isRad = state.unit === "rad";
+                    document
+                        .querySelectorAll("#unitSeg button, #fsUnitSeg button")
+                        .forEach((b) => {
+                            b.classList.toggle(
+                                "active",
+                                b.dataset.unit === state.unit,
+                            );
+                        });
+                    $("unitTag").textContent = isRad ? "Radians" : "Degrees";
+                    $("lblX").textContent = isRad ? "x (rad)" : "x (deg)";
+                    $("astcUnitTag").textContent = isRad
+                        ? "0 → 2π"
+                        : "0° → 360°";
+                    $("astcAx0").textContent = isRad ? "0" : "0°";
+                    $("astcAx90").textContent = isRad ? "π/2" : "90°";
+                    $("astcAx180").textContent = isRad ? "π" : "180°";
+                    $("astcAx270").textContent = isRad ? "3π/2" : "270°";
+                    $("rowRad").classList.toggle("primary-unit", isRad);
+                    $("rowDeg").classList.toggle("primary-unit", !isRad);
+                    updateParamLabels();
+                    updateReadouts();
+                }
+
+                function updateParamLabels() {
+                    $("vA").textContent = fmt(state.a, 2);
+                    $("vB").textContent = fmt(state.b, 2);
+                    const isRad = state.unit === "rad";
+                    const periodRad = (2 * Math.PI) / state.b;
+                    const periodDeg = 360 / state.b;
+                    $("hintB").textContent = isRad
+                        ? `Period = 2π/b ≈ ${fmt(periodRad, 2)} rad`
+                        : `Period = 360°/b ≈ ${fmt(periodDeg, 1)}°`;
+                    const eqText = `y = ${fmt(state.a, 2)}·${state.fn}(${fmt(state.b, 2)}x)`;
+                    $("eqTag").textContent = eqText;
+                    $("fsEq").textContent = eqText;
+                    $("fsEq").style.color = FNS[state.fn].color;
+                }
+
+                function updateReadouts() {
+                    const theta = targetTheta();
+                    const s = Math.sin(theta);
+                    const c = Math.cos(theta);
+                    const fv = fnVal(theta);
+                    const y = state.a * fv;
+                    const deg = (theta * 180) / Math.PI;
+                    const xDeg = (state.x * 180) / Math.PI;
+
+                    $("vTheta").textContent = fmt(theta, 3) + " rad";
+                    $("vDeg").textContent = fmt(deg, 1) + "°";
+                    $("vSin").textContent = fmt(s, 4);
+                    $("vCos").textContent = fmt(c, 4);
+
+                    const f = FNS[state.fn];
+                    $("rowFn").querySelector("span").textContent =
+                        `${f.label}(θ)`;
+                    const fnEl = $("vFn");
+                    const fnRow = $("rowFn");
+                    fnRow.className = "live-row " + f.cls;
+
+                    if (!isFinite(fv) || Math.abs(fv) > 1e6) {
+                        fnEl.textContent = "undefined";
+                        fnRow.classList.add("tan-undef");
+                    } else {
+                        fnEl.textContent = fmt(fv, 4);
+                    }
+
+                    $("vY").textContent =
+                        !isFinite(y) || Math.abs(y) > 1e6
+                            ? "undefined"
+                            : fmt(y, 4);
+                    $("vId").textContent = fmt(s * s + c * c, 4);
+
+                    $("vX").textContent =
+                        state.unit === "rad"
+                            ? `${fmt(state.x, 2)} rad`
+                            : `${fmt(xDeg, 1)}°`;
+
+                    $("fsAngle").textContent =
+                        state.unit === "rad"
+                            ? `${fmt(theta, 2)} rad`
+                            : `${fmt(normDegOf(theta), 1)}°`;
+
+                    if (document.activeElement !== $("slX")) {
+                        $("slX").value = state.x.toFixed(4);
+                    }
+                }
+
+                function updatePlayBtn() {
+                    const btn = $("playBtn");
+                    btn.classList.toggle("playing", state.playing);
+                    $("playText").textContent = state.playing
+                        ? "Pause"
+                        : "Play";
+                    $("playIcon").innerHTML = state.playing
+                        ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'
+                        : '<path d="M8 5v14l11-7z"/>';
+                    $("fsPlayBtn").textContent = state.playing
+                        ? "Pause"
+                        : "Play";
+                    $("fsPlayBtn").classList.toggle("active", state.playing);
+                }
+
+                /* ---------- Focus & Fullscreen (Matches Calculus & Cross Product) ---------- */
+                let fsTriggeredBySlash = false;
+                function setFocus(on) {
+                    state.focus = on;
+                    document.body.classList.toggle("stage-locked", on);
+                    $("focusBtn").classList.toggle("active", on);
+                    resizeUC();
+                    resizeWave();
+                }
+
+                function toggleFullPage() {
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    } else {
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    }
+                }
+
+                function toggleFocusAndFullscreen() {
+                    const goingOn = !state.focus && !document.fullscreenElement;
+                    if (goingOn) {
+                        fsTriggeredBySlash = true;
+                        setFocus(true);
+                        if (!document.fullscreenElement) {
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        }
+                    } else {
+                        fsTriggeredBySlash = false;
+                        setFocus(false);
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen().catch(() => {});
+                        }
+                    }
+                }
+
+                $("focusBtn").addEventListener("click", () =>
+                    setFocus(!state.focus),
+                );
+                $("fsBtn").addEventListener("click", toggleFullPage);
+                $("fsExitBtn").addEventListener("click", () => {
+                    fsTriggeredBySlash = false;
+                    setFocus(false);
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                });
+                document.addEventListener("fullscreenchange", () => {
+                    const isFs = !!document.fullscreenElement;
+                    $("fsBtn").classList.toggle("active", isFs);
+                    if (!isFs && fsTriggeredBySlash) {
+                        fsTriggeredBySlash = false;
+                        if (state.focus) setFocus(false);
+                    } else {
+                        resizeUC();
+                        resizeWave();
+                    }
+                });
+
+                /* ---------- Controls Events ---------- */
+                document
+                    .querySelectorAll("#unitSeg button, #fsUnitSeg button")
+                    .forEach((b) => {
+                        b.addEventListener("click", () => {
+                            state.unit = b.dataset.unit;
+                            updateUnitUI();
+                        });
+                    });
+
+                document.querySelectorAll("#fnGrid button").forEach((b) => {
+                    b.addEventListener("click", () => {
+                        if (state.fn === b.dataset.fn) return;
+                        state.fn = b.dataset.fn;
+                        state.curveReveal = 0.04; // smooth curve sweep-in animation
+                        document
+                            .querySelectorAll("#fnGrid button")
+                            .forEach((x) =>
+                                x.classList.toggle("active", x === b),
+                            );
+                        updateParamLabels();
+                        updateReadouts();
+                    });
+                });
+
+                $("slA").addEventListener("input", (e) => {
+                    state.a = +e.target.value;
+                    updateParamLabels();
+                    updateReadouts();
+                });
+                $("slB").addEventListener("input", (e) => {
+                    state.b = +e.target.value;
+                    updateParamLabels();
+                    updateReadouts();
+                });
+                $("slX").addEventListener("input", (e) => {
+                    state.x = +e.target.value;
+                    if (state.playing) {
+                        state.playing = false;
+                        updatePlayBtn();
+                    }
+                    updateReadouts();
+                });
+
+                function togglePlay() {
+                    state.playing = !state.playing;
+                    updatePlayBtn();
+                }
+                $("playBtn").addEventListener("click", togglePlay);
+                $("fsPlayBtn").addEventListener("click", togglePlay);
+
+                document.querySelectorAll("#speedSeg button").forEach((b) => {
+                    b.addEventListener("click", () => {
+                        state.speed = +b.dataset.spd;
+                        document
+                            .querySelectorAll("#speedSeg button")
+                            .forEach((x) =>
+                                x.classList.toggle("active", x === b),
+                            );
+                    });
+                });
+
+                /* ---------- Direct Dragging on Wave Canvas ---------- */
+                let dragWave = false;
+                wvCv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    dragWave = true;
+                    if (state.playing) {
+                        state.playing = false;
+                        updatePlayBtn();
+                    }
+                    const r = wvCv.getBoundingClientRect();
+                    state.x = wvFromSx(e.clientX - r.left);
+                    state.curX = state.x;
+                    updateReadouts();
+                    try {
+                        wvCv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+                wvCv.addEventListener("pointermove", (e) => {
+                    if (!dragWave) return;
+                    e.preventDefault();
+                    const r = wvCv.getBoundingClientRect();
+                    state.x = wvFromSx(e.clientX - r.left);
+                    updateReadouts();
+                });
+                const endWaveDrag = () => {
+                    dragWave = false;
+                };
+                wvCv.addEventListener("pointerup", endWaveDrag);
+                wvCv.addEventListener("pointercancel", endWaveDrag);
+
+                /* ---------- Direct Dragging on Unit Circle Canvas ---------- */
+                let dragUC = false;
+                function setAngleFromUC(clientX, clientY) {
+                    const r = ucCv.getBoundingClientRect();
+                    const dx = clientX - r.left - r.width / 2;
+                    const dy = -(clientY - r.top - r.height / 2);
+                    let ang = Math.atan2(dy, dx);
+                    if (ang < 0) ang += Math.PI * 2;
+                    // Preserve current revolution cycle so dragging stays continuous
+                    const curRev = Math.floor(
+                        (state.b * state.x) / (Math.PI * 2),
+                    );
+                    const targetTh = curRev * Math.PI * 2 + ang;
+                    state.x = clamp(targetTh / state.b, 0, state.xMax);
+                    updateReadouts();
+                }
+                ucCv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    dragUC = true;
+                    if (state.playing) {
+                        state.playing = false;
+                        updatePlayBtn();
+                    }
+                    setAngleFromUC(e.clientX, e.clientY);
+                    try {
+                        ucCv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                });
+                ucCv.addEventListener("pointermove", (e) => {
+                    if (!dragUC) return;
+                    e.preventDefault();
+                    setAngleFromUC(e.clientX, e.clientY);
+                });
+                const endUCDrag = () => {
+                    dragUC = false;
+                };
+                ucCv.addEventListener("pointerup", endUCDrag);
+                ucCv.addEventListener("pointercancel", endUCDrag);
+
+                /* ---------- Keyboard Shortcuts ---------- */
+                window.addEventListener("keydown", (e) => {
+                    const tag = document.activeElement?.tagName;
+                    if (
+                        tag === "INPUT" ||
+                        tag === "TEXTAREA" ||
+                        tag === "SELECT" ||
+                        e.ctrlKey ||
+                        e.metaKey ||
+                        e.altKey
+                    )
+                        return;
+                    if (e.key === "/" || (e.code === "Slash" && !e.shiftKey)) {
+                        e.preventDefault();
+                        toggleFocusAndFullscreen();
+                    } else if (e.key === "Escape") {
+                        fsTriggeredBySlash = false;
+                        if (state.focus) setFocus(false);
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen().catch(() => {});
+                        }
+                    } else if (e.key === " ") {
+                        e.preventDefault();
+                        togglePlay();
+                    }
+                });
+
+                /* ---------- Smooth 60fps Animation Loop ---------- */
+                let lastT = performance.now();
+                function loop(now) {
+                    const dt = Math.min((now - lastT) / 1000, 0.05);
+                    lastT = now;
+                    state.pulsePhase += dt * 3.4;
+
+                    if (state.playing) {
+                        state.x += dt * 1.45 * state.speed;
+                        if (state.x > state.xMax) {
+                            state.x -= state.xMax;
+                            state.curX = state.x;
+                        }
+                        updateReadouts();
+                    }
+
+                    // Smooth parameter interpolation
+                    const k = 1 - Math.exp(-16 * dt);
+                    state.curA += (state.a - state.curA) * k;
+                    state.curB += (state.b - state.curB) * k;
+                    state.curX += (state.x - state.curX) * k;
+
+                    // Smooth wave reveal sweep on function switch
+                    if (state.curveReveal < 1) {
+                        state.curveReveal = Math.min(
+                            1,
+                            state.curveReveal + dt * 2.8,
+                        );
+                    }
+
+                    drawUC();
+                    drawWave();
+                    updateASTC(curTheta());
+                    requestAnimationFrame(loop);
+                }
+
+                /* ---------- Init ---------- */
+                $("slX").max = state.xMax.toFixed(4);
+                $("slX").value = state.x.toFixed(4);
+                updateUnitUI();
+                updatePlayBtn();
+                resizeUC();
+                resizeWave();
+                requestAnimationFrame(loop);
+            })();
+        </script>
+    </body>
+</html>

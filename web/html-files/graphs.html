@@ -1,0 +1,3686 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Common Graphs Explorer</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        />
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+        ></script>
+        <style>
+            :root {
+                --bg: #050505;
+                --panel: #0a0a0c;
+                --panel-2: #111114;
+                --panel-3: #17171b;
+                --line: rgba(255, 255, 255, 0.08);
+                --line-strong: rgba(255, 255, 255, 0.16);
+                --tx: #f5f5f7;
+                --mu: #8e8e98;
+                --dim: #555560;
+                --y: #ffd60a;
+                --y-soft: rgba(255, 214, 10, 0.12);
+                --eb: #58c4dd;
+                --pu: #a78bfa;
+                --rd: #ff6b6b;
+                --pk: #f472b6;
+                --gr: #34d399;
+                --or: #fb923c;
+                --te: #22d3ee;
+                --ease: cubic-bezier(0.22, 1, 0.36, 1);
+                --t-fast: 0.18s;
+                --t-med: 0.28s;
+                --radius: 16px;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                -webkit-tap-highlight-color: transparent;
+            }
+            html,
+            body {
+                background: var(--bg);
+                color: var(--tx);
+                font:
+                    14px/1.45 "Inter",
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            button,
+            input {
+                font-family: inherit;
+                color: inherit;
+            }
+            svg {
+                display: block;
+            }
+            svg.i {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.85;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+
+            .shell {
+                max-width: 1680px;
+                width: 100%;
+                margin: 0 auto;
+                padding: calc(16px + env(safe-area-inset-top, 0px))
+                    clamp(14px, 2.2vw, 32px)
+                    calc(28px + env(safe-area-inset-bottom, 0px));
+            }
+
+            /* Header */
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 16px;
+                padding-bottom: 14px;
+                border-bottom: 1px solid var(--line);
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                user-select: none;
+            }
+            .logo {
+                width: 32px;
+                height: 32px;
+                fill: var(--y);
+                flex: none;
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.22em;
+                font-size: 13.5px;
+                font-weight: 800;
+                color: var(--y);
+                line-height: 1.1;
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11px;
+                display: block;
+                margin-top: 2px;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .pill-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                height: 34px;
+                padding: 0 13px;
+                border-radius: 10px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                color: var(--mu);
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .pill-btn:hover {
+                color: var(--tx);
+                border-color: var(--line-strong);
+                background: var(--panel-2);
+            }
+            .pill-btn:active {
+                transform: scale(0.97);
+            }
+            .pill-btn.active {
+                background: var(--y);
+                color: #000000;
+                border-color: var(--y);
+            }
+
+            /* Selector Bar: Dropdown + Quick Custom Button */
+            .selector-bar {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 16px;
+                position: relative;
+                z-index: 60;
+            }
+            .dropdown-wrap {
+                position: relative;
+                flex: 1;
+                min-width: 0;
+            }
+            .dropdown-trigger {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                padding: 11px 16px;
+                cursor: pointer;
+                text-align: left;
+                color: var(--tx);
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease);
+            }
+            .dropdown-trigger:hover {
+                border-color: var(--line-strong);
+                background: var(--panel-2);
+            }
+            .dropdown-trigger.open {
+                border-color: var(--y);
+            }
+            .dd-icon {
+                width: 42px;
+                height: 42px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 11px;
+                border: 1px solid var(--line);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 800;
+                transition:
+                    color var(--t-med) var(--ease),
+                    border-color var(--t-med) var(--ease),
+                    background var(--t-med) var(--ease);
+            }
+            .dd-trigger-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-trigger-label {
+                font-size: 10.5px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.14em;
+                font-weight: 700;
+                margin-bottom: 2px;
+            }
+            .dd-trigger-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14.5px;
+                font-weight: 700;
+                color: var(--tx);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-chev {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: var(--mu);
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                transition:
+                    transform var(--t-med) var(--ease),
+                    stroke var(--t-fast) var(--ease);
+            }
+            .dropdown-trigger.open .dd-chev {
+                transform: rotate(180deg);
+                stroke: var(--y);
+            }
+
+            .custom-quick-btn {
+                flex: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 0 18px;
+                border-radius: 14px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 700;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .custom-quick-btn:hover {
+                border-color: var(--line-strong);
+                background: var(--panel-2);
+            }
+            .custom-quick-btn.active {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000000;
+            }
+            .custom-quick-btn:active {
+                transform: scale(0.97);
+            }
+
+            .dropdown-panel {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 0;
+                right: 0;
+                background: var(--panel);
+                border: 1px solid var(--line-strong);
+                border-radius: 14px;
+                padding: 8px;
+                opacity: 0;
+                transform: translateY(-6px) scale(0.99);
+                visibility: hidden;
+                pointer-events: none;
+                transition:
+                    opacity var(--t-fast) var(--ease),
+                    transform var(--t-med) var(--ease),
+                    visibility 0s var(--t-med);
+                z-index: 200;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92);
+                max-height: min(560px, 70vh);
+                overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: var(--line-strong) transparent;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 5px;
+            }
+            .dropdown-panel.open {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                visibility: visible;
+                pointer-events: auto;
+                transition:
+                    opacity var(--t-fast) var(--ease),
+                    transform var(--t-med) var(--ease),
+                    visibility 0s 0s;
+            }
+            .dd-option {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                background: #000000;
+                border: 1px solid transparent;
+                border-radius: 10px;
+                padding: 9px 11px;
+                cursor: pointer;
+                text-align: left;
+                color: var(--tx);
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease);
+            }
+            .dd-option:hover {
+                background: var(--panel-2);
+                border-color: var(--line);
+            }
+            .dd-option.active {
+                background: rgba(255, 214, 10, 0.08);
+                border-color: rgba(255, 214, 10, 0.35);
+            }
+            .dd-opt-icon {
+                width: 32px;
+                height: 32px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                font-weight: 800;
+            }
+            .dd-opt-preview {
+                width: 56px;
+                height: 30px;
+                flex: none;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                overflow: hidden;
+            }
+            .dd-opt-preview svg {
+                width: 100%;
+                height: 100%;
+            }
+            .dd-opt-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .dd-opt-label {
+                font-size: 12.5px;
+                font-weight: 600;
+                color: var(--tx);
+            }
+            .dd-opt-formula {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--mu);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .dd-option.active .dd-opt-label {
+                color: var(--y);
+            }
+
+            /* Main Layout (kept 1.7fr : 1fr) */
+            .main {
+                display: grid;
+                grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+                gap: 16px;
+                margin-bottom: 16px;
+                align-items: stretch;
+            }
+
+            .graph-wrap {
+                min-height: 500px;
+                position: relative;
+                border-radius: var(--radius);
+                overflow: hidden;
+                background: #000000;
+                border: 5px solid var(--line);
+                transition: border-color var(--t-med) var(--ease);
+            }
+            .graph-wrap:hover {
+                border-color: var(--line-strong);
+            }
+            .graph-wrap canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                cursor: crosshair;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            .graph-wrap canvas:active {
+                cursor: grabbing;
+            }
+
+            /* Floating KaTeX Equation Pill on Graph */
+            .graph-eq-pill {
+                position: absolute;
+                top: 12px;
+                left: 56px;
+                z-index: 5;
+                padding: 6px 13px;
+                border-radius: 10px;
+                background: rgba(10, 10, 12, 0.88);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(10px);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 700;
+                pointer-events: none;
+                max-width: calc(100% - 140px);
+                overflow-x: auto;
+                scrollbar-width: none;
+                white-space: nowrap;
+            }
+            .graph-eq-pill::-webkit-scrollbar {
+                display: none;
+            }
+
+            /* Floating Zoom Controls on Graph */
+            .zoom-float {
+                position: absolute;
+                right: 12px;
+                bottom: 12px;
+                z-index: 6;
+                display: flex;
+                gap: 3px;
+                padding: 4px;
+                border-radius: 11px;
+                background: rgba(10, 10, 12, 0.86);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(10px);
+            }
+            .zbtn {
+                width: 30px;
+                height: 30px;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: var(--mu);
+                display: grid;
+                place-items: center;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .zbtn:hover {
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--y);
+            }
+            .zbtn:active {
+                transform: scale(0.92);
+            }
+
+            /* Sidebar Cards */
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                min-width: 0;
+            }
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                padding: 16px;
+            }
+            .card-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .card h2 {
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--mu);
+                margin: 0;
+            }
+
+            /* Custom Equation Input Box */
+            .custom-box {
+                display: none;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+            .custom-box.show {
+                display: flex;
+            }
+            .eq-input-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 11px;
+                padding: 0 12px;
+                height: 42px;
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    box-shadow var(--t-fast) var(--ease);
+            }
+            .eq-input-wrap:focus-within {
+                border-color: var(--y);
+                box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.14);
+            }
+            .eq-input-wrap.err {
+                border-color: var(--rd);
+            }
+            .eq-prefix {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--mu);
+                user-select: none;
+            }
+            .eq-input {
+                flex: 1;
+                min-width: 0;
+                background: transparent;
+                border: 0;
+                outline: none;
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13.5px;
+                font-weight: 600;
+            }
+            .eq-preview {
+                padding: 9px 12px;
+                border-radius: 10px;
+                background: #000000;
+                border: 1px solid var(--line);
+                min-height: 38px;
+                display: flex;
+                align-items: center;
+                color: var(--eb);
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .eq-preview::-webkit-scrollbar {
+                display: none;
+            }
+            .eq-err {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--rd);
+                min-height: 15px;
+            }
+            .eq-examples {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .ex-chip {
+                padding: 4px 9px;
+                border-radius: 8px;
+                background: #000000;
+                border: 1px solid var(--line);
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease);
+            }
+            .ex-chip:hover {
+                color: var(--y);
+                border-color: rgba(255, 214, 10, 0.4);
+                background: var(--panel-2);
+            }
+
+            /* Custom Parameter Slider Controls */
+            .param-bar {
+                display: none;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 10px;
+                padding-top: 4px;
+            }
+            .param-bar.show {
+                display: flex;
+            }
+            .param-bar-label {
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--dim);
+            }
+            .add-param-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                height: 26px;
+                padding: 0 10px;
+                border-radius: 8px;
+                background: #000000;
+                border: 1px solid var(--line);
+                color: var(--y);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                font-weight: 700;
+                cursor: pointer;
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .add-param-btn:hover {
+                border-color: rgba(255, 214, 10, 0.45);
+                background: var(--y-soft);
+            }
+            .add-param-btn:active {
+                transform: scale(0.96);
+            }
+            .csl-card {
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 11px;
+                padding: 10px 11px;
+                margin-bottom: 9px;
+                transition: border-color var(--t-fast) var(--ease);
+            }
+            .csl-card:last-child {
+                margin-bottom: 0;
+            }
+            .csl-card:hover {
+                border-color: var(--line-strong);
+            }
+            .csl-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+            .csl-left {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+            .csl-play {
+                width: 24px;
+                height: 24px;
+                border-radius: 7px;
+                background: var(--panel-2);
+                border: 1px solid var(--line);
+                color: var(--mu);
+                display: grid;
+                place-items: center;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease);
+            }
+            .csl-play:hover {
+                color: var(--y);
+                border-color: rgba(255, 214, 10, 0.4);
+            }
+            .csl-play.playing {
+                background: var(--y);
+                color: #000000;
+                border-color: var(--y);
+            }
+            .csl-play svg {
+                width: 11px;
+                height: 11px;
+                fill: currentColor;
+            }
+            .csl-name {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 800;
+                color: var(--y);
+            }
+            .csl-val-input {
+                width: 64px;
+                height: 24px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+                text-align: center;
+                outline: none;
+                -moz-appearance: textfield;
+            }
+            .csl-val-input::-webkit-outer-spin-button,
+            .csl-val-input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            .csl-val-input:focus {
+                border-color: var(--y);
+            }
+            .csl-right {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .csl-bound {
+                width: 42px;
+                height: 22px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10.5px;
+                font-weight: 600;
+                text-align: center;
+                outline: none;
+                -moz-appearance: textfield;
+            }
+            .csl-bound::-webkit-outer-spin-button,
+            .csl-bound::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            .csl-bound:focus {
+                border-color: var(--y);
+                color: var(--tx);
+            }
+            .csl-sep {
+                font-size: 10px;
+                color: var(--dim);
+            }
+            .csl-del {
+                width: 22px;
+                height: 22px;
+                border-radius: 6px;
+                background: transparent;
+                border: 0;
+                color: var(--dim);
+                display: grid;
+                place-items: center;
+                cursor: pointer;
+                transition:
+                    color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease);
+            }
+            .csl-del:hover {
+                color: var(--rd);
+                background: rgba(255, 107, 107, 0.1);
+            }
+
+            /* Precision Sliders */
+            .sl {
+                margin-bottom: 13px;
+            }
+            .sl:last-child {
+                margin-bottom: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 12.5px;
+                gap: 8px;
+                color: var(--tx);
+                margin-bottom: 7px;
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                color: var(--y);
+                font-size: 13px;
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+            }
+            input[type="range"] {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 100%;
+                height: 4px;
+                border-radius: 999px;
+                background: var(--panel-3);
+                outline: none;
+                cursor: pointer;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: var(--y);
+                border: 2px solid #000000;
+                cursor: pointer;
+                transition: transform var(--t-fast) var(--ease);
+            }
+            input[type="range"]::-webkit-slider-thumb:hover {
+                transform: scale(1.16);
+            }
+            input[type="range"]::-moz-range-thumb {
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: var(--y);
+                border: 2px solid #000000;
+                cursor: pointer;
+            }
+
+            .live-grid {
+                display: grid;
+                gap: 6px;
+            }
+            .live-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 8px 12px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                gap: 8px;
+            }
+            .live-row span {
+                color: var(--mu);
+                font-weight: 500;
+            }
+            .live-row b {
+                color: var(--tx);
+                font-weight: 700;
+                font-size: 12.5px;
+                font-variant-numeric: tabular-nums;
+            }
+            .live-row.cy b {
+                color: var(--eb);
+            }
+            .live-row.gr b {
+                color: var(--gr);
+            }
+            .live-row.pk b {
+                color: var(--pk);
+            }
+            .live-row.pu b {
+                color: var(--pu);
+            }
+            .live-row.rd b {
+                color: var(--rd);
+            }
+            .live-row.pt {
+                border-color: rgba(255, 214, 10, 0.25);
+                background: rgba(255, 214, 10, 0.04);
+            }
+            .live-row.pt b {
+                color: var(--y);
+            }
+
+            .reset-btn {
+                width: 100%;
+                height: 36px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                color: var(--mu);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                margin-top: 8px;
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .reset-btn:hover {
+                color: var(--y);
+                border-color: rgba(255, 214, 10, 0.35);
+                background: var(--panel-2);
+            }
+            .reset-btn:active {
+                transform: scale(0.98);
+            }
+
+            .note {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                padding: 12px 16px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                font-size: 12.5px;
+                color: var(--mu);
+            }
+            .note svg {
+                width: 16px;
+                height: 16px;
+                flex: none;
+                stroke: var(--y);
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .note a {
+                color: var(--y);
+                font-weight: 600;
+                text-decoration: none;
+                border-bottom: 1px dashed rgba(255, 214, 10, 0.4);
+            }
+
+            /* Focus Fullscreen Mode (Zero Bleed-Through) */
+            .fs-bar {
+                display: none;
+            }
+            body.stage-locked {
+                overflow: hidden !important;
+                background: #000000 !important;
+            }
+            body.stage-locked header,
+            body.stage-locked .selector-bar,
+            body.stage-locked .sidebar,
+            body.stage-locked .note {
+                display: none !important;
+            }
+            body.stage-locked .shell {
+                padding: 0 !important;
+                max-width: none !important;
+            }
+            body.stage-locked .main {
+                display: block !important;
+                margin: 0 !important;
+            }
+            body.stage-locked .graph-wrap {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                z-index: 9999 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                background: #000 !important;
+            }
+            body.stage-locked .graph-eq-pill {
+                display: none !important;
+            }
+            body.stage-locked .fs-bar {
+                display: flex;
+                position: fixed;
+                top: calc(12px + env(safe-area-inset-top, 0px));
+                left: 16px;
+                right: 16px;
+                z-index: 10002;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                pointer-events: none;
+            }
+            body.stage-locked .fs-bar > * {
+                pointer-events: auto;
+            }
+            .fs-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                padding: 6px 13px;
+                border-radius: 10px;
+                background: rgba(10, 10, 12, 0.9);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(10px);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .katex {
+                font-size: 1.02em;
+            }
+
+            @media (max-width: 900px) {
+                .main {
+                    grid-template-columns: 1fr;
+                }
+                .graph-wrap {
+                    height: 410px;
+                    min-height: 0;
+                }
+            }
+            @media (max-width: 560px) {
+                .selector-bar {
+                    flex-direction: column;
+                }
+                .custom-quick-btn {
+                    height: 40px;
+                    justify-content: center;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT">
+                    <svg class="logo" viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <b>TOOLMENT</b>
+                        <small>Common Graphs Explorer</small>
+                    </div>
+                </div>
+                <div class="hdr-right">
+                    <button
+                        class="pill-btn"
+                        id="focusBtn"
+                        type="button"
+                        title="Focus graph (/)"
+                    >
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        <span>Focus</span>
+                    </button>
+                    <button
+                        class="pill-btn"
+                        id="fsBtn"
+                        type="button"
+                        title="Full Webpage Fullscreen (/)"
+                    >
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path
+                                d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                            />
+                        </svg>
+                        <span>Full Page</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="selector-bar">
+                <div class="dropdown-wrap">
+                    <button
+                        class="dropdown-trigger"
+                        id="ddTrigger"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                    >
+                        <div class="dd-icon" id="ddIcon">x²</div>
+                        <div class="dd-trigger-text">
+                            <div class="dd-trigger-label" id="ddLabel">
+                                Quadratic
+                            </div>
+                            <div class="dd-trigger-formula" id="ddFormula">
+                                y = x²
+                            </div>
+                        </div>
+                        <svg class="dd-chev" viewBox="0 0 24 24">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+                    <div
+                        class="dropdown-panel"
+                        id="ddPanel"
+                        role="listbox"
+                    ></div>
+                </div>
+                <button
+                    class="custom-quick-btn"
+                    id="customQuickBtn"
+                    type="button"
+                    title="Enter your own equation"
+                >
+                    <svg class="i" viewBox="0 0 24 24">
+                        <path
+                            d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"
+                        />
+                    </svg>
+                    <span>Custom f(x)</span>
+                </button>
+            </div>
+
+            <!-- Focus Fullscreen Floating Header -->
+            <div class="fs-bar" id="fsBar">
+                <div class="fs-pill">
+                    <span id="fsEq" style="color: var(--y)"></span>
+                    <span style="color: var(--dim)">|</span>
+                    <span id="fsPt" style="color: var(--mu)">(1.00, 1.00)</span>
+                </div>
+                <div class="hdr-right">
+                    <button class="pill-btn" id="fsResetBtn" type="button">
+                        Reset
+                    </button>
+                    <button class="pill-btn" id="fsExitBtn" type="button">
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                        <span>Exit</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="main">
+                <div class="graph-wrap" id="graphWrap">
+                    <canvas
+                        id="graph"
+                        aria-label="Interactive function graph"
+                    ></canvas>
+                    <div class="graph-eq-pill" id="graphEqPill"></div>
+                    <div class="zoom-float">
+                        <button
+                            class="zbtn"
+                            id="zInBtn"
+                            type="button"
+                            title="Zoom in"
+                            aria-label="Zoom in"
+                        >
+                            <svg class="i" viewBox="0 0 24 24">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                        </button>
+                        <button
+                            class="zbtn"
+                            id="zOutBtn"
+                            type="button"
+                            title="Zoom out"
+                            aria-label="Zoom out"
+                        >
+                            <svg class="i" viewBox="0 0 24 24">
+                                <path d="M5 12h14" />
+                            </svg>
+                        </button>
+                        <button
+                            class="zbtn"
+                            id="zFitBtn"
+                            type="button"
+                            title="Reset camera (R)"
+                            aria-label="Reset camera"
+                        >
+                            <svg class="i" viewBox="0 0 24 24">
+                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                <path d="M3 3v5h5" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="card">
+                        <div class="card-head">
+                            <h2 id="paramHeading">Parameters</h2>
+                        </div>
+                        <div class="custom-box" id="customBox">
+                            <div class="eq-input-wrap" id="eqInputWrap">
+                                <span class="eq-prefix">f(x) =</span>
+                                <input
+                                    class="eq-input"
+                                    id="customInput"
+                                    type="text"
+                                    value="sin(x) + 0.5*x"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                    placeholder="e.g. sqrt(9 - x^2), sin(2x)/x"
+                                    aria-label="Custom equation"
+                                />
+                            </div>
+                            <div class="eq-preview" id="customPreview"></div>
+                            <div class="eq-err" id="customErr"></div>
+                            <div class="eq-examples" id="eqExamples">
+                                <button
+                                    type="button"
+                                    class="ex-chip"
+                                    data-ex="sqrt(9 - x^2)"
+                                >
+                                    √(9−x²)
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ex-chip"
+                                    data-ex="sin(2x)/x"
+                                >
+                                    sin(2x)/x
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ex-chip"
+                                    data-ex="a*sin(b*x) + c"
+                                >
+                                    a·sin(bx)+c
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ex-chip"
+                                    data-ex="tan(x)"
+                                >
+                                    tan(x)
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ex-chip"
+                                    data-ex="x^3 - 3x"
+                                >
+                                    x³−3x
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ex-chip"
+                                    data-ex="floor(x)"
+                                >
+                                    ⌊x⌋
+                                </button>
+                            </div>
+                        </div>
+                        <div class="param-bar" id="paramBar">
+                            <span class="param-bar-label">Custom Sliders</span>
+                            <button
+                                type="button"
+                                class="add-param-btn"
+                                id="addParamBtn"
+                            >
+                                <svg
+                                    class="i"
+                                    style="width: 12px; height: 12px"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                                <span>Add Slider</span>
+                            </button>
+                        </div>
+                        <div id="sliders"></div>
+                        <button class="reset-btn" id="resetView" type="button">
+                            Reset view &amp; parameters
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2>Evaluate at x</h2>
+                        </div>
+                        <div class="sl">
+                            <label>x <b id="vX">1.00</b></label>
+                            <input
+                                type="range"
+                                id="xSlider"
+                                min="-10"
+                                max="10"
+                                step="0.01"
+                                value="1"
+                            />
+                        </div>
+                        <div class="live-grid">
+                            <div class="live-row pt">
+                                <span>f(x)</span><b id="vFx">1.00</b>
+                            </div>
+                            <div class="live-row cy">
+                                <span>Slope f'(x)</span><b id="vSlope">2.00</b>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2>Properties</h2>
+                        </div>
+                        <div class="live-grid" id="readouts"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div>
+                    Explore 14 built-in algebraic &amp; transcendental functions
+                    or type any custom expression using
+                    <b style="color: var(--tx)">x</b> (and optional live sliders
+                    <b style="color: var(--y)">a, b, c</b>). Press
+                    <b style="color: var(--tx)">/</b> for fullscreen.
+                </div>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const graphCv = $("graph");
+                const gCtx = graphCv.getContext("2d");
+
+                /* ---------- Format & KaTeX Helpers ---------- */
+                const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+                const fmt = (v, d = 2) => {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const r = Math.round(v * 10 ** d) / 10 ** d;
+                    return String(r).replace("-", "−");
+                };
+                const fmtTexNum = (v, d = 2) => {
+                    if (!isFinite(v)) return "\\infty";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    return String(Math.round(v * 10 ** d) / 10 ** d);
+                };
+
+                function renderTex(el, tex, fallbackText) {
+                    if (!el) return;
+                    if (window.katex && window.katex.render) {
+                        try {
+                            window.katex.render(tex, el, {
+                                displayMode: false,
+                                throwOnError: false,
+                            });
+                            return;
+                        } catch (_) {}
+                    }
+                    el.textContent = fallbackText;
+                }
+
+                function buildPolyTex(terms) {
+                    const parts = [];
+                    for (const t of terms) {
+                        if (Math.abs(t.coef) < 1e-9) continue;
+                        const neg = t.coef < 0;
+                        const abs = Math.abs(t.coef);
+                        let cStr = t.varPart
+                            ? Math.abs(abs - 1) < 1e-9
+                                ? ""
+                                : fmtTexNum(abs) + (t.dot ? "\\cdot " : "")
+                            : fmtTexNum(abs);
+                        const body = cStr + t.varPart;
+                        if (parts.length === 0)
+                            parts.push((neg ? "-" : "") + body);
+                        else parts.push((neg ? " - " : " + ") + body);
+                    }
+                    return parts.join("") || "0";
+                }
+
+                function buildExprPlain(terms) {
+                    const parts = [];
+                    for (const t of terms) {
+                        if (Math.abs(t.coef) < 1e-9) continue;
+                        const neg = t.coef < 0;
+                        const abs = Math.abs(t.coef);
+                        const cStr = t.varPart
+                            ? Math.abs(abs - 1) < 1e-9
+                                ? ""
+                                : fmt(abs) + (t.prefix || "")
+                            : fmt(abs);
+                        const body = cStr + t.varPart;
+                        if (parts.length === 0)
+                            parts.push((neg ? "−" : "") + body);
+                        else parts.push((neg ? " − " : " + ") + body);
+                    }
+                    return parts.join("") || "0";
+                }
+
+                function constTex(c) {
+                    if (Math.abs(c) < 1e-9) return "";
+                    return c > 0
+                        ? ` + ${fmtTexNum(c)}`
+                        : ` - ${fmtTexNum(Math.abs(c))}`;
+                }
+                function constPlain(c) {
+                    if (Math.abs(c) < 1e-9) return "";
+                    return c > 0 ? ` + ${fmt(c)}` : ` − ${fmt(Math.abs(c))}`;
+                }
+
+                /* ---------- Safe Custom Math Expression Parser + LaTeX Converter ---------- */
+                function exprToLatex(raw) {
+                    let s = raw.trim();
+                    if (!s) return "f(x)";
+                    s = s
+                        .replace(/\*\*/g, "^")
+                        .replace(/pi\b/gi, "\\pi")
+                        .replace(/sqrt\(([^()]+)\)/gi, "\\sqrt{$1}")
+                        .replace(/cbrt\(([^()]+)\)/gi, "\\sqrt[3]{$1}")
+                        .replace(/abs\(([^()]+)\)/gi, "\\left|$1\\right|")
+                        .replace(/floor\(([^()]+)\)/gi, "\\lfloor $1 \\rfloor")
+                        .replace(/ceil\(([^()]+)\)/gi, "\\lceil $1 \\rceil")
+                        .replace(/frac\(([^()]+)\)/gi, "\\{$1\\}")
+                        .replace(
+                            /\b(sin|cos|tan|sec|csc|cot|asin|acos|atan|sinh|cosh|tanh|ln|log|exp)\b/gi,
+                            (m) => "\\" + m.toLowerCase(),
+                        )
+                        .replace(/\*/g, "\\cdot ")
+                        .replace(/\^([a-zA-Z0-9.-]+)/g, "^{$1}");
+                    return "y = " + s;
+                }
+
+                const PARAM_POOL = [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "k",
+                    "m",
+                    "n",
+                    "p",
+                    "q",
+                    "r",
+                ];
+                const customSliders = [
+                    {
+                        key: "a",
+                        val: 1,
+                        min: -10,
+                        max: 10,
+                        step: 0.1,
+                        playing: false,
+                        dir: 1,
+                    },
+                    {
+                        key: "b",
+                        val: 1,
+                        min: -10,
+                        max: 10,
+                        step: 0.1,
+                        playing: false,
+                        dir: 1,
+                    },
+                    {
+                        key: "c",
+                        val: 0,
+                        min: -10,
+                        max: 10,
+                        step: 0.1,
+                        playing: false,
+                        dir: 1,
+                    },
+                ];
+                function getCustomParamObj() {
+                    const obj = {};
+                    customSliders.forEach((s) => (obj[s.key] = s.val));
+                    return obj;
+                }
+                function ensureCustomSlider(key) {
+                    if (!customSliders.some((s) => s.key === key)) {
+                        customSliders.push({
+                            key,
+                            val: key === "c" || key === "d" ? 0 : 1,
+                            min: -10,
+                            max: 10,
+                            step: 0.1,
+                            playing: false,
+                            dir: 1,
+                        });
+                    }
+                }
+
+                function compileCustomExpr(raw) {
+                    const src = raw.trim();
+                    if (!src)
+                        return { ok: false, error: "Enter an expression in x" };
+                    if (/[^0-9a-zA-Z_+\-*/^().,|\s]/.test(src)) {
+                        return {
+                            ok: false,
+                            error: "Unsupported character in expression",
+                        };
+                    }
+                    // Detect single-letter parameters used in expression (excluding x and e)
+                    const stripped = src.replace(
+                        /\b(sin|cos|tan|sec|csc|cosec|cot|asin|acos|atan|sinh|cosh|tanh|sqrt|cbrt|abs|floor|ceil|round|frac|sign|ln|log|exp|pi|PI)\b/gi,
+                        " ",
+                    );
+                    const detected = new Set();
+                    for (const k of PARAM_POOL) {
+                        if (new RegExp(`\\b${k}\\b`).test(stripped)) {
+                            detected.add(k);
+                            ensureCustomSlider(k);
+                        }
+                    }
+
+                    let js = src
+                        .replace(/\|([^|]+)\|/g, "abs($1)")
+                        .replace(
+                            /\b(sin|cos|tan|sec|csc|cosec|cot|asin|acos|atan|sinh|cosh|tanh|sqrt|cbrt|abs|floor|ceil|round|frac|sign|ln|log|exp)\s*([xabcdkmnpqr])\b/gi,
+                            "$1($2)",
+                        )
+                        .replace(/(\d)(?=[a-zA-Z(])/g, "$1*")
+                        .replace(/(\))(?=[0-9a-zA-Z(])/g, "$1*")
+                        .replace(/\b([xabcdkmnpqr])(?=[(])/gi, "$1*")
+                        .replace(/\^/g, "**");
+
+                    const fnBody = `
+                        const pi = Math.PI, PI = Math.PI, e = Math.E, E = Math.E;
+                        const sin = Math.sin, cos = Math.cos, tan = Math.tan;
+                        const sec = (v) => 1 / Math.cos(v);
+                        const csc = (v) => 1 / Math.sin(v);
+                        const cosec = (v) => 1 / Math.sin(v);
+                        const cot = (v) => 1 / Math.tan(v);
+                        const asin = Math.asin, acos = Math.acos, atan = Math.atan;
+                        const sinh = Math.sinh, cosh = Math.cosh, tanh = Math.tanh;
+                        const sqrt = Math.sqrt, cbrt = Math.cbrt, abs = Math.abs;
+                        const floor = Math.floor, ceil = Math.ceil, round = Math.round;
+                        const frac = (v) => v - Math.floor(v);
+                        const sign = Math.sign;
+                        const ln = Math.log, log = Math.log10, exp = Math.exp;
+                        return (${js});
+                    `;
+                    try {
+                        const compiled = new Function(
+                            "x",
+                            ...PARAM_POOL,
+                            fnBody,
+                        );
+                        const testArgs = PARAM_POOL.map((k) =>
+                            k === "c" || k === "d" ? 0 : 1,
+                        );
+                        const testVal = compiled(1.23, ...testArgs);
+                        if (typeof testVal !== "number") {
+                            return {
+                                ok: false,
+                                error: "Expression must evaluate to a number",
+                            };
+                        }
+                        return {
+                            ok: true,
+                            fn: (x) => {
+                                try {
+                                    const p = getCustomParamObj();
+                                    return compiled(
+                                        x,
+                                        ...PARAM_POOL.map((k) => p[k] ?? 1),
+                                    );
+                                } catch (_) {
+                                    return NaN;
+                                }
+                            },
+                            detected,
+                            raw: src,
+                            latex: exprToLatex(src),
+                        };
+                    } catch (_) {
+                        return {
+                            ok: false,
+                            error: "Syntax error — check parentheses & operators",
+                        };
+                    }
+                }
+
+                /* ---------- Function Library (14 Built-ins + Custom) ---------- */
+                let customCompiled = compileCustomExpr("sin(x) + 0.5*x");
+
+                const FUNCS = {
+                    linear: {
+                        id: "linear",
+                        label: "Linear",
+                        formula: "ax + b",
+                        icon: "x",
+                        color: "#58c4dd",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: -10, max: 10, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * x + p.b,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "x" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "x" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-8, 8],
+                        sparkX: [-4, 4],
+                        sparkY: [-4, 4],
+                        asymptotes: () => [],
+                        readouts: (p) => [
+                            { label: "Slope", value: fmt(p.a), cls: "cy" },
+                            { label: "y-intercept", value: fmt(p.b), cls: "" },
+                            {
+                                label: "x-intercept",
+                                value:
+                                    Math.abs(p.a) > 1e-9
+                                        ? fmt(-p.b / p.a)
+                                        : "none",
+                                cls: "",
+                            },
+                        ],
+                    },
+                    quad: {
+                        id: "quad",
+                        label: "Quadratic",
+                        formula: "ax² + bx + c",
+                        icon: "x²",
+                        color: "#ffd60a",
+                        sliders: [
+                            { key: "a", min: -3, max: 3, step: 0.1, def: 1 },
+                            { key: "b", min: -8, max: 8, step: 0.1, def: 0 },
+                            { key: "c", min: -10, max: 10, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * x * x + p.b * x + p.c,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "x²" },
+                                { coef: p.b, varPart: "x" },
+                                { coef: p.c, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "x^2" },
+                                { coef: p.b, varPart: "x" },
+                                { coef: p.c, varPart: "" },
+                            ]),
+                        viewX: [-7, 7],
+                        sparkX: [-4, 4],
+                        sparkY: [-4, 6],
+                        asymptotes: () => [],
+                        readouts: (p) => {
+                            const out = [];
+                            if (Math.abs(p.a) > 1e-9) {
+                                const vx = -p.b / (2 * p.a);
+                                const vy = p.a * vx * vx + p.b * vx + p.c;
+                                out.push({
+                                    label: "Vertex",
+                                    value: `(${fmt(vx)}, ${fmt(vy)})`,
+                                    cls: "pt",
+                                });
+                                out.push({
+                                    label: "Axis of symmetry",
+                                    value: `x = ${fmt(vx)}`,
+                                    cls: "",
+                                });
+                            }
+                            out.push({
+                                label: "y-intercept",
+                                value: fmt(p.c),
+                                cls: "",
+                            });
+                            const disc = p.b * p.b - 4 * p.a * p.c;
+                            if (Math.abs(p.a) > 1e-9) {
+                                out.push({
+                                    label: "Roots",
+                                    value:
+                                        disc > 1e-9
+                                            ? "2 real"
+                                            : Math.abs(disc) < 1e-9
+                                              ? "1 repeated"
+                                              : "no real roots",
+                                    cls: disc >= -1e-9 ? "gr" : "pk",
+                                });
+                            }
+                            return out;
+                        },
+                    },
+                    cubic: {
+                        id: "cubic",
+                        label: "Cubic",
+                        formula: "ax³ + bx² + cx + d",
+                        icon: "x³",
+                        color: "#a78bfa",
+                        sliders: [
+                            { key: "a", min: -2, max: 2, step: 0.1, def: 0.5 },
+                            { key: "b", min: -3, max: 3, step: 0.1, def: 0 },
+                            { key: "c", min: -8, max: 8, step: 0.1, def: 0 },
+                            { key: "d", min: -10, max: 10, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) =>
+                            p.a * x * x * x + p.b * x * x + p.c * x + p.d,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "x³" },
+                                { coef: p.b, varPart: "x²" },
+                                { coef: p.c, varPart: "x" },
+                                { coef: p.d, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "x^3" },
+                                { coef: p.b, varPart: "x^2" },
+                                { coef: p.c, varPart: "x" },
+                                { coef: p.d, varPart: "" },
+                            ]),
+                        viewX: [-5, 5],
+                        sparkX: [-3, 3],
+                        sparkY: [-5, 5],
+                        asymptotes: () => [],
+                        readouts: (p) => {
+                            const out = [
+                                {
+                                    label: "y-intercept",
+                                    value: fmt(p.d),
+                                    cls: "",
+                                },
+                            ];
+                            if (Math.abs(p.a) > 1e-9) {
+                                const xi = -p.b / (3 * p.a);
+                                const yi =
+                                    p.a * xi ** 3 +
+                                    p.b * xi ** 2 +
+                                    p.c * xi +
+                                    p.d;
+                                out.push({
+                                    label: "Inflection point",
+                                    value: `(${fmt(xi)}, ${fmt(yi)})`,
+                                    cls: "pt",
+                                });
+                                out.push({
+                                    label: "End behavior",
+                                    value:
+                                        p.a > 0
+                                            ? "↗ right, ↙ left"
+                                            : "↘ right, ↖ left",
+                                    cls: "cy",
+                                });
+                            }
+                            return out;
+                        },
+                    },
+                    abs: {
+                        id: "abs",
+                        label: "Absolute value",
+                        formula: "a|x| + b",
+                        icon: "|x|",
+                        color: "#58c4dd",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * Math.abs(x) + p.b,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "|x|" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "|x|" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-7, 7],
+                        sparkX: [-4, 4],
+                        sparkY: [-4, 6],
+                        asymptotes: () => [],
+                        readouts: (p) => [
+                            {
+                                label: "Vertex",
+                                value: `(0, ${fmt(p.b)})`,
+                                cls: "pt",
+                            },
+                            {
+                                label: "Slope of arms",
+                                value: `±${fmt(Math.abs(p.a))}`,
+                                cls: "cy",
+                            },
+                        ],
+                    },
+                    sqrt: {
+                        id: "sqrt",
+                        label: "Square root",
+                        formula: "a√x + b",
+                        icon: "√x",
+                        color: "#34d399",
+                        sliders: [
+                            { key: "a", min: -3, max: 3, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => (x < 0 ? NaN : p.a * Math.sqrt(x) + p.b),
+                        domain: (x) => x >= 0,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "√x", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "\\sqrt{x}" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-1.5, 10],
+                        sparkX: [0, 8],
+                        sparkY: [-3, 4],
+                        asymptotes: () => [],
+                        readouts: (p) => [
+                            { label: "Domain", value: "x ≥ 0", cls: "gr" },
+                            {
+                                label: "Starts at",
+                                value: `(0, ${fmt(p.b)})`,
+                                cls: "pt",
+                            },
+                        ],
+                    },
+                    cbrt: {
+                        id: "cbrt",
+                        label: "Cube root",
+                        formula: "a∛x + b",
+                        icon: "∛x",
+                        color: "#22d3ee",
+                        sliders: [
+                            { key: "a", min: -3, max: 3, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * Math.cbrt(x) + p.b,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "∛x", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "\\sqrt[3]{x}" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-8, 8],
+                        sparkX: [-6, 6],
+                        sparkY: [-3, 3],
+                        asymptotes: () => [],
+                        readouts: (p) => [
+                            {
+                                label: "Domain",
+                                value: "ℝ (all reals)",
+                                cls: "gr",
+                            },
+                            {
+                                label: "Inflection",
+                                value: `(0, ${fmt(p.b)})`,
+                                cls: "pt",
+                            },
+                        ],
+                    },
+                    recip: {
+                        id: "recip",
+                        label: "Reciprocal",
+                        formula: "a/x + b",
+                        icon: "1/x",
+                        color: "#f472b6",
+                        sliders: [
+                            { key: "a", min: -10, max: 10, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => (Math.abs(x) < 1e-9 ? NaN : p.a / x + p.b),
+                        domain: (x) => Math.abs(x) > 1e-9,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "/x" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            `y = \\frac{${fmtTexNum(p.a)}}{x}${constTex(p.b)}`,
+                        viewX: [-7, 7],
+                        sparkX: [-3, 3],
+                        sparkY: [-4, 4],
+                        asymptotes: (p) => [
+                            { type: "v", x: 0 },
+                            { type: "h", y: p.b },
+                        ],
+                        readouts: (p) => [
+                            {
+                                label: "Vertical asymptote",
+                                value: "x = 0",
+                                cls: "rd",
+                            },
+                            {
+                                label: "Horizontal asymptote",
+                                value: `y = ${fmt(p.b)}`,
+                                cls: "cy",
+                            },
+                        ],
+                    },
+                    gaussian: {
+                        id: "gaussian",
+                        label: "Gaussian (bell)",
+                        formula: "a·e^(−bx²) + c",
+                        icon: "∩",
+                        color: "#e879f9",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: 0.05, max: 3, step: 0.05, def: 1 },
+                            { key: "c", min: -3, max: 3, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * Math.exp(-p.b * x * x) + p.c,
+                        domain: () => true,
+                        equation: (p) =>
+                            `y = ${fmt(p.a)}·e^(−${fmt(p.b)}x²)${constPlain(p.c)}`,
+                        latex: (p) =>
+                            `y = ${fmtTexNum(p.a)}e^{-${fmtTexNum(p.b)}x^2}${constTex(p.c)}`,
+                        viewX: [-5, 5],
+                        sparkX: [-3, 3],
+                        sparkY: [-2, 4],
+                        asymptotes: (p) => [{ type: "h", y: p.c }],
+                        readouts: (p) => [
+                            {
+                                label: "Peak",
+                                value: `(0, ${fmt(p.a + p.c)})`,
+                                cls: "pt",
+                            },
+                            {
+                                label: "Width ∝ 1/√b",
+                                value: fmt(1 / Math.sqrt(p.b)),
+                                cls: "cy",
+                            },
+                            {
+                                label: "Horizontal asymptote",
+                                value: `y = ${fmt(p.c)}`,
+                                cls: "",
+                            },
+                        ],
+                    },
+                    sigmoid: {
+                        id: "sigmoid",
+                        label: "Sigmoid",
+                        formula: "a/(1+e^(−bx)) + c",
+                        icon: "σ",
+                        color: "#fb923c",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: 0.1, max: 5, step: 0.1, def: 1 },
+                            { key: "c", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a / (1 + Math.exp(-p.b * x)) + p.c,
+                        domain: () => true,
+                        equation: (p) =>
+                            `y = ${fmt(p.a)}/(1 + e^(−${fmt(p.b)}x))${constPlain(p.c)}`,
+                        latex: (p) =>
+                            `y = \\frac{${fmtTexNum(p.a)}}{1 + e^{-${fmtTexNum(p.b)}x}}${constTex(p.c)}`,
+                        viewX: [-6, 6],
+                        sparkX: [-4, 4],
+                        sparkY: [-2, 3],
+                        asymptotes: (p) => [
+                            { type: "h", y: p.c },
+                            { type: "h", y: p.a + p.c },
+                        ],
+                        readouts: (p) => [
+                            {
+                                label: "Upper asymptote",
+                                value: `y = ${fmt(p.a + p.c)}`,
+                                cls: "cy",
+                            },
+                            {
+                                label: "Lower asymptote",
+                                value: `y = ${fmt(p.c)}`,
+                                cls: "cy",
+                            },
+                            {
+                                label: "Center",
+                                value: `(0, ${fmt(p.a / 2 + p.c)})`,
+                                cls: "pt",
+                            },
+                        ],
+                    },
+                    exp: {
+                        id: "exp",
+                        label: "Exponential",
+                        formula: "a·eˣ + b",
+                        icon: "eˣ",
+                        color: "#22d3ee",
+                        sliders: [
+                            { key: "a", min: -3, max: 3, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * Math.exp(x) + p.b,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "eˣ", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "e^x" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-4, 4],
+                        sparkX: [-3, 1.5],
+                        sparkY: [-2, 6],
+                        asymptotes: (p) => [{ type: "h", y: p.b }],
+                        readouts: (p) => [
+                            {
+                                label: "Horizontal asymptote",
+                                value: `y = ${fmt(p.b)}`,
+                                cls: "cy",
+                            },
+                            {
+                                label: "y-intercept",
+                                value: fmt(p.a + p.b),
+                                cls: "",
+                            },
+                            {
+                                label: "Behavior",
+                                value:
+                                    p.a > 0
+                                        ? "growth"
+                                        : p.a < 0
+                                          ? "decay"
+                                          : "constant",
+                                cls: "gr",
+                            },
+                        ],
+                    },
+                    ln: {
+                        id: "ln",
+                        label: "Natural log",
+                        formula: "a·ln(x) + b",
+                        icon: "ln",
+                        color: "#34d399",
+                        sliders: [
+                            { key: "a", min: -3, max: 3, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => (x <= 0 ? NaN : p.a * Math.log(x) + p.b),
+                        domain: (x) => x > 0,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "ln(x)", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "\\ln(x)" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-1, 8],
+                        sparkX: [0.2, 6],
+                        sparkY: [-4, 4],
+                        asymptotes: () => [{ type: "v", x: 0 }],
+                        readouts: (p) => [
+                            { label: "Domain", value: "x > 0", cls: "gr" },
+                            {
+                                label: "Vertical asymptote",
+                                value: "x = 0",
+                                cls: "rd",
+                            },
+                            {
+                                label: "x-intercept",
+                                value:
+                                    Math.abs(p.a) > 1e-9
+                                        ? fmt(Math.exp(-p.b / p.a))
+                                        : "—",
+                                cls: "cy",
+                            },
+                        ],
+                    },
+                    log10: {
+                        id: "log10",
+                        label: "Log base 10",
+                        formula: "a·log₁₀(x) + b",
+                        icon: "log",
+                        color: "#fb923c",
+                        sliders: [
+                            { key: "a", min: -3, max: 3, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => (x <= 0 ? NaN : p.a * Math.log10(x) + p.b),
+                        domain: (x) => x > 0,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "log₁₀(x)", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "\\log_{10}(x)" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-1, 8],
+                        sparkX: [0.2, 6],
+                        sparkY: [-4, 4],
+                        asymptotes: () => [{ type: "v", x: 0 }],
+                        readouts: (p) => [
+                            { label: "Domain", value: "x > 0", cls: "gr" },
+                            {
+                                label: "Vertical asymptote",
+                                value: "x = 0",
+                                cls: "rd",
+                            },
+                            {
+                                label: "x-intercept",
+                                value:
+                                    Math.abs(p.a) > 1e-9
+                                        ? fmt(10 ** (-p.b / p.a))
+                                        : "—",
+                                cls: "cy",
+                            },
+                        ],
+                    },
+                    gif: {
+                        id: "gif",
+                        label: "Greatest integer",
+                        formula: "a⌊x⌋ + b",
+                        icon: "⌊x⌋",
+                        color: "#ff6b6b",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * Math.floor(x) + p.b,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "⌊x⌋", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "\\lfloor x \\rfloor" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-6, 6],
+                        sparkX: [-3, 3],
+                        sparkY: [-4, 4],
+                        asymptotes: () => [],
+                        step: true,
+                        readouts: (p) => [
+                            {
+                                label: "At integer n",
+                                value: `${fmt(p.a)}·n${constPlain(p.b)}`,
+                                cls: "pt",
+                            },
+                            { label: "Jump size", value: fmt(p.a), cls: "rd" },
+                        ],
+                    },
+                    frac: {
+                        id: "frac",
+                        label: "Fractional part",
+                        formula: "a{x} + b",
+                        icon: "{x}",
+                        color: "#c9a0ff",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) => p.a * (x - Math.floor(x)) + p.b,
+                        domain: () => true,
+                        equation: (p) =>
+                            "y = " +
+                            buildExprPlain([
+                                { coef: p.a, varPart: "{x}", prefix: "·" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        latex: (p) =>
+                            "y = " +
+                            buildPolyTex([
+                                { coef: p.a, varPart: "\\{x\\}" },
+                                { coef: p.b, varPart: "" },
+                            ]),
+                        viewX: [-6, 6],
+                        sparkX: [-3, 3],
+                        sparkY: [-4, 4],
+                        asymptotes: () => [],
+                        step: true,
+                        readouts: (p) => [
+                            {
+                                label: "Range",
+                                value: `[${fmt(Math.min(p.b, p.b + p.a))}, ${fmt(Math.max(p.b, p.b + p.a))}]`,
+                                cls: "pt",
+                            },
+                            { label: "Period", value: "1", cls: "cy" },
+                        ],
+                    },
+                    custom: {
+                        id: "custom",
+                        label: "Custom equation",
+                        formula: "f(x) = custom",
+                        icon: "f(x)",
+                        color: "#58c4dd",
+                        sliders: [
+                            { key: "a", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "b", min: -5, max: 5, step: 0.1, def: 1 },
+                            { key: "c", min: -5, max: 5, step: 0.1, def: 0 },
+                        ],
+                        f: (x, p) =>
+                            customCompiled.ok ? customCompiled.fn(x, p) : NaN,
+                        domain: (x) => {
+                            if (!customCompiled.ok) return false;
+                            const y = customCompiled.fn(
+                                x,
+                                state.allParams.custom,
+                            );
+                            return isFinite(y);
+                        },
+                        equation: () =>
+                            customCompiled.ok
+                                ? "y = " + customCompiled.raw
+                                : "y = ?",
+                        latex: () =>
+                            customCompiled.ok ? customCompiled.latex : "y = ?",
+                        viewX: [-8, 8],
+                        sparkX: [-4, 4],
+                        sparkY: [-4, 4],
+                        asymptotes: () => [],
+                        readouts: (p) => {
+                            if (!customCompiled.ok)
+                                return [
+                                    {
+                                        label: "Status",
+                                        value: "invalid expression",
+                                        cls: "rd",
+                                    },
+                                ];
+                            const y0 = customCompiled.fn(0, p);
+                            const out = [
+                                {
+                                    label: "y-intercept f(0)",
+                                    value: isFinite(y0)
+                                        ? fmt(y0, 3)
+                                        : "undefined",
+                                    cls: "cy",
+                                },
+                            ];
+                            // Approximate real roots visible in view
+                            const v = state.view;
+                            let rootCount = 0;
+                            const N = 240;
+                            let prevY = customCompiled.fn(v.xmin, p);
+                            for (let i = 1; i <= N; i++) {
+                                const x = v.xmin + (i / N) * (v.xmax - v.xmin);
+                                const y = customCompiled.fn(x, p);
+                                if (
+                                    isFinite(prevY) &&
+                                    isFinite(y) &&
+                                    Math.abs(y - prevY) < 20
+                                ) {
+                                    if (
+                                        (prevY < 0 && y >= 0) ||
+                                        (prevY > 0 && y <= 0)
+                                    )
+                                        rootCount++;
+                                }
+                                prevY = y;
+                            }
+                            out.push({
+                                label: "Zeros in view",
+                                value: String(rootCount),
+                                cls: "gr",
+                            });
+                            return out;
+                        },
+                    },
+                };
+
+                /* ---------- State (No localStorage) ---------- */
+                const state = {
+                    fn: "quad",
+                    allParams: {},
+                    view: { xmin: -7, xmax: 7, ymin: -4, ymax: 10 },
+                    curView: { xmin: -7, xmax: 7, ymin: -4, ymax: 10 },
+                    evalX: 1,
+                    curEvalX: 1,
+                    autoY: true,
+                    focus: false,
+                    curveReveal: 1,
+                    pulsePhase: 0,
+                };
+
+                Object.values(FUNCS).forEach((fn) => {
+                    state.allParams[fn.id] = {};
+                    fn.sliders.forEach(
+                        (s) => (state.allParams[fn.id][s.key] = s.def),
+                    );
+                });
+
+                const curFn = () => FUNCS[state.fn];
+                const curParams = () => state.allParams[state.fn];
+
+                /* ---------- Sparklines ---------- */
+                const SPARKLINES = {};
+                function buildSparkline(fn, params) {
+                    const W = 56,
+                        H = 30;
+                    const [xmin, xmax] = fn.sparkX;
+                    const [ymin, ymax] = fn.sparkY;
+                    const N = 64;
+                    let d = "";
+                    let prevPy = null;
+                    for (let i = 0; i <= N; i++) {
+                        const x = xmin + (i / N) * (xmax - xmin);
+                        if (!fn.domain(x)) {
+                            prevPy = null;
+                            continue;
+                        }
+                        const y = fn.f(x, params);
+                        if (!isFinite(y) || y < ymin - 4 || y > ymax + 4) {
+                            prevPy = null;
+                            continue;
+                        }
+                        const px = (i / N) * W;
+                        const py = clamp(
+                            H - ((y - ymin) / (ymax - ymin)) * H,
+                            1,
+                            H - 1,
+                        );
+                        if (
+                            prevPy === null ||
+                            Math.abs(py - prevPy) > H * 0.65
+                        ) {
+                            d += ` M${px.toFixed(1)} ${py.toFixed(1)}`;
+                        } else {
+                            d += ` L${px.toFixed(1)} ${py.toFixed(1)}`;
+                        }
+                        prevPy = py;
+                    }
+                    return d.trim();
+                }
+
+                Object.values(FUNCS).forEach((fn) => {
+                    SPARKLINES[fn.id] = buildSparkline(
+                        fn,
+                        state.allParams[fn.id],
+                    );
+                });
+
+                /* ---------- Dropdown ---------- */
+                const ddTrigger = $("ddTrigger");
+                const ddPanel = $("ddPanel");
+
+                function buildDropdownOptions() {
+                    ddPanel.innerHTML = "";
+                    Object.values(FUNCS).forEach((fn) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className =
+                            "dd-option" + (fn.id === state.fn ? " active" : "");
+                        btn.dataset.fnId = fn.id;
+                        btn.setAttribute("role", "option");
+                        btn.innerHTML = `
+                            <div class="dd-opt-icon" style="color:${fn.color};border-color:${fn.color}44">${fn.icon}</div>
+                            <div class="dd-opt-preview">
+                                <svg viewBox="0 0 56 30" preserveAspectRatio="none">
+                                    <line x1="0" y1="15" x2="56" y2="15" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                                    <path d="${SPARKLINES[fn.id]}" fill="none" stroke="${fn.color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="dd-opt-text">
+                                <div class="dd-opt-label">${fn.label}</div>
+                                <div class="dd-opt-formula">${fn.formula}</div>
+                            </div>
+                        `;
+                        btn.addEventListener("click", () => {
+                            selectFunction(fn.id);
+                            closeDropdown();
+                        });
+                        ddPanel.appendChild(btn);
+                    });
+                }
+
+                function openDropdown() {
+                    ddPanel.classList.add("open");
+                    ddTrigger.classList.add("open");
+                    ddTrigger.setAttribute("aria-expanded", "true");
+                }
+                function closeDropdown() {
+                    ddPanel.classList.remove("open");
+                    ddTrigger.classList.remove("open");
+                    ddTrigger.setAttribute("aria-expanded", "false");
+                }
+                ddTrigger.addEventListener("click", () => {
+                    if (ddPanel.classList.contains("open")) closeDropdown();
+                    else openDropdown();
+                });
+                document.addEventListener("click", (e) => {
+                    if (!e.target.closest(".dropdown-wrap")) closeDropdown();
+                });
+
+                $("customQuickBtn").addEventListener("click", () => {
+                    selectFunction("custom");
+                    $("customInput").focus();
+                    $("customInput").select();
+                });
+
+                /* ---------- Function Selection & UI Sync ---------- */
+                function selectFunction(id) {
+                    const changed = state.fn !== id;
+                    state.fn = id;
+                    state.autoY = true;
+                    const fn = FUNCS[id];
+                    state.view.xmin = fn.viewX[0];
+                    state.view.xmax = fn.viewX[1];
+                    autoFitY();
+                    if (changed) state.curveReveal = 0.03;
+
+                    const isCustom = id === "custom";
+                    $("customBox").classList.toggle("show", isCustom);
+                    $("paramBar").classList.toggle("show", isCustom);
+                    $("customQuickBtn").classList.toggle("active", isCustom);
+                    $("paramHeading").textContent = isCustom
+                        ? "Custom Equation"
+                        : "Parameters";
+
+                    updateEquationsUI();
+                    buildSliders();
+                    updateReadouts();
+                    updateEvalUI();
+                    document.querySelectorAll(".dd-option").forEach((o) => {
+                        o.classList.toggle("active", o.dataset.fnId === id);
+                    });
+                }
+
+                function updateEquationsUI() {
+                    const fn = curFn();
+                    const p = curParams();
+                    const tex = fn.latex(p);
+                    const plain = fn.equation(p);
+
+                    $("ddIcon").textContent = fn.icon;
+                    $("ddIcon").style.color = fn.color;
+                    $("ddIcon").style.borderColor = fn.color + "44";
+                    $("ddIcon").style.background = fn.color + "14";
+                    $("ddLabel").textContent = fn.label;
+                    renderTex($("ddFormula"), tex, plain);
+
+                    const pill = $("graphEqPill");
+                    pill.style.color = fn.color;
+                    renderTex(pill, tex, plain);
+
+                    const fsEq = $("fsEq");
+                    fsEq.style.color = fn.color;
+                    renderTex(fsEq, tex, plain);
+
+                    if (state.fn === "custom") {
+                        renderTex($("customPreview"), tex, plain);
+                    }
+                }
+
+                function buildSliders() {
+                    const box = $("sliders");
+                    box.innerHTML = "";
+                    const fn = curFn();
+                    if (state.fn === "custom") {
+                        const detected = customCompiled.ok
+                            ? customCompiled.detected
+                            : new Set();
+                        const visible = customSliders.filter(
+                            (s) => detected.has(s.key) || s.manual,
+                        );
+                        visible.forEach((s) => {
+                            const card = document.createElement("div");
+                            card.className = "csl-card";
+                            card.dataset.pkey = s.key;
+                            card.innerHTML = `
+                                <div class="csl-top">
+                                    <div class="csl-left">
+                                        <button type="button" class="csl-play ${s.playing ? "playing" : ""}" title="Animate ${s.key}" aria-label="Animate ${s.key}">
+                                            <svg viewBox="0 0 24 24">${s.playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M8 5v14l11-7z"/>'}</svg>
+                                        </button>
+                                        <span class="csl-name">${s.key} =</span>
+                                        <input type="number" class="csl-val-input" step="0.1" value="${s.val}" aria-label="${s.key} value">
+                                    </div>
+                                    <div class="csl-right">
+                                        <input type="number" class="csl-bound csl-min" value="${s.min}" aria-label="${s.key} min">
+                                        <span class="csl-sep">to</span>
+                                        <input type="number" class="csl-bound csl-max" value="${s.max}" aria-label="${s.key} max">
+                                        <button type="button" class="csl-del" title="Remove slider" aria-label="Remove ${s.key}">
+                                            <svg class="i" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="range" class="csl-range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}">
+                            `;
+                            const range = card.querySelector(".csl-range");
+                            const valIn = card.querySelector(".csl-val-input");
+                            const minIn = card.querySelector(".csl-min");
+                            const maxIn = card.querySelector(".csl-max");
+                            const playBtn = card.querySelector(".csl-play");
+                            const delBtn = card.querySelector(".csl-del");
+
+                            const syncAfterChange = () => {
+                                if (state.autoY) autoFitY();
+                                updateReadouts();
+                                updateEvalUI();
+                            };
+
+                            range.addEventListener("input", () => {
+                                s.val = +range.value;
+                                valIn.value = Math.round(s.val * 100) / 100;
+                                syncAfterChange();
+                            });
+                            valIn.addEventListener("change", () => {
+                                const n = parseFloat(valIn.value);
+                                if (!isFinite(n)) {
+                                    valIn.value = s.val;
+                                    return;
+                                }
+                                s.val = n;
+                                if (n < s.min) {
+                                    s.min = Math.floor(n);
+                                    minIn.value = s.min;
+                                    range.min = s.min;
+                                }
+                                if (n > s.max) {
+                                    s.max = Math.ceil(n);
+                                    maxIn.value = s.max;
+                                    range.max = s.max;
+                                }
+                                range.value = s.val;
+                                syncAfterChange();
+                            });
+                            minIn.addEventListener("change", () => {
+                                const n = parseFloat(minIn.value);
+                                if (!isFinite(n) || n >= s.max) {
+                                    minIn.value = s.min;
+                                    return;
+                                }
+                                s.min = n;
+                                range.min = s.min;
+                                s.val = clamp(s.val, s.min, s.max);
+                                range.value = s.val;
+                                valIn.value = Math.round(s.val * 100) / 100;
+                                syncAfterChange();
+                            });
+                            maxIn.addEventListener("change", () => {
+                                const n = parseFloat(maxIn.value);
+                                if (!isFinite(n) || n <= s.min) {
+                                    maxIn.value = s.max;
+                                    return;
+                                }
+                                s.max = n;
+                                range.max = s.max;
+                                s.val = clamp(s.val, s.min, s.max);
+                                range.value = s.val;
+                                valIn.value = Math.round(s.val * 100) / 100;
+                                syncAfterChange();
+                            });
+                            playBtn.addEventListener("click", () => {
+                                s.playing = !s.playing;
+                                playBtn.classList.toggle("playing", s.playing);
+                                playBtn.innerHTML = `<svg viewBox="0 0 24 24">${s.playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M8 5v14l11-7z"/>'}</svg>`;
+                            });
+                            delBtn.addEventListener("click", () => {
+                                s.playing = false;
+                                s.manual = false;
+                                const idx = customSliders.indexOf(s);
+                                if (!detected.has(s.key) && idx >= 0)
+                                    customSliders.splice(idx, 1);
+                                buildSliders();
+                            });
+                            box.appendChild(card);
+                        });
+                        return;
+                    }
+
+                    const params = curParams();
+                    fn.sliders.forEach((s) => {
+                        const wrap = document.createElement("div");
+                        wrap.className = "sl";
+                        wrap.innerHTML = `
+                            <label>${s.key} <b>${fmt(params[s.key])}</b></label>
+                            <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${params[s.key]}">
+                        `;
+                        const inp = wrap.querySelector("input");
+                        inp.addEventListener("input", () => {
+                            params[s.key] = +inp.value;
+                            wrap.querySelector("b").textContent = fmt(
+                                params[s.key],
+                            );
+                            if (state.autoY) autoFitY();
+                            updateEquationsUI();
+                            updateReadouts();
+                            updateEvalUI();
+                        });
+                        box.appendChild(wrap);
+                    });
+                }
+
+                $("addParamBtn").addEventListener("click", () => {
+                    const detected = customCompiled.ok
+                        ? customCompiled.detected
+                        : new Set();
+                    const visibleKeys = new Set(
+                        customSliders
+                            .filter((s) => detected.has(s.key) || s.manual)
+                            .map((s) => s.key),
+                    );
+                    const nextKey = PARAM_POOL.find((k) => !visibleKeys.has(k));
+                    if (!nextKey) return;
+                    let existing = customSliders.find((s) => s.key === nextKey);
+                    if (existing) {
+                        existing.manual = true;
+                    } else {
+                        customSliders.push({
+                            key: nextKey,
+                            val: nextKey === "c" || nextKey === "d" ? 0 : 1,
+                            min: -10,
+                            max: 10,
+                            step: 0.1,
+                            playing: false,
+                            dir: 1,
+                            manual: true,
+                        });
+                    }
+                    buildSliders();
+                });
+
+                /* ---------- Custom Equation Input ---------- */
+                function applyCustomExpr(raw) {
+                    customCompiled = compileCustomExpr(raw);
+                    $("eqInputWrap").classList.toggle(
+                        "err",
+                        !customCompiled.ok,
+                    );
+                    $("customErr").textContent = customCompiled.ok
+                        ? ""
+                        : customCompiled.error;
+                    if (customCompiled.ok) {
+                        state.curveReveal = 0.05;
+                        if (state.autoY) autoFitY();
+                        buildSliders();
+                        updateEquationsUI();
+                        updateReadouts();
+                        updateEvalUI();
+                    }
+                }
+                $("customInput").addEventListener("input", (e) => {
+                    applyCustomExpr(e.target.value);
+                });
+                document.querySelectorAll(".ex-chip").forEach((chip) => {
+                    chip.addEventListener("click", () => {
+                        $("customInput").value = chip.dataset.ex;
+                        state.autoY = true;
+                        state.view.xmin = -8;
+                        state.view.xmax = 8;
+                        applyCustomExpr(chip.dataset.ex);
+                    });
+                });
+
+                /* ---------- Evaluate at x & Numerical Derivative ---------- */
+                const xSlider = $("xSlider");
+                function updateEvalUI() {
+                    const fn = curFn();
+                    const p = curParams();
+                    $("vX").textContent = fmt(state.evalX);
+                    if (document.activeElement !== xSlider)
+                        xSlider.value = state.evalX;
+
+                    if (!fn.domain(state.evalX)) {
+                        $("vFx").textContent = "undefined";
+                        $("vSlope").textContent = "undefined";
+                        $("fsPt").textContent = `(${fmt(state.evalX)}, undef)`;
+                        return;
+                    }
+                    const y = fn.f(state.evalX, p);
+                    if (!isFinite(y)) {
+                        $("vFx").textContent = "undefined";
+                        $("vSlope").textContent = "undefined";
+                        $("fsPt").textContent = `(${fmt(state.evalX)}, undef)`;
+                        return;
+                    }
+                    $("vFx").textContent = fmt(y, 4);
+                    $("fsPt").textContent =
+                        `(${fmt(state.evalX)}, ${fmt(y, 2)})`;
+
+                    // Central difference slope (skip at step jumps)
+                    const h = 1e-4;
+                    const y1 = fn.domain(state.evalX - h)
+                        ? fn.f(state.evalX - h, p)
+                        : NaN;
+                    const y2 = fn.domain(state.evalX + h)
+                        ? fn.f(state.evalX + h, p)
+                        : NaN;
+                    const slope =
+                        isFinite(y1) && isFinite(y2)
+                            ? (y2 - y1) / (2 * h)
+                            : NaN;
+                    $("vSlope").textContent =
+                        isFinite(slope) && Math.abs(slope) < 1e4
+                            ? fmt(slope, 3)
+                            : "undefined";
+                }
+                xSlider.addEventListener("input", (e) => {
+                    state.evalX = +e.target.value;
+                    updateEvalUI();
+                });
+
+                function updateReadouts() {
+                    const items = curFn().readouts(curParams());
+                    $("readouts").innerHTML = items
+                        .map(
+                            (r) =>
+                                `<div class="live-row ${r.cls || ""}"><span>${r.label}</span><b>${r.value}</b></div>`,
+                        )
+                        .join("");
+                }
+
+                /* ============================================================
+                   HIGH-PRECISION ADAPTIVE GRAPH RENDERING ENGINE
+                ============================================================ */
+                let W = 0,
+                    H = 0,
+                    DPR = 1;
+                const PAD = { l: 46, r: 18, t: 18, b: 34 };
+
+                function resizeCanvas() {
+                    const r = graphCv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    graphCv.width = Math.round(W * DPR);
+                    graphCv.height = Math.round(H * DPR);
+                }
+                new ResizeObserver(resizeCanvas).observe($("graphWrap"));
+
+                function plot() {
+                    const p = state.focus ? { l: 0, r: 0, t: 0, b: 0 } : PAD;
+                    return {
+                        x0: p.l,
+                        y0: p.t,
+                        x1: W - p.r,
+                        y1: H - p.b,
+                        w: Math.max(1, W - p.l - p.r),
+                        h: Math.max(1, H - p.t - p.b),
+                    };
+                }
+                function toScreen(x, y, v) {
+                    const a = plot();
+                    return {
+                        x: a.x0 + ((x - v.xmin) / (v.xmax - v.xmin)) * a.w,
+                        y: a.y1 - ((y - v.ymin) / (v.ymax - v.ymin)) * a.h,
+                    };
+                }
+
+                function autoFitY() {
+                    const fn = curFn();
+                    const p = curParams();
+                    const v = state.view;
+                    const ys = [];
+                    const N = 360;
+                    for (let i = 0; i <= N; i++) {
+                        const x = v.xmin + (i / N) * (v.xmax - v.xmin);
+                        if (!fn.domain(x)) continue;
+                        const y = fn.f(x, p);
+                        if (isFinite(y) && Math.abs(y) <= 25) ys.push(y);
+                    }
+                    if (ys.length < 4) {
+                        state.view.ymin = -7;
+                        state.view.ymax = 7;
+                        return;
+                    }
+                    ys.sort((a, b) => a - b);
+                    const lo = ys[Math.floor(ys.length * 0.02)];
+                    const hi = ys[Math.floor(ys.length * 0.98)];
+                    const span = Math.max(2, hi - lo);
+                    const pad = span * 0.16;
+                    state.view.ymin = lo - pad;
+                    state.view.ymax = hi + pad;
+                }
+
+                function pickGridStep(pxPerUnit) {
+                    const cands = [
+                        0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100,
+                    ];
+                    for (const c of cands) if (c * pxPerUnit >= 40) return c;
+                    return 200;
+                }
+
+                // Binary search exact domain boundary (e.g. x=0 for sqrt(x), x=±3 for sqrt(9-x^2))
+                function findDomainEdge(fn, p, xValid, xInvalid) {
+                    let lo = xValid,
+                        hi = xInvalid;
+                    for (let i = 0; i < 14; i++) {
+                        const mid = 0.5 * (lo + hi);
+                        const y = fn.domain(mid) ? fn.f(mid, p) : NaN;
+                        if (isFinite(y)) lo = mid;
+                        else hi = mid;
+                    }
+                    return { x: lo, y: fn.f(lo, p) };
+                }
+
+                // Adaptive recursive curve sampler with pole & discontinuity detection
+                function sampleAdaptiveSegment(
+                    fn,
+                    p,
+                    v,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    depth,
+                    out,
+                ) {
+                    const p1 = toScreen(x1, y1, v);
+                    const p2 = toScreen(x2, y2, v);
+                    const dyPx = Math.abs(p2.y - p1.y);
+                    const spanY = v.ymax - v.ymin;
+
+                    // If both endpoints are far outside viewport on the same side, skip
+                    const margin = spanY * 1.5;
+                    if (
+                        (y1 > v.ymax + margin && y2 > v.ymax + margin) ||
+                        (y1 < v.ymin - margin && y2 < v.ymin - margin)
+                    ) {
+                        return false; // break path
+                    }
+
+                    // Small screen delta: safe to connect directly
+                    if (dyPx <= 10 || depth >= 7) {
+                        // At max depth, detect asymptote/pole or jump discontinuity
+                        if (depth >= 7) {
+                            const worldSlope =
+                                Math.abs(y2 - y1) /
+                                Math.max(1e-12, Math.abs(x2 - x1));
+                            // Opposite sign vertical pole (e.g. 1/x, tan(x)) or huge finite jump (e.g. floor(x))
+                            if (
+                                (y1 * y2 < 0 && dyPx > 28) ||
+                                (dyPx > 14 && worldSlope > 80)
+                            ) {
+                                return false;
+                            }
+                        }
+                        out.push(p2);
+                        return true;
+                    }
+
+                    const xm = 0.5 * (x1 + x2);
+                    const ym = fn.domain(xm) ? fn.f(xm, p) : NaN;
+                    if (!isFinite(ym)) {
+                        return false;
+                    }
+
+                    // Check if midpoint is strictly monotonic & close to linear interpolation
+                    const linY = 0.5 * (y1 + y2);
+                    const pm = toScreen(xm, ym, v);
+                    const plin = toScreen(xm, linY, v);
+                    if (Math.abs(pm.y - plin.y) < 1.2 && dyPx < 48) {
+                        out.push(p2);
+                        return true;
+                    }
+
+                    const leftOk = sampleAdaptiveSegment(
+                        fn,
+                        p,
+                        v,
+                        x1,
+                        y1,
+                        xm,
+                        ym,
+                        depth + 1,
+                        out,
+                    );
+                    if (!leftOk) {
+                        out.push(null); // discontinuity break
+                        out.push(pm);
+                    }
+                    const rightOk = sampleAdaptiveSegment(
+                        fn,
+                        p,
+                        v,
+                        xm,
+                        ym,
+                        x2,
+                        y2,
+                        depth + 1,
+                        out,
+                    );
+                    return rightOk;
+                }
+
+                function drawAdaptiveSmoothCurve(fn, p, v, color) {
+                    const ctx = gCtx;
+                    const a = plot();
+                    const revealXmax =
+                        v.xmin + (v.xmax - v.xmin) * state.curveReveal;
+                    const steps = Math.max(
+                        220,
+                        Math.min(720, Math.round(a.w / 1.5)),
+                    );
+                    const dx = (revealXmax - v.xmin) / steps;
+
+                    const pts = [];
+                    let prevValid = false;
+                    let prevX = 0,
+                        prevY = 0;
+
+                    for (let i = 0; i <= steps; i++) {
+                        const x = v.xmin + i * dx;
+                        const y = fn.domain(x) ? fn.f(x, p) : NaN;
+                        const valid = isFinite(y);
+
+                        if (valid) {
+                            if (!prevValid) {
+                                // Entering valid domain from invalid: bisect exact left edge
+                                if (i > 0) {
+                                    const edge = findDomainEdge(
+                                        fn,
+                                        p,
+                                        x,
+                                        prevX,
+                                    );
+                                    if (isFinite(edge.y)) {
+                                        pts.push(null);
+                                        pts.push(toScreen(edge.x, edge.y, v));
+                                        sampleAdaptiveSegment(
+                                            fn,
+                                            p,
+                                            v,
+                                            edge.x,
+                                            edge.y,
+                                            x,
+                                            y,
+                                            0,
+                                            pts,
+                                        );
+                                    } else {
+                                        pts.push(null);
+                                        pts.push(toScreen(x, y, v));
+                                    }
+                                } else {
+                                    pts.push(null);
+                                    pts.push(toScreen(x, y, v));
+                                }
+                            } else {
+                                const ok = sampleAdaptiveSegment(
+                                    fn,
+                                    p,
+                                    v,
+                                    prevX,
+                                    prevY,
+                                    x,
+                                    y,
+                                    0,
+                                    pts,
+                                );
+                                if (!ok) {
+                                    pts.push(null);
+                                    pts.push(toScreen(x, y, v));
+                                }
+                            }
+                        } else if (prevValid) {
+                            // Leaving valid domain: bisect exact right edge
+                            const edge = findDomainEdge(fn, p, prevX, x);
+                            if (isFinite(edge.y)) {
+                                sampleAdaptiveSegment(
+                                    fn,
+                                    p,
+                                    v,
+                                    prevX,
+                                    prevY,
+                                    edge.x,
+                                    edge.y,
+                                    0,
+                                    pts,
+                                );
+                            }
+                            pts.push(null);
+                        }
+
+                        prevValid = valid;
+                        prevX = x;
+                        prevY = y;
+                    }
+
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.6;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    let penDown = false;
+                    for (let i = 0; i < pts.length; i++) {
+                        const pt = pts[i];
+                        if (!pt) {
+                            penDown = false;
+                            continue;
+                        }
+                        if (!penDown) {
+                            ctx.moveTo(pt.x, pt.y);
+                            penDown = true;
+                        } else {
+                            ctx.lineTo(pt.x, pt.y);
+                        }
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawStepCurve(fn, p, v, color) {
+                    const ctx = gCtx;
+                    const a = plot();
+                    const revealXmax =
+                        v.xmin + (v.xmax - v.xmin) * state.curveReveal;
+                    const n0 = Math.floor(v.xmin) - 1;
+                    const n1 = Math.ceil(revealXmax);
+                    const isGIF = fn.id === "gif";
+
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.6;
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 8;
+
+                    for (let n = n0; n <= n1; n++) {
+                        const nNext = n + 1;
+                        const xL = Math.max(n, v.xmin);
+                        const xR = Math.min(nNext, revealXmax);
+                        if (xR <= xL) continue;
+
+                        if (isGIF) {
+                            const y = p.a * n + p.b;
+                            const p1 = toScreen(xL, y, v);
+                            const p2 = toScreen(xR, y, v);
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+
+                            if (n >= v.xmin && n <= revealXmax) {
+                                const pl = toScreen(n, y, v);
+                                ctx.save();
+                                ctx.shadowBlur = 0;
+                                ctx.fillStyle = color;
+                                ctx.beginPath();
+                                ctx.arc(pl.x, pl.y, 4, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.strokeStyle = "#000000";
+                                ctx.lineWidth = 1.5;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                            if (nNext <= revealXmax) {
+                                const pr = toScreen(nNext, y, v);
+                                ctx.save();
+                                ctx.shadowBlur = 0;
+                                ctx.fillStyle = "#000000";
+                                ctx.strokeStyle = color;
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                ctx.arc(pr.x, pr.y, 4, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                        } else {
+                            const yL = p.a * (xL - n) + p.b;
+                            const yR = p.a * (xR - n) + p.b;
+                            const p1 = toScreen(xL, yL, v);
+                            const p2 = toScreen(xR, yR, v);
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+
+                            if (n >= v.xmin && n <= revealXmax) {
+                                const pl = toScreen(n, p.b, v);
+                                ctx.save();
+                                ctx.shadowBlur = 0;
+                                ctx.fillStyle = color;
+                                ctx.beginPath();
+                                ctx.arc(pl.x, pl.y, 4, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.strokeStyle = "#000000";
+                                ctx.lineWidth = 1.5;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                            if (nNext <= revealXmax) {
+                                const pr = toScreen(nNext, p.a + p.b, v);
+                                ctx.save();
+                                ctx.shadowBlur = 0;
+                                ctx.fillStyle = "#000000";
+                                ctx.strokeStyle = color;
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                ctx.arc(pr.x, pr.y, 4, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                        }
+                    }
+                    ctx.restore();
+                }
+
+                function drawGraph() {
+                    if (!W || !H) return;
+                    const ctx = gCtx;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.fillStyle = "#000000";
+                    ctx.fillRect(0, 0, W, H);
+
+                    const a = plot();
+                    const v = state.curView;
+                    const fn = curFn();
+                    const p = curParams();
+                    const color = fn.color;
+
+                    const spanX = v.xmax - v.xmin;
+                    const spanY = v.ymax - v.ymin;
+                    const stepX = pickGridStep(a.w / spanX);
+                    const stepY = pickGridStep(a.h / spanY);
+
+                    // Clean neutral grid
+                    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+                    ctx.lineWidth = 1;
+                    for (
+                        let gx = Math.ceil(v.xmin / stepX) * stepX;
+                        gx <= v.xmax;
+                        gx += stepX
+                    ) {
+                        const pt = toScreen(gx, 0, v);
+                        ctx.beginPath();
+                        ctx.moveTo(pt.x, a.y0);
+                        ctx.lineTo(pt.x, a.y1);
+                        ctx.stroke();
+                    }
+                    for (
+                        let gy = Math.ceil(v.ymin / stepY) * stepY;
+                        gy <= v.ymax;
+                        gy += stepY
+                    ) {
+                        const pt = toScreen(0, gy, v);
+                        ctx.beginPath();
+                        ctx.moveTo(a.x0, pt.y);
+                        ctx.lineTo(a.x1, pt.y);
+                        ctx.stroke();
+                    }
+
+                    // Axes
+                    const origin = toScreen(0, 0, v);
+                    ctx.strokeStyle = "rgba(255,255,255,0.26)";
+                    ctx.lineWidth = 1.4;
+                    if (origin.y >= a.y0 && origin.y <= a.y1) {
+                        ctx.beginPath();
+                        ctx.moveTo(a.x0, origin.y);
+                        ctx.lineTo(a.x1, origin.y);
+                        ctx.stroke();
+                    }
+                    if (origin.x >= a.x0 && origin.x <= a.x1) {
+                        ctx.beginPath();
+                        ctx.moveTo(origin.x, a.y0);
+                        ctx.lineTo(origin.x, a.y1);
+                        ctx.stroke();
+                    }
+
+                    // Clipped plot region
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(a.x0, a.y0, a.w, a.h);
+                    ctx.clip();
+
+                    // Dynamic Asymptotes
+                    const asys =
+                        typeof fn.asymptotes === "function"
+                            ? fn.asymptotes(p)
+                            : [];
+                    asys.forEach((asy) => {
+                        ctx.save();
+                        ctx.lineWidth = 1.25;
+                        ctx.setLineDash([6, 4]);
+                        if (asy.type === "v") {
+                            ctx.strokeStyle = "rgba(255, 107, 107, 0.52)";
+                            const pt = toScreen(asy.x, 0, v);
+                            if (pt.x >= a.x0 && pt.x <= a.x1) {
+                                ctx.beginPath();
+                                ctx.moveTo(pt.x, a.y0);
+                                ctx.lineTo(pt.x, a.y1);
+                                ctx.stroke();
+                            }
+                        } else if (asy.type === "h") {
+                            ctx.strokeStyle = "rgba(88, 196, 221, 0.45)";
+                            const pt = toScreen(0, asy.y, v);
+                            if (pt.y >= a.y0 && pt.y <= a.y1) {
+                                ctx.beginPath();
+                                ctx.moveTo(a.x0, pt.y);
+                                ctx.lineTo(a.x1, pt.y);
+                                ctx.stroke();
+                            }
+                        }
+                        ctx.restore();
+                    });
+
+                    // Render curve
+                    if (fn.step) drawStepCurve(fn, p, v, color);
+                    else drawAdaptiveSmoothCurve(fn, p, v, color);
+
+                    // Active Evaluation Point with pulsing halo
+                    const ex = state.curEvalX;
+                    if (fn.domain(ex)) {
+                        const yv = fn.f(ex, p);
+                        if (isFinite(yv)) {
+                            const cp = toScreen(ex, yv, v);
+                            if (
+                                cp.x >= a.x0 - 20 &&
+                                cp.x <= a.x1 + 20 &&
+                                cp.y >= a.y0 - 20 &&
+                                cp.y <= a.y1 + 20
+                            ) {
+                                ctx.save();
+                                ctx.strokeStyle = "rgba(255,214,10,0.3)";
+                                ctx.lineWidth = 1;
+                                ctx.setLineDash([3, 4]);
+                                ctx.beginPath();
+                                ctx.moveTo(cp.x, a.y0);
+                                ctx.lineTo(cp.x, a.y1);
+                                ctx.moveTo(a.x0, cp.y);
+                                ctx.lineTo(a.x1, cp.y);
+                                ctx.stroke();
+                                ctx.restore();
+
+                                const pulse =
+                                    0.5 + 0.5 * Math.sin(state.pulsePhase);
+                                ctx.save();
+                                ctx.strokeStyle = "#ffd60a";
+                                ctx.globalAlpha = 0.25 + 0.3 * pulse;
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                ctx.arc(
+                                    cp.x,
+                                    cp.y,
+                                    9 + 4 * pulse,
+                                    0,
+                                    Math.PI * 2,
+                                );
+                                ctx.stroke();
+                                ctx.restore();
+
+                                ctx.save();
+                                ctx.fillStyle = "#ffd60a";
+                                ctx.shadowColor = "#ffd60a";
+                                ctx.shadowBlur = 12;
+                                ctx.beginPath();
+                                ctx.arc(cp.x, cp.y, 5.5, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.shadowBlur = 0;
+                                ctx.strokeStyle = "#000000";
+                                ctx.lineWidth = 2;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
+                        }
+                    }
+
+                    ctx.restore();
+
+                    // Axis Ticks
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.42)";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    const xTickY = clamp(origin.y + 5, a.y0 + 6, a.y1 - 14);
+                    for (
+                        let gx = Math.ceil(v.xmin / stepX) * stepX;
+                        gx <= v.xmax;
+                        gx += stepX
+                    ) {
+                        if (Math.abs(gx) < 1e-9) continue;
+                        const pt = toScreen(gx, 0, v);
+                        if (pt.x < a.x0 + 14 || pt.x > a.x1 - 14) continue;
+                        ctx.fillText(fmt(gx, stepX < 1 ? 1 : 0), pt.x, xTickY);
+                    }
+
+                    ctx.textAlign = "right";
+                    ctx.textBaseline = "middle";
+                    const yTickX = clamp(origin.x - 6, a.x0 + 28, a.x1 - 6);
+                    for (
+                        let gy = Math.ceil(v.ymin / stepY) * stepY;
+                        gy <= v.ymax;
+                        gy += stepY
+                    ) {
+                        if (Math.abs(gy) < 1e-9) continue;
+                        const pt = toScreen(0, gy, v);
+                        if (pt.y < a.y0 + 10 || pt.y > a.y1 - 10) continue;
+                        ctx.fillText(fmt(gy, stepY < 1 ? 1 : 0), yTickX, pt.y);
+                    }
+                }
+
+                /* ---------- Pan / Zoom / Zoom Buttons ---------- */
+                const pointers = new Map();
+                let dragState = null;
+                let pinchState = null;
+
+                function zoomBy(factor, cxNorm = 0.5, cyNorm = 0.5) {
+                    const v = state.view;
+                    const sx = v.xmax - v.xmin;
+                    const sy = v.ymax - v.ymin;
+                    const wx = v.xmin + cxNorm * sx;
+                    const wy = v.ymax - cyNorm * sy;
+                    const nsx = clamp(sx * factor, 0.2, 2000);
+                    const nsy = clamp(sy * factor, 0.2, 2000);
+                    state.view.xmin = wx - cxNorm * nsx;
+                    state.view.xmax = state.view.xmin + nsx;
+                    state.view.ymax = wy + cyNorm * nsy;
+                    state.view.ymin = state.view.ymax - nsy;
+                    state.autoY = false;
+                }
+
+                graphCv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    const r = graphCv.getBoundingClientRect();
+                    const mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+                    try {
+                        graphCv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    if (pointers.size === 2) {
+                        dragState = null;
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        const midX = (p1.x + p2.x) / 2,
+                            midY = (p1.y + p2.y) / 2;
+                        const a = plot();
+                        const v = state.view;
+                        pinchState = {
+                            dist,
+                            view: { ...v },
+                            wx:
+                                v.xmin +
+                                ((midX - a.x0) / a.w) * (v.xmax - v.xmin),
+                            wy:
+                                v.ymax -
+                                ((midY - a.y0) / a.h) * (v.ymax - v.ymin),
+                            midX,
+                            midY,
+                        };
+                    } else if (pointers.size === 1) {
+                        dragState = {
+                            startX: mx,
+                            startY: my,
+                            view: { ...state.view },
+                            moved: false,
+                        };
+                    }
+                });
+
+                graphCv.addEventListener("pointermove", (e) => {
+                    if (!pointers.has(e.pointerId)) return;
+                    e.preventDefault();
+                    const r = graphCv.getBoundingClientRect();
+                    const mx = e.clientX - r.left,
+                        my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+                    const a = plot();
+
+                    if (pointers.size === 2 && pinchState) {
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(
+                            1,
+                            Math.hypot(p1.x - p2.x, p1.y - p2.y),
+                        );
+                        const scale = pinchState.dist / dist;
+                        const sv = pinchState.view;
+                        const sx = clamp(
+                            (sv.xmax - sv.xmin) * scale,
+                            0.2,
+                            2000,
+                        );
+                        const sy = clamp(
+                            (sv.ymax - sv.ymin) * scale,
+                            0.2,
+                            2000,
+                        );
+                        const mxN = (pinchState.midX - a.x0) / a.w;
+                        const myN = (pinchState.midY - a.y0) / a.h;
+                        state.view.xmin = pinchState.wx - mxN * sx;
+                        state.view.xmax = state.view.xmin + sx;
+                        state.view.ymax = pinchState.wy + myN * sy;
+                        state.view.ymin = state.view.ymax - sy;
+                        state.autoY = false;
+                        return;
+                    }
+                    if (dragState) {
+                        const dx = mx - dragState.startX;
+                        const dy = my - dragState.startY;
+                        if (!dragState.moved && Math.hypot(dx, dy) > 3)
+                            dragState.moved = true;
+                        if (!dragState.moved) return;
+                        const sv = dragState.view;
+                        const wdx = -(dx / a.w) * (sv.xmax - sv.xmin);
+                        const wdy = (dy / a.h) * (sv.ymax - sv.ymin);
+                        state.view.xmin = sv.xmin + wdx;
+                        state.view.xmax = sv.xmax + wdx;
+                        state.view.ymin = sv.ymin + wdy;
+                        state.view.ymax = sv.ymax + wdy;
+                        state.autoY = false;
+                    }
+                });
+
+                function endPointer(e) {
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchState = null;
+                    if (pointers.size === 0) dragState = null;
+                }
+                graphCv.addEventListener("pointerup", endPointer);
+                graphCv.addEventListener("pointercancel", endPointer);
+
+                graphCv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        const r = graphCv.getBoundingClientRect();
+                        const a = plot();
+                        const mxN = clamp(
+                            (e.clientX - r.left - a.x0) / a.w,
+                            0,
+                            1,
+                        );
+                        const myN = clamp(
+                            (e.clientY - r.top - a.y0) / a.h,
+                            0,
+                            1,
+                        );
+                        zoomBy(e.deltaY > 0 ? 1.14 : 0.88, mxN, myN);
+                    },
+                    { passive: false },
+                );
+
+                $("zInBtn").addEventListener("click", () => zoomBy(0.78));
+                $("zOutBtn").addEventListener("click", () => zoomBy(1.28));
+
+                function resetAll() {
+                    const fn = curFn();
+                    if (state.fn === "custom") {
+                        customSliders.forEach((s) => {
+                            s.val = s.key === "c" || s.key === "d" ? 0 : 1;
+                            s.min = -10;
+                            s.max = 10;
+                            s.playing = false;
+                        });
+                    } else {
+                        fn.sliders.forEach(
+                            (s) => (state.allParams[state.fn][s.key] = s.def),
+                        );
+                    }
+                    state.autoY = true;
+                    state.view.xmin = fn.viewX[0];
+                    state.view.xmax = fn.viewX[1];
+                    autoFitY();
+                    buildSliders();
+                    updateEquationsUI();
+                    updateReadouts();
+                    updateEvalUI();
+                }
+                $("resetView").addEventListener("click", resetAll);
+                $("zFitBtn").addEventListener("click", () => {
+                    const fn = curFn();
+                    state.autoY = true;
+                    state.view.xmin = fn.viewX[0];
+                    state.view.xmax = fn.viewX[1];
+                    autoFitY();
+                });
+                $("fsResetBtn").addEventListener("click", resetAll);
+
+                /* ---------- Focus & Fullscreen ('/' Shortcut) ---------- */
+                let fsTriggeredBySlash = false;
+                function setFocus(on) {
+                    state.focus = on;
+                    document.body.classList.toggle("stage-locked", on);
+                    $("focusBtn").classList.toggle("active", on);
+                    resizeCanvas();
+                }
+                function toggleFullPage() {
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                }
+                function toggleFocusAndFullscreen() {
+                    const goingOn = !state.focus && !document.fullscreenElement;
+                    if (goingOn) {
+                        fsTriggeredBySlash = true;
+                        setFocus(true);
+                        if (!document.fullscreenElement) {
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        }
+                    } else {
+                        fsTriggeredBySlash = false;
+                        setFocus(false);
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen().catch(() => {});
+                        }
+                    }
+                }
+                $("focusBtn").addEventListener("click", () =>
+                    setFocus(!state.focus),
+                );
+                $("fsBtn").addEventListener("click", toggleFullPage);
+                $("fsExitBtn").addEventListener("click", () => {
+                    fsTriggeredBySlash = false;
+                    setFocus(false);
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                });
+                document.addEventListener("fullscreenchange", () => {
+                    const isFs = !!document.fullscreenElement;
+                    $("fsBtn").classList.toggle("active", isFs);
+                    if (!isFs && fsTriggeredBySlash) {
+                        fsTriggeredBySlash = false;
+                        if (state.focus) setFocus(false);
+                    } else {
+                        resizeCanvas();
+                    }
+                });
+
+                window.addEventListener("keydown", (e) => {
+                    const tag = document.activeElement?.tagName;
+                    if (
+                        tag === "INPUT" ||
+                        tag === "TEXTAREA" ||
+                        e.ctrlKey ||
+                        e.metaKey ||
+                        e.altKey
+                    )
+                        return;
+                    if (e.key === "/" || (e.code === "Slash" && !e.shiftKey)) {
+                        e.preventDefault();
+                        toggleFocusAndFullscreen();
+                    } else if (e.key === "Escape") {
+                        closeDropdown();
+                        fsTriggeredBySlash = false;
+                        if (state.focus) setFocus(false);
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                    } else if (e.key === "r" || e.key === "R") {
+                        $("zFitBtn").click();
+                    }
+                });
+
+                /* ---------- Smooth 60fps Animation Loop ---------- */
+                let lastT = performance.now();
+                function loop(now) {
+                    const dt = Math.min(0.05, (now - lastT) / 1000);
+                    lastT = now;
+                    state.pulsePhase += dt * 3.4;
+
+                    const k = 1 - Math.exp(-15 * dt);
+                    state.curView.xmin +=
+                        (state.view.xmin - state.curView.xmin) * k;
+                    state.curView.xmax +=
+                        (state.view.xmax - state.curView.xmax) * k;
+                    state.curView.ymin +=
+                        (state.view.ymin - state.curView.ymin) * k;
+                    state.curView.ymax +=
+                        (state.view.ymax - state.curView.ymax) * k;
+                    state.curEvalX += (state.evalX - state.curEvalX) * k;
+
+                    if (state.curveReveal < 1) {
+                        state.curveReveal = Math.min(
+                            1,
+                            state.curveReveal + dt * 3.0,
+                        );
+                    }
+
+                    // Smooth bounce animation for any playing custom parameter sliders
+                    if (state.fn === "custom") {
+                        let anyMoving = false;
+                        customSliders.forEach((s) => {
+                            if (!s.playing) return;
+                            anyMoving = true;
+                            const span = Math.max(0.1, s.max - s.min);
+                            s.val += s.dir * span * 0.22 * dt;
+                            if (s.val >= s.max) {
+                                s.val = s.max;
+                                s.dir = -1;
+                            } else if (s.val <= s.min) {
+                                s.val = s.min;
+                                s.dir = 1;
+                            }
+                            const card = document.querySelector(
+                                `.csl-card[data-pkey="${s.key}"]`,
+                            );
+                            if (card) {
+                                const r = card.querySelector(".csl-range");
+                                const v = card.querySelector(".csl-val-input");
+                                if (r && document.activeElement !== r)
+                                    r.value = s.val;
+                                if (v && document.activeElement !== v)
+                                    v.value = Math.round(s.val * 100) / 100;
+                            }
+                        });
+                        if (anyMoving) {
+                            updateEvalUI();
+                            updateReadouts();
+                        }
+                    }
+
+                    drawGraph();
+                    requestAnimationFrame(loop);
+                }
+
+                /* ---------- Init ---------- */
+                buildDropdownOptions();
+                autoFitY();
+                state.curView = { ...state.view };
+                updateEquationsUI();
+                buildSliders();
+                updateEvalUI();
+                updateReadouts();
+                resizeCanvas();
+                requestAnimationFrame(loop);
+
+                window.addEventListener("load", updateEquationsUI);
+            })();
+        </script>
+    </body>
+</html>

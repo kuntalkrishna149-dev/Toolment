@@ -1,0 +1,2238 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Cross Product 3D</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        />
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+        ></script>
+        <style>
+            :root {
+                --bg: #000000;
+                --panel: #0a0a0c;
+                --panel-2: #111114;
+                --panel-3: #16161a;
+                --text: #f5f5f7;
+                --muted: #8e8e98;
+                --dim: #555560;
+                --line: rgba(255, 255, 255, 0.08);
+                --line-strong: rgba(255, 255, 255, 0.16);
+                --yellow: #ffd60a;
+                --yellow-soft: rgba(255, 214, 10, 0.12);
+                --azure: #58c4dd;
+                --azure-soft: rgba(88, 196, 221, 0.12);
+                --green: #34d399;
+                --green-soft: rgba(52, 211, 153, 0.12);
+                --coral: #ff6b6b;
+                --coral-soft: rgba(255, 107, 107, 0.12);
+                --lime: #a3e635;
+                --violet: #a78bfa;
+                --ease: cubic-bezier(0.22, 1, 0.36, 1);
+                --t-fast: 0.18s;
+                --t-med: 0.28s;
+                --radius: 16px;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                -webkit-tap-highlight-color: transparent;
+            }
+            html,
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family:
+                    "Inter",
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+                font-size: 14px;
+                line-height: 1.5;
+                -webkit-font-smoothing: antialiased;
+                overflow-x: hidden;
+                min-height: 100%;
+            }
+            button,
+            input {
+                font-family: inherit;
+                color: inherit;
+            }
+            svg.i {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.85;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+            .wrap {
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 18px
+                    calc(28px + env(safe-area-inset-bottom, 0px));
+            }
+
+            /* Top Header */
+            .top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                padding: 4px 0 18px;
+                flex-wrap: wrap;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 0;
+            }
+            .logo {
+                width: 30px;
+                height: 30px;
+                color: var(--yellow);
+                flex: none;
+            }
+            .brand-main {
+                font-weight: 800;
+                font-size: 13px;
+                letter-spacing: 0.22em;
+                color: var(--yellow);
+                line-height: 1.1;
+            }
+            .brand-sub {
+                font-size: 11px;
+                color: var(--muted);
+                margin-top: 2px;
+            }
+            .top-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .pill-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                height: 34px;
+                padding: 0 13px;
+                border-radius: 10px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .pill-btn:hover {
+                color: var(--text);
+                border-color: var(--line-strong);
+                background: var(--panel-2);
+            }
+            .pill-btn:active {
+                transform: scale(0.97);
+            }
+            .pill-btn.active {
+                background: var(--yellow);
+                color: #000;
+                border-color: var(--yellow);
+            }
+
+            /* Bento Two-Column Layout */
+            .bento {
+                display: grid;
+                grid-template-columns: minmax(0, 1.38fr) minmax(330px, 0.92fr);
+                gap: 16px;
+                align-items: start;
+            }
+            .col {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                min-width: 0;
+            }
+            .col.l {
+                position: sticky;
+                top: 14px;
+            }
+
+            /* Cards */
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                padding: 16px;
+                transition:
+                    border-color var(--t-med) var(--ease),
+                    background var(--t-med) var(--ease);
+            }
+            .card-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+            .sec-label {
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--muted);
+            }
+
+            /* 3D Stage Card */
+            .stage {
+                padding: 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .stage-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .stage-title-group {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+            }
+            .stage-title {
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--text);
+                letter-spacing: -0.01em;
+            }
+            .fn-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 4px 11px;
+                border-radius: 999px;
+                background: var(--green-soft);
+                border: 1px solid rgba(52, 211, 153, 0.28);
+                color: var(--green);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                white-space: nowrap;
+                transition:
+                    background var(--t-med) var(--ease),
+                    border-color var(--t-med) var(--ease),
+                    color var(--t-med) var(--ease);
+            }
+            .fn-pill.zero {
+                background: var(--yellow-soft);
+                border-color: rgba(255, 214, 10, 0.3);
+                color: var(--yellow);
+            }
+            .stage-btns {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .sbtn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                height: 31px;
+                padding: 0 11px;
+                border-radius: 9px;
+                background: var(--panel-2);
+                border: 1px solid var(--line);
+                color: var(--text);
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .sbtn:hover {
+                background: var(--panel-3);
+                border-color: var(--line-strong);
+            }
+            .sbtn:active {
+                transform: scale(0.96);
+            }
+            .sbtn.active {
+                background: var(--yellow-soft);
+                border-color: rgba(255, 214, 10, 0.4);
+                color: var(--yellow);
+            }
+
+            .canvas-shell {
+                position: relative;
+                width: 100%;
+                aspect-ratio: 16 / 10.6;
+                min-height: 340px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            #cv {
+                display: block;
+                width: 100%;
+                height: 100%;
+                touch-action: none;
+                cursor: grab;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            #cv:active {
+                cursor: grabbing;
+            }
+
+            /* On-canvas floating zoom cluster */
+            .cam-float {
+                position: absolute;
+                right: 12px;
+                bottom: 12px;
+                display: flex;
+                gap: 3px;
+                padding: 4px;
+                border-radius: 11px;
+                background: rgba(10, 10, 12, 0.84);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(10px);
+                z-index: 6;
+            }
+            .cam-btn {
+                width: 30px;
+                height: 30px;
+                border: 0;
+                border-radius: 7px;
+                background: transparent;
+                color: var(--muted);
+                display: grid;
+                place-items: center;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .cam-btn:hover {
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--yellow);
+            }
+            .cam-btn:active {
+                transform: scale(0.92);
+            }
+
+            .stage-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                flex-wrap: wrap;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: var(--muted);
+                padding: 0 2px;
+            }
+            .legend {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                flex-wrap: wrap;
+            }
+            .leg-item {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--text);
+            }
+            .leg-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+            }
+            .hint-text {
+                color: var(--dim);
+            }
+
+            /* Calculation Card (matches Calculus.html) */
+            .calculation {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
+                padding: 16px 18px;
+            }
+            .calc-left {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                min-width: 0;
+            }
+            .calc-ans {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 26px;
+                font-weight: 800;
+                color: var(--green);
+                letter-spacing: -0.02em;
+                font-variant-numeric: tabular-nums;
+                line-height: 1.15;
+                transition: color var(--t-med) var(--ease);
+            }
+            .calc-ans.zero {
+                color: var(--yellow);
+            }
+            .calc-sub {
+                font-size: 11.5px;
+                color: var(--muted);
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+            .status-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: var(--green);
+                flex: none;
+                transition: background var(--t-med) var(--ease);
+            }
+            .status-dot.zero {
+                background: var(--yellow);
+            }
+            .calc-eq {
+                padding: 10px 14px;
+                border-radius: 11px;
+                background: #000000;
+                border: 1px solid var(--line);
+                font-size: 13px;
+                color: var(--text);
+                max-width: 100%;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .calc-eq::-webkit-scrollbar {
+                display: none;
+            }
+
+            /* Vectors Input Card */
+            .vec-header-row {
+                display: grid;
+                grid-template-columns: 34px repeat(3, minmax(0, 1fr));
+                gap: 8px;
+                margin-bottom: 6px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                color: var(--dim);
+                text-align: center;
+            }
+            .vec-row {
+                display: grid;
+                grid-template-columns: 34px repeat(3, minmax(0, 1fr));
+                gap: 8px;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+            .vtag {
+                width: 34px;
+                height: 36px;
+                border-radius: 10px;
+                display: grid;
+                place-items: center;
+                font-family: "JetBrains Mono", monospace;
+                font-weight: 800;
+                font-size: 13px;
+            }
+            .vtag.a {
+                color: var(--yellow);
+                background: var(--yellow-soft);
+                border: 1px solid rgba(255, 214, 10, 0.28);
+            }
+            .vtag.b {
+                color: var(--azure);
+                background: var(--azure-soft);
+                border: 1px solid rgba(88, 196, 221, 0.28);
+            }
+            .coord-box {
+                width: 100%;
+                height: 36px;
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                color: var(--text);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                text-align: center;
+                outline: none;
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease),
+                    box-shadow var(--t-fast) var(--ease);
+                -moz-appearance: textfield;
+            }
+            .coord-box::-webkit-outer-spin-button,
+            .coord-box::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            .coord-box:hover {
+                border-color: var(--line-strong);
+            }
+            .coord-box.a:focus {
+                border-color: var(--yellow);
+                box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.14);
+            }
+            .coord-box.b:focus {
+                border-color: var(--azure);
+                box-shadow: 0 0 0 2px rgba(88, 196, 221, 0.14);
+            }
+            .coord-box.invalid {
+                border-color: var(--coral);
+                color: var(--coral);
+            }
+
+            .action-row {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-top: 12px;
+            }
+            .act-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                height: 36px;
+                border-radius: 10px;
+                background: var(--panel-2);
+                border: 1px solid var(--line);
+                color: var(--text);
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    background var(--t-fast) var(--ease),
+                    border-color var(--t-fast) var(--ease),
+                    color var(--t-fast) var(--ease),
+                    transform var(--t-fast) var(--ease);
+            }
+            .act-btn:hover {
+                border-color: rgba(255, 214, 10, 0.35);
+                color: var(--yellow);
+                background: var(--panel-3);
+            }
+            .act-btn:active {
+                transform: scale(0.97);
+            }
+
+            /* Visual Options Card */
+            .tog-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .tog-tile {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 10px 12px;
+                border-radius: 11px;
+                background: #000000;
+                border: 1px solid var(--line);
+                cursor: pointer;
+                transition:
+                    border-color var(--t-fast) var(--ease),
+                    background var(--t-fast) var(--ease);
+            }
+            .tog-tile:hover {
+                border-color: var(--line-strong);
+            }
+            .tog-tile.on {
+                border-color: rgba(255, 214, 10, 0.32);
+                background: rgba(255, 214, 10, 0.04);
+            }
+            .tog-name {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text);
+                text-align: left;
+            }
+            .switch {
+                width: 34px;
+                height: 20px;
+                border-radius: 999px;
+                background: var(--panel-3);
+                border: 1px solid var(--line-strong);
+                position: relative;
+                flex: none;
+                transition:
+                    background var(--t-med) var(--ease),
+                    border-color var(--t-med) var(--ease);
+            }
+            .switch::after {
+                content: "";
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: var(--muted);
+                transition:
+                    transform var(--t-med) var(--ease),
+                    background var(--t-med) var(--ease);
+            }
+            .tog-tile.on .switch {
+                background: var(--yellow);
+                border-color: var(--yellow);
+            }
+            .tog-tile.on .switch::after {
+                transform: translateX(14px);
+                background: #000000;
+            }
+
+            /* Step-by-step KaTeX Working Card */
+            .work-steps {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .step-box {
+                background: #000000;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 11px 13px;
+            }
+            .step-label {
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--dim);
+                margin-bottom: 8px;
+            }
+            .math-scroll {
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding: 2px 0;
+            }
+            .math-scroll::-webkit-scrollbar {
+                display: none;
+            }
+            .mx {
+                display: inline-grid;
+                grid-template-columns: repeat(3, auto);
+                gap: 4px 18px;
+                border-left: 2px solid var(--muted);
+                border-right: 2px solid var(--muted);
+                border-radius: 6px;
+                padding: 5px 14px;
+                text-align: center;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-variant-numeric: tabular-nums;
+            }
+            .cof-lines {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+                color: var(--text);
+            }
+            .dir-notes {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                color: var(--muted);
+            }
+            .dir-notes b {
+                color: var(--text);
+                font-weight: 600;
+            }
+
+            /* Collapsible Properties Drawer (smooth grid-template-rows) */
+            .drawer-btn {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: transparent;
+                border: 0;
+                padding: 2px 0;
+                cursor: pointer;
+                color: var(--muted);
+                transition: color var(--t-fast) var(--ease);
+            }
+            .drawer-btn:hover {
+                color: var(--text);
+            }
+            .drawer-chev {
+                transition: transform var(--t-med) var(--ease);
+            }
+            .drawer-open .drawer-chev {
+                transform: rotate(180deg);
+            }
+            .drawer-body {
+                display: grid;
+                grid-template-rows: 0fr;
+                opacity: 0;
+                transition:
+                    grid-template-rows var(--t-med) var(--ease),
+                    opacity var(--t-med) var(--ease),
+                    margin-top var(--t-med) var(--ease);
+                margin-top: 0;
+            }
+            .drawer-open .drawer-body {
+                grid-template-rows: 1fr;
+                opacity: 1;
+                margin-top: 10px;
+            }
+            .drawer-inner {
+                overflow: hidden;
+            }
+            .kv-list {
+                display: flex;
+                flex-direction: column;
+            }
+            .kv {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                padding: 8px 0;
+                border-bottom: 1px solid var(--line);
+                gap: 12px;
+            }
+            .kv:last-child {
+                border-bottom: 0;
+                padding-bottom: 2px;
+            }
+            .kv .k {
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .kv .v {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+                color: var(--text);
+            }
+
+            /* Focus Fullscreen Mode (Zero Bleed-Through) */
+            .fs-bar,
+            .fs-dock {
+                display: none;
+            }
+            body.stage-locked {
+                overflow: hidden !important;
+                background: #000000 !important;
+            }
+            body.stage-locked .top,
+            body.stage-locked .col.r,
+            body.stage-locked .col.l > :not(.stage) {
+                display: none !important;
+            }
+            body.stage-locked .col.l {
+                position: static !important;
+            }
+            body.stage-locked .stage {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 9999 !important;
+                width: 100vw !important;
+                height: 100dvh !important;
+                border-radius: 0 !important;
+                border: 0 !important;
+                padding: 0 !important;
+                background: #000000 !important;
+                gap: 0 !important;
+            }
+            body.stage-locked .stage-head,
+            body.stage-locked .stage-foot {
+                display: none !important;
+            }
+            body.stage-locked .canvas-shell {
+                position: absolute !important;
+                inset: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                aspect-ratio: auto !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+            }
+            body.stage-locked .cam-float {
+                bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+                right: 18px;
+            }
+            body.stage-locked .fs-bar {
+                display: flex;
+                position: fixed;
+                top: calc(14px + env(safe-area-inset-top, 0px));
+                left: 16px;
+                right: 16px;
+                z-index: 10002;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                pointer-events: none;
+            }
+            body.stage-locked .fs-bar > * {
+                pointer-events: auto;
+            }
+            .fs-pill-group {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                padding: 6px 12px;
+                border-radius: 12px;
+                background: rgba(10, 10, 12, 0.85);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(12px);
+            }
+            .fs-res {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--green);
+                font-variant-numeric: tabular-nums;
+            }
+            .fs-res.zero {
+                color: var(--yellow);
+            }
+            body.stage-locked .fs-dock {
+                display: flex;
+                position: fixed;
+                left: 18px;
+                bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+                z-index: 10002;
+                gap: 6px;
+                padding: 5px;
+                border-radius: 12px;
+                background: rgba(10, 10, 12, 0.85);
+                border: 1px solid var(--line);
+                backdrop-filter: blur(12px);
+                flex-wrap: wrap;
+                max-width: calc(100vw - 190px);
+            }
+
+            /* KaTeX dark tweaks */
+            .katex {
+                font-size: 1.02em;
+            }
+
+            @media (max-width: 960px) {
+                .bento {
+                    grid-template-columns: 1fr;
+                }
+                .col.l {
+                    position: static;
+                }
+                .canvas-shell {
+                    aspect-ratio: 4 / 3.2;
+                    min-height: 300px;
+                }
+            }
+            @media (max-width: 540px) {
+                .wrap {
+                    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px
+                        calc(22px + env(safe-area-inset-bottom, 0px));
+                }
+                .calc-ans {
+                    font-size: 22px;
+                }
+                .tog-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header class="top">
+                <div class="brand">
+                    <svg class="logo" viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            fill="currentColor"
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <div class="brand-main">TOOLMENT</div>
+                        <div class="brand-sub">Cross Product 3D</div>
+                    </div>
+                </div>
+                <div class="top-actions">
+                    <button
+                        class="pill-btn"
+                        id="fullPageBtn"
+                        title="Toggle full webpage fullscreen (/)"
+                    >
+                        <svg class="i" viewBox="0 0 24 24">
+                            <path
+                                d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                            />
+                        </svg>
+                        <span>Full Page</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="bento">
+                <section class="col l">
+                    <div class="card stage" id="stageCard">
+                        <div class="stage-head">
+                            <div class="stage-title-group">
+                                <span class="stage-title">3D Vector Space</span>
+                                <span class="fn-pill" id="stageBadge"
+                                    >A × B</span
+                                >
+                            </div>
+                            <div class="stage-btns">
+                                <button
+                                    class="sbtn"
+                                    id="topBtn"
+                                    title="Top XY plane view"
+                                >
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <rect
+                                            x="4"
+                                            y="4"
+                                            width="16"
+                                            height="16"
+                                            rx="2"
+                                        />
+                                        <circle cx="12" cy="12" r="2.2" />
+                                    </svg>
+                                    <span>Top</span>
+                                </button>
+                                <button
+                                    class="sbtn"
+                                    id="resetBtn"
+                                    title="Reset camera (R)"
+                                >
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                        <path d="M3 3v5h5" />
+                                    </svg>
+                                    <span>Reset</span>
+                                </button>
+                                <button
+                                    class="sbtn"
+                                    id="focusBtn"
+                                    title="Focus 3D view (/)"
+                                >
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path
+                                            d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                                        />
+                                    </svg>
+                                    <span>Focus</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Focus Fullscreen Header -->
+                        <div class="fs-bar" id="fsBar">
+                            <div class="fs-pill-group">
+                                <span
+                                    style="
+                                        font-weight: 800;
+                                        font-size: 11px;
+                                        letter-spacing: 0.16em;
+                                        color: var(--yellow);
+                                    "
+                                    >A × B</span
+                                >
+                                <span class="fs-res" id="fsRes">⟨0, 0, 6⟩</span>
+                            </div>
+                            <div class="stage-btns">
+                                <button class="sbtn" id="fsResetBtn">
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                        <path d="M3 3v5h5" />
+                                    </svg>
+                                    <span>Reset</span>
+                                </button>
+                                <button class="sbtn" id="fsExitBtn">
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                    <span>Exit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Focus Fullscreen Quick Dock -->
+                        <div class="fs-dock" id="fsDock">
+                            <button class="sbtn" id="fsSwapBtn">Swap</button>
+                            <button class="sbtn" id="fsOrbitBtn">Orbit</button>
+                        </div>
+
+                        <div class="canvas-shell" id="canvasShell">
+                            <canvas
+                                id="cv"
+                                aria-label="Interactive 3D cross product graph"
+                            ></canvas>
+                            <div class="cam-float">
+                                <button
+                                    class="cam-btn"
+                                    id="zInBtn"
+                                    title="Zoom in"
+                                    aria-label="Zoom in"
+                                >
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                </button>
+                                <button
+                                    class="cam-btn"
+                                    id="zOutBtn"
+                                    title="Zoom out"
+                                    aria-label="Zoom out"
+                                >
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M5 12h14" />
+                                    </svg>
+                                </button>
+                                <button
+                                    class="cam-btn"
+                                    id="isoBtn"
+                                    title="Isometric view"
+                                    aria-label="Isometric view"
+                                >
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"
+                                        />
+                                        <path
+                                            d="M12 12l8-4.5M12 12v9M12 12L4 7.5"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="stage-foot">
+                            <div class="legend">
+                                <span class="leg-item"
+                                    ><i
+                                        class="leg-dot"
+                                        style="background: var(--yellow)"
+                                    ></i
+                                    >A</span
+                                >
+                                <span class="leg-item"
+                                    ><i
+                                        class="leg-dot"
+                                        style="background: var(--azure)"
+                                    ></i
+                                    >B</span
+                                >
+                                <span class="leg-item"
+                                    ><i
+                                        class="leg-dot"
+                                        style="background: var(--green)"
+                                    ></i
+                                    >A × B</span
+                                >
+                            </div>
+                            <span class="hint-text"
+                                >Drag to orbit · Scroll to zoom</span
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Calculation Card -->
+                    <div class="card calculation" id="calculation">
+                        <div class="calc-left">
+                            <span class="sec-label">Calculation</span>
+                            <div class="calc-ans" id="calcAns">⟨0, 0, 6⟩</div>
+                            <div class="calc-sub">
+                                <span class="status-dot" id="statusDot"></span>
+                                <span id="statusText"
+                                    >Right-hand rule · perpendicular to A and
+                                    B</span
+                                >
+                            </div>
+                        </div>
+                        <div class="calc-eq" id="calcEq"></div>
+                    </div>
+                </section>
+
+                <section class="col r">
+                    <!-- Vectors Card -->
+                    <div class="card">
+                        <div class="card-head">
+                            <span class="sec-label">Vectors</span>
+                            <span
+                                style="
+                                    font-family:
+                                        &quot;JetBrains Mono&quot;, monospace;
+                                    font-size: 11px;
+                                    color: var(--dim);
+                                "
+                                >−10 to 10</span
+                            >
+                        </div>
+
+                        <div class="vec-header-row">
+                            <span></span><span>X</span><span>Y</span
+                            ><span>Z</span>
+                        </div>
+                        <div class="vec-row">
+                            <span class="vtag a">A</span>
+                            <input
+                                class="coord-box a"
+                                id="a0"
+                                type="number"
+                                min="-10"
+                                max="10"
+                                step="0.5"
+                                inputmode="decimal"
+                                aria-label="A x"
+                            />
+                            <input
+                                class="coord-box a"
+                                id="a1"
+                                type="number"
+                                min="-10"
+                                max="10"
+                                step="0.5"
+                                inputmode="decimal"
+                                aria-label="A y"
+                            />
+                            <input
+                                class="coord-box a"
+                                id="a2"
+                                type="number"
+                                min="-10"
+                                max="10"
+                                step="0.5"
+                                inputmode="decimal"
+                                aria-label="A z"
+                            />
+                        </div>
+                        <div class="vec-row" style="margin-bottom: 0">
+                            <span class="vtag b">B</span>
+                            <input
+                                class="coord-box b"
+                                id="b0"
+                                type="number"
+                                min="-10"
+                                max="10"
+                                step="0.5"
+                                inputmode="decimal"
+                                aria-label="B x"
+                            />
+                            <input
+                                class="coord-box b"
+                                id="b1"
+                                type="number"
+                                min="-10"
+                                max="10"
+                                step="0.5"
+                                inputmode="decimal"
+                                aria-label="B y"
+                            />
+                            <input
+                                class="coord-box b"
+                                id="b2"
+                                type="number"
+                                min="-10"
+                                max="10"
+                                step="0.5"
+                                inputmode="decimal"
+                                aria-label="B z"
+                            />
+                        </div>
+
+                        <div class="action-row">
+                            <button class="act-btn" id="swapBtn">
+                                <svg class="i" viewBox="0 0 24 24">
+                                    <path
+                                        d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"
+                                    />
+                                </svg>
+                                <span>Swap A ↔ B</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Display Overlays Card -->
+                    <div class="card">
+                        <div class="card-head">
+                            <span class="sec-label">3D Overlays</span>
+                        </div>
+                        <div class="tog-grid">
+                            <button
+                                class="tog-tile on"
+                                id="togPara"
+                                type="button"
+                            >
+                                <span class="tog-name">Parallelogram</span>
+                                <span class="switch"></span>
+                            </button>
+                            <button
+                                class="tog-tile on"
+                                id="togArc"
+                                type="button"
+                            >
+                                <span class="tog-name">Angle Arc θ</span>
+                                <span class="switch"></span>
+                            </button>
+                            <button
+                                class="tog-tile on"
+                                id="togDrop"
+                                type="button"
+                            >
+                                <span class="tog-name">Drop Lines</span>
+                                <span class="switch"></span>
+                            </button>
+                            <button
+                                class="tog-tile"
+                                id="togOrbit"
+                                type="button"
+                            >
+                                <span class="tog-name">Auto-Orbit</span>
+                                <span class="switch"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-step KaTeX Working Card -->
+                    <div class="card">
+                        <div class="card-head">
+                            <span class="sec-label">Step-by-Step Working</span>
+                        </div>
+                        <div class="work-steps">
+                            <div class="step-box">
+                                <div class="step-label">
+                                    1 · Determinant Matrix
+                                </div>
+                                <div class="math-scroll" id="workDet"></div>
+                            </div>
+                            <div class="step-box">
+                                <div class="step-label">
+                                    2 · Cofactor Expansion
+                                </div>
+                                <div class="math-scroll" id="workCof"></div>
+                            </div>
+                            <div class="step-box">
+                                <div class="step-label">
+                                    3 · Direction &amp; Unit Vector
+                                </div>
+                                <div class="dir-notes" id="workDir"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Properties & Verification Card -->
+                    <div class="card" id="propsCard">
+                        <button
+                            class="drawer-btn"
+                            id="propsToggle"
+                            type="button"
+                            aria-expanded="false"
+                        >
+                            <span class="sec-label"
+                                >Properties &amp; Verification</span
+                            >
+                            <svg
+                                class="i drawer-chev"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div class="drawer-body">
+                            <div class="drawer-inner">
+                                <div class="kv-list">
+                                    <div class="kv">
+                                        <span class="k">Magnitude |A × B|</span>
+                                        <span class="v" id="kvMag">–</span>
+                                    </div>
+                                    <div class="kv">
+                                        <span class="k"
+                                            >Parallelogram Area</span
+                                        >
+                                        <span class="v" id="kvArea">–</span>
+                                    </div>
+                                    <div class="kv">
+                                        <span class="k">Angle θ</span>
+                                        <span class="v" id="kvAng">–</span>
+                                    </div>
+                                    <div class="kv">
+                                        <span class="k">sin θ</span>
+                                        <span class="v" id="kvSin">–</span>
+                                    </div>
+                                    <div class="kv">
+                                        <span class="k">(A×B)·A , (A×B)·B</span>
+                                        <span class="v" id="kvChk">–</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <script>
+            (() => {
+                const $ = (id) => document.getElementById(id);
+
+                const COLORS = {
+                    A: "#ffd60a",
+                    B: "#2a3b81",
+                    C: "#18d043",
+                    X: "#ff6b6b",
+                    Y: "#a3e635",
+                    Z: "#a78bfa",
+                };
+
+                const state = {
+                    A: [3, 0, 0],
+                    B: [1, 2, 0],
+                    // Animated display vectors for buttery transitions
+                    curA: [3, 0, 0],
+                    curB: [1, 2, 0],
+                    // Target vs current camera
+                    yaw: -0.62,
+                    pitch: 0.44,
+                    zoom: 1,
+                    tYaw: -0.62,
+                    tPitch: 0.44,
+                    tZoom: 1,
+                    showPara: true,
+                    showArc: true,
+                    showDrop: true,
+                    autoOrbit: false,
+                    focus: false,
+                };
+
+                /* ---------- Math Helpers ---------- */
+                const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+                const fmt = (n) => {
+                    if (!isFinite(n)) return "∞";
+                    const r = Math.round(n * 1000) / 1000;
+                    return (Object.is(r, -0) ? 0 : r)
+                        .toString()
+                        .replace("-", "−");
+                };
+                const fmtTex = (n) => {
+                    if (!isFinite(n)) return "\\infty";
+                    const r = Math.round(n * 1000) / 1000;
+                    return (Object.is(r, -0) ? 0 : r).toString();
+                };
+                const fmtParenTex = (n) =>
+                    n < 0 ? `(${fmtTex(n)})` : fmtTex(n);
+
+                const cross = (a, b) => [
+                    a[1] * b[2] - a[2] * b[1],
+                    a[2] * b[0] - a[0] * b[2],
+                    a[0] * b[1] - a[1] * b[0],
+                ];
+                const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+                const len = (a) => Math.hypot(a[0], a[1], a[2]);
+                const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+                const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+                const norm = (a) => {
+                    const l = len(a);
+                    return l > 1e-9 ? mul(a, 1 / l) : [0, 0, 0];
+                };
+
+                /* ---------- KaTeX Renderer (with Crisp Offline Fallback) ---------- */
+                function renderTex(
+                    el,
+                    tex,
+                    displayMode = false,
+                    fallbackHtml = "",
+                ) {
+                    if (!el) return;
+                    if (window.katex && window.katex.render) {
+                        try {
+                            window.katex.render(tex, el, {
+                                displayMode,
+                                throwOnError: false,
+                            });
+                            return;
+                        } catch (_) {}
+                    }
+                    el.innerHTML = fallbackHtml;
+                }
+
+                /* ---------- UI Readout & KaTeX Working ---------- */
+                function updateReadout() {
+                    const { A, B } = state;
+                    const C = cross(A, B);
+                    const m = len(C);
+                    const mA = len(A);
+                    const mB = len(B);
+                    const isZero = m < 1e-9;
+
+                    const vecStr = `⟨${C.map(fmt).join(", ")}⟩`;
+                    const calcAns = $("calcAns");
+                    calcAns.textContent = vecStr;
+                    calcAns.classList.toggle("zero", isZero);
+
+                    const fsRes = $("fsRes");
+                    fsRes.textContent = vecStr;
+                    fsRes.classList.toggle("zero", isZero);
+
+                    const stageBadge = $("stageBadge");
+                    stageBadge.classList.toggle("zero", isZero);
+                    renderTex(
+                        stageBadge,
+                        `\\vec{A}\\times\\vec{B} = \\langle ${C.map(fmtTex).join(",\\,")} \\rangle`,
+                        false,
+                        `A × B = ${vecStr}`,
+                    );
+
+                    $("statusDot").classList.toggle("zero", isZero);
+                    $("statusText").textContent = isZero
+                        ? mA < 1e-9 || mB < 1e-9
+                            ? "Zero vector · one input is zero"
+                            : "Parallel vectors · cross product is zero"
+                        : "Right-hand rule · perpendicular to A and B";
+
+                    // Calculation equation pill
+                    if (mA < 1e-9 || mB < 1e-9) {
+                        renderTex(
+                            $("calcEq"),
+                            `|\\vec{A}\\times\\vec{B}| = 0`,
+                            false,
+                            `|A × B| = 0`,
+                        );
+                    } else {
+                        const cosT = clamp(dot(A, B) / (mA * mB), -1, 1);
+                        const deg = (Math.acos(cosT) * 180) / Math.PI;
+                        renderTex(
+                            $("calcEq"),
+                            `|\\vec{A}\\times\\vec{B}| = ${fmtTex(mA)}\\cdot${fmtTex(mB)}\\sin(${fmtTex(deg)}^\\circ) = ${fmtTex(m)}`,
+                            false,
+                            `|A × B| = ${fmt(mA)} · ${fmt(mB)} · sin(${fmt(deg)}°) = <b>${fmt(m)}</b>`,
+                        );
+                    }
+
+                    // Properties drawer
+                    $("kvMag").textContent = fmt(m);
+                    $("kvArea").textContent = fmt(m);
+                    $("kvChk").textContent =
+                        `${fmt(dot(C, A))} , ${fmt(dot(C, B))}`;
+                    if (mA < 1e-9 || mB < 1e-9) {
+                        $("kvAng").textContent = "undefined";
+                        $("kvSin").textContent = "undefined";
+                    } else {
+                        const cosT = clamp(dot(A, B) / (mA * mB), -1, 1);
+                        $("kvAng").textContent =
+                            `${fmt((Math.acos(cosT) * 180) / Math.PI)}°`;
+                        $("kvSin").textContent = fmt(m / (mA * mB));
+                    }
+
+                    // Step 1: Determinant Matrix
+                    const detTex = `\\vec{A}\\times\\vec{B} = \\begin{vmatrix} \\hat{\\imath} & \\hat{\\jmath} & \\hat{k} \\\\ ${A.map(fmtTex).join(" & ")} \\\\ ${B.map(fmtTex).join(" & ")} \\end{vmatrix}`;
+                    const detFallback =
+                        `<div style="display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:13px">` +
+                        `<span style="color:var(--green);font-weight:700">A × B =</span>` +
+                        `<div class="mx">` +
+                        `<span style="color:var(--coral)">î</span><span style="color:var(--lime)">ĵ</span><span style="color:var(--violet)">k̂</span>` +
+                        A.map(
+                            (v) =>
+                                `<span style="color:var(--yellow)">${fmt(v)}</span>`,
+                        ).join("") +
+                        B.map(
+                            (v) =>
+                                `<span style="color:var(--azure)">${fmt(v)}</span>`,
+                        ).join("") +
+                        `</div></div>`;
+                    renderTex($("workDet"), detTex, true, detFallback);
+
+                    // Step 2: Cofactor Expansion
+                    const vx = A[1] * B[2] - A[2] * B[1];
+                    const vy = A[0] * B[2] - A[2] * B[0];
+                    const vz = A[0] * B[1] - A[1] * B[0];
+                    const fp = (n) => (n < 0 ? `(${fmt(n)})` : fmt(n));
+                    const cofTex = `\\begin{aligned}
+                        \\hat{\\imath}:\\;& (${fmtParenTex(A[1])}\\cdot${fmtParenTex(B[2])} - ${fmtParenTex(A[2])}\\cdot${fmtParenTex(B[1])}) = ${fmtTex(vx)} \\\\
+                        -\\hat{\\jmath}:\\;& -(${fmtParenTex(A[0])}\\cdot${fmtParenTex(B[2])} - ${fmtParenTex(A[2])}\\cdot${fmtParenTex(B[0])}) = ${fmtTex(-vy)} \\\\
+                        +\\hat{k}:\\;& (${fmtParenTex(A[0])}\\cdot${fmtParenTex(B[1])} - ${fmtParenTex(A[1])}\\cdot${fmtParenTex(B[0])}) = ${fmtTex(vz)}
+                    \\end{aligned}`;
+                    const cofFallback =
+                        `<div class="cof-lines">` +
+                        `<div><span style="color:var(--coral)">+î</span> · (${fp(A[1])}·${fp(B[2])} − ${fp(A[2])}·${fp(B[1])}) = <b style="color:var(--green)">${fmt(vx)}</b></div>` +
+                        `<div><span style="color:var(--lime)">−ĵ</span> · (${fp(A[0])}·${fp(B[2])} − ${fp(A[2])}·${fp(B[0])}) = <b style="color:var(--green)">${fmt(-vy)}</b></div>` +
+                        `<div><span style="color:var(--violet)">+k̂</span> · (${fp(A[0])}·${fp(B[1])} − ${fp(A[1])}·${fp(B[0])}) = <b style="color:var(--green)">${fmt(vz)}</b></div>` +
+                        `</div>`;
+                    renderTex($("workCof"), cofTex, true, cofFallback);
+
+                    // Step 3: Direction & Unit Vector
+                    const dirEl = $("workDir");
+                    if (isZero) {
+                        dirEl.innerHTML =
+                            "<div>Result is the zero vector — <b>no direction</b>.</div>" +
+                            "<div>Vectors A and B are collinear or zero.</div>";
+                    } else {
+                        const u = C.map((v) => v / m);
+                        const axDeg = (v) =>
+                            fmt((Math.acos(clamp(v, -1, 1)) * 180) / Math.PI) +
+                            "°";
+                        const names = ["X", "Y", "Z"];
+                        let k = 0;
+                        for (let i = 1; i < 3; i++)
+                            if (Math.abs(u[i]) > Math.abs(u[k])) k = i;
+                        const lead = (u[k] < 0 ? "−" : "+") + names[k];
+                        const exact = Math.abs(u[k]) > 0.9995;
+                        dirEl.innerHTML =
+                            `<div>Unit vector û = <b>⟨${u.map(fmt).join(", ")}⟩</b></div>` +
+                            `<div>Axis angles: X <b>${axDeg(u[0])}</b> · Y <b>${axDeg(u[1])}</b> · Z <b>${axDeg(u[2])}</b></div>` +
+                            `<div>Points ${exact ? "exactly along" : "mostly along"} <b>${lead}</b> (⟂ to A &amp; B)</div>`;
+                    }
+                }
+
+                /* ---------- Inputs & Presets ---------- */
+                const idMap = {
+                    a0: ["A", 0],
+                    a1: ["A", 1],
+                    a2: ["A", 2],
+                    b0: ["B", 0],
+                    b1: ["B", 1],
+                    b2: ["B", 2],
+                };
+
+                function syncInputs() {
+                    for (const id in idMap) {
+                        const el = $(id);
+                        if (document.activeElement !== el) {
+                            const [key, idx] = idMap[id];
+                            el.value = state[key][idx];
+                            el.classList.remove("invalid");
+                        }
+                    }
+                }
+
+                for (const id in idMap) {
+                    const el = $(id);
+                    el.addEventListener("input", () => {
+                        const raw = el.value.trim();
+                        if (raw === "" || raw === "-" || raw === ".") return;
+                        const num = parseFloat(raw);
+                        if (!isFinite(num) || num < -10 || num > 10) {
+                            el.classList.add("invalid");
+                            return;
+                        }
+                        el.classList.remove("invalid");
+                        const [key, idx] = idMap[id];
+                        state[key][idx] = Math.round(num * 100) / 100;
+                        updateReadout();
+                    });
+                    el.addEventListener("change", () => {
+                        const num = parseFloat(el.value);
+                        const [key, idx] = idMap[id];
+                        if (!isFinite(num)) {
+                            el.value = state[key][idx];
+                            el.classList.remove("invalid");
+                            return;
+                        }
+                        state[key][idx] = clamp(
+                            Math.round(num * 100) / 100,
+                            -10,
+                            10,
+                        );
+                        el.value = state[key][idx];
+                        el.classList.remove("invalid");
+                        updateReadout();
+                    });
+                }
+
+                function doSwap() {
+                    const tmp = state.A;
+                    state.A = state.B;
+                    state.B = tmp;
+                    syncInputs();
+                    updateReadout();
+                }
+
+                $("swapBtn").addEventListener("click", doSwap);
+                $("fsSwapBtn").addEventListener("click", doSwap);
+
+                /* ---------- Overlay Toggles ---------- */
+                function bindToggle(btnId, prop) {
+                    const el = $(btnId);
+                    el.addEventListener("click", () => {
+                        state[prop] = !state[prop];
+                        el.classList.toggle("on", state[prop]);
+                        if (prop === "autoOrbit") {
+                            $("fsOrbitBtn").classList.toggle(
+                                "active",
+                                state.autoOrbit,
+                            );
+                        }
+                    });
+                }
+                bindToggle("togPara", "showPara");
+                bindToggle("togArc", "showArc");
+                bindToggle("togDrop", "showDrop");
+                bindToggle("togOrbit", "autoOrbit");
+
+                $("fsOrbitBtn").addEventListener("click", () => {
+                    state.autoOrbit = !state.autoOrbit;
+                    $("togOrbit").classList.toggle("on", state.autoOrbit);
+                    $("fsOrbitBtn").classList.toggle("active", state.autoOrbit);
+                });
+
+                /* ---------- Properties Drawer ---------- */
+                $("propsToggle").addEventListener("click", () => {
+                    const open = $("propsCard").classList.toggle("drawer-open");
+                    $("propsToggle").setAttribute(
+                        "aria-expanded",
+                        String(open),
+                    );
+                });
+
+                /* ---------- Focus & Fullscreen (Matches Calculus.html) ---------- */
+                function setFocus(on) {
+                    state.focus = on;
+                    document.body.classList.toggle("stage-locked", on);
+                    $("focusBtn").classList.toggle("active", on);
+                    resize();
+                }
+
+                function toggleFullPage() {
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    } else {
+                        document.documentElement
+                            .requestFullscreen()
+                            .catch(() => {});
+                    }
+                }
+
+                function toggleFocusAndFullscreen() {
+                    const goingOn = !state.focus && !document.fullscreenElement;
+                    if (goingOn) {
+                        fsTriggeredBySlash = true;
+                        setFocus(true);
+                        if (!document.fullscreenElement) {
+                            document.documentElement
+                                .requestFullscreen()
+                                .catch(() => {});
+                        }
+                    } else {
+                        fsTriggeredBySlash = false;
+                        setFocus(false);
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen().catch(() => {});
+                        }
+                    }
+                }
+
+                $("focusBtn").addEventListener("click", () =>
+                    setFocus(!state.focus),
+                );
+                $("fsExitBtn").addEventListener("click", () => {
+                    setFocus(false);
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                });
+                $("fullPageBtn").addEventListener("click", toggleFullPage);
+
+                let fsTriggeredBySlash = false;
+                document.addEventListener("fullscreenchange", () => {
+                    const isFs = !!document.fullscreenElement;
+                    $("fullPageBtn").classList.toggle("active", isFs);
+                    if (!isFs && fsTriggeredBySlash) {
+                        fsTriggeredBySlash = false;
+                        if (state.focus) setFocus(false);
+                    } else {
+                        resize();
+                    }
+                });
+
+                /* ---------- Camera Controls ---------- */
+                function resetCamera() {
+                    state.tYaw = -0.62;
+                    state.tPitch = 0.44;
+                    state.tZoom = 1;
+                }
+                $("resetBtn").addEventListener("click", resetCamera);
+                $("fsResetBtn").addEventListener("click", resetCamera);
+                $("topBtn").addEventListener("click", () => {
+                    state.tPitch = Math.PI / 2 - 0.001;
+                    state.tYaw = 0;
+                });
+                $("isoBtn").addEventListener("click", () => {
+                    state.tYaw = -Math.PI / 4;
+                    state.tPitch = 0.615;
+                });
+                $("zInBtn").addEventListener("click", () => {
+                    state.tZoom = clamp(state.tZoom * 1.22, 0.25, 6);
+                });
+                $("zOutBtn").addEventListener("click", () => {
+                    state.tZoom = clamp(state.tZoom / 1.22, 0.25, 6);
+                });
+
+                /* ---------- Keyboard Shortcuts ---------- */
+                window.addEventListener("keydown", (e) => {
+                    const tag = document.activeElement?.tagName;
+                    if (
+                        tag === "INPUT" ||
+                        tag === "TEXTAREA" ||
+                        e.ctrlKey ||
+                        e.metaKey ||
+                        e.altKey
+                    )
+                        return;
+                    if (e.key === "/" || (e.code === "Slash" && !e.shiftKey)) {
+                        e.preventDefault();
+                        toggleFocusAndFullscreen();
+                    } else if (e.key === "Escape") {
+                        if (state.focus) setFocus(false);
+                        if (document.fullscreenElement)
+                            document.exitFullscreen().catch(() => {});
+                    } else if (e.key === "r" || e.key === "R") {
+                        resetCamera();
+                    }
+                });
+
+                /* ---------- 3D Canvas Engine ---------- */
+                const cv = $("cv");
+                const ctx = cv.getContext("2d");
+                let W = 0,
+                    H = 0,
+                    dpr = 1;
+
+                function resize() {
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const r = cv.getBoundingClientRect();
+                    W = Math.max(1, r.width);
+                    H = Math.max(1, r.height);
+                    cv.width = Math.round(W * dpr);
+                    cv.height = Math.round(H * dpr);
+                }
+                new ResizeObserver(resize).observe($("canvasShell"));
+
+                // Dynamic world scale so large vectors (up to 100) stay framed cleanly
+                let curScale = 1;
+                function computeIdealScale(A, B, C) {
+                    const maxCoord = Math.max(
+                        4.5,
+                        len(A),
+                        len(B),
+                        len(C),
+                        len(add(A, B)) * 0.85,
+                    );
+                    return maxCoord / 6.2;
+                }
+
+                const CAM = 38;
+                function proj(p, scale) {
+                    const s = 1 / scale;
+                    const px = p[0] * s,
+                        py = p[1] * s,
+                        pz = p[2] * s;
+                    const cy = Math.cos(state.yaw),
+                        sy = Math.sin(state.yaw);
+                    const cp = Math.cos(state.pitch),
+                        sp = Math.sin(state.pitch);
+                    const x1 = px * cy - py * sy;
+                    const y1 = px * sy + py * cy;
+                    const depth = y1 * cp - pz * sp;
+                    const up = pz * cp + y1 * sp;
+                    const base = (Math.min(W, H) / 16.2) * state.zoom;
+                    const f = CAM / Math.max(CAM + depth, 6);
+                    return [
+                        W / 2 + x1 * base * f,
+                        H / 2 - up * base * f,
+                        depth,
+                    ];
+                }
+
+                function drawSeg(
+                    a,
+                    b,
+                    scale,
+                    color,
+                    width,
+                    alpha = 1,
+                    dash = null,
+                ) {
+                    const p = proj(a, scale),
+                        q = proj(b, scale);
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width;
+                    if (dash) ctx.setLineDash(dash);
+                    ctx.beginPath();
+                    ctx.moveTo(p[0], p[1]);
+                    ctx.lineTo(q[0], q[1]);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawLabel(p3, scale, text, color) {
+                    const p = proj(p3, scale);
+                    ctx.save();
+                    ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = "rgba(0, 0, 0, 0.9)";
+                    ctx.strokeText(text, p[0] + 10, p[1] - 9);
+                    ctx.fillStyle = color;
+                    ctx.fillText(text, p[0] + 10, p[1] - 9);
+                    ctx.restore();
+                }
+
+                function drawArrow(v, scale, color, name) {
+                    const L = len(v);
+                    if (L < 1e-6) return;
+                    const d = norm(v);
+                    const hl = Math.min(0.55 * scale, L * 0.34);
+                    const r = hl * 0.35;
+                    const ref = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+                    const u = norm(cross(d, ref));
+                    const w = cross(d, u);
+                    const bc = add(v, mul(d, -hl));
+
+                    ctx.save();
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                    drawSeg([0, 0, 0], bc, scale, color, 2.7, 1);
+                    ctx.shadowBlur = 0;
+
+                    const N = 16;
+                    const ring = [];
+                    for (let i = 0; i <= N; i++) {
+                        const t = (i / N) * Math.PI * 2;
+                        ring.push(
+                            add(
+                                bc,
+                                add(
+                                    mul(u, Math.cos(t) * r),
+                                    mul(w, Math.sin(t) * r),
+                                ),
+                            ),
+                        );
+                    }
+                    const tris = [];
+                    for (let i = 0; i < N; i++) {
+                        const a = proj(ring[i], scale),
+                            b = proj(ring[i + 1], scale),
+                            t = proj(v, scale);
+                        const ang = ((i + 0.5) / N) * Math.PI * 2;
+                        tris.push({
+                            a,
+                            b,
+                            t,
+                            depth: (a[2] + b[2] + t[2]) / 3,
+                            shade:
+                                0.55 + 0.42 * Math.max(0, Math.cos(ang - 0.9)),
+                        });
+                    }
+                    const cap = {
+                        cap: true,
+                        pts: ring.map((pt) => proj(pt, scale)),
+                        depth: proj(bc, scale)[2],
+                    };
+                    [...tris, cap]
+                        .sort((p, q) => q.depth - p.depth)
+                        .forEach((f) => {
+                            ctx.beginPath();
+                            if (f.cap) {
+                                f.pts.forEach((pt, i) =>
+                                    i
+                                        ? ctx.lineTo(pt[0], pt[1])
+                                        : ctx.moveTo(pt[0], pt[1]),
+                                );
+                                ctx.globalAlpha = 0.42;
+                            } else {
+                                ctx.moveTo(f.t[0], f.t[1]);
+                                ctx.lineTo(f.a[0], f.a[1]);
+                                ctx.lineTo(f.b[0], f.b[1]);
+                                ctx.globalAlpha = f.shade;
+                            }
+                            ctx.closePath();
+                            ctx.fillStyle = color;
+                            ctx.fill();
+                        });
+                    ctx.restore();
+
+                    drawLabel(
+                        v,
+                        scale,
+                        `${name} ⟨${v.map(fmt).join(", ")}⟩`,
+                        color,
+                    );
+                }
+
+                function drawDropLine(v, scale, color) {
+                    if (Math.abs(v[2]) < 1e-4) return;
+                    const foot = [v[0], v[1], 0];
+                    drawSeg(v, foot, scale, color, 1, 0.28, [3, 4]);
+                    const pf = proj(foot, scale);
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.globalAlpha = 0.45;
+                    ctx.beginPath();
+                    ctx.arc(pf[0], pf[1], 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                function drawAngleArc(A, B, scale) {
+                    const mA = len(A),
+                        mB = len(B);
+                    if (mA < 1e-4 || mB < 1e-4) return;
+                    const uA = norm(A),
+                        uB = norm(B);
+                    const cosT = clamp(dot(uA, uB), -1, 1);
+                    const theta = Math.acos(cosT);
+                    if (theta < 0.03 || theta > Math.PI - 0.03) return;
+
+                    const rad = Math.min(mA, mB, 1.55 * scale) * 0.48;
+                    const nrm = norm(cross(uA, uB));
+                    const perp = cross(nrm, uA);
+                    const steps = 22;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    for (let i = 0; i <= steps; i++) {
+                        const t = (i / steps) * theta;
+                        const pt = add(
+                            mul(uA, Math.cos(t) * rad),
+                            mul(perp, Math.sin(t) * rad),
+                        );
+                        const p = proj(pt, scale);
+                        if (i === 0) ctx.moveTo(p[0], p[1]);
+                        else ctx.lineTo(p[0], p[1]);
+                    }
+                    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+
+                    // Label at midpoint of arc
+                    const midT = theta * 0.5;
+                    const midPt = add(
+                        mul(uA, Math.cos(midT) * (rad + 0.72 * scale)),
+                        mul(perp, Math.sin(midT) * (rad + 0.72 * scale)),
+                    );
+                    const pm = proj(midPt, scale);
+                    const degStr = `${fmt((theta * 180) / Math.PI)}°`;
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = "rgba(0, 0, 0, 0.9)";
+                    ctx.strokeText(degStr, pm[0], pm[1]);
+                    ctx.fillStyle = "rgba(245, 245, 247, 0.9)";
+                    ctx.fillText(degStr, pm[0], pm[1]);
+                    ctx.restore();
+                }
+
+                function drawRightAngleMarker(C, V, scale) {
+                    const mC = len(C),
+                        mV = len(V);
+                    if (mC < 1e-4 || mV < 1e-4) return;
+                    const uC = norm(C),
+                        uV = norm(V);
+                    const s = Math.min(mC, mV, 1.2 * scale) * 0.28;
+                    const p1 = mul(uC, s);
+                    const p2 = add(mul(uC, s), mul(uV, s));
+                    const p3 = mul(uV, s);
+                    drawSeg(p1, p2, scale, COLORS.C, 1.1, 0.45);
+                    drawSeg(p2, p3, scale, COLORS.C, 1.1, 0.45);
+                }
+
+                /* ---------- Animation Loop ---------- */
+                let lastTime = performance.now();
+                function frame(now) {
+                    const dt = Math.min(0.05, (now - lastTime) / 1000);
+                    lastTime = now;
+
+                    // Smooth vector interpolation
+                    const vLerp = 1 - Math.exp(-14 * dt);
+                    for (let i = 0; i < 3; i++) {
+                        state.curA[i] += (state.A[i] - state.curA[i]) * vLerp;
+                        state.curB[i] += (state.B[i] - state.curB[i]) * vLerp;
+                    }
+
+                    // Auto-orbit when enabled & not dragging
+                    if (state.autoOrbit && !drag) {
+                        state.tYaw += dt * 0.35;
+                    }
+
+                    // Smooth camera damping
+                    const cLerp = 1 - Math.exp(-12 * dt);
+                    state.yaw += (state.tYaw - state.yaw) * cLerp;
+                    state.pitch += (state.tPitch - state.pitch) * cLerp;
+                    state.zoom += (state.tZoom - state.zoom) * cLerp;
+
+                    const A = state.curA;
+                    const B = state.curB;
+                    const C = cross(A, B);
+
+                    const idealScale = computeIdealScale(A, B, C);
+                    curScale +=
+                        (idealScale - curScale) * (1 - Math.exp(-8 * dt));
+
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    ctx.fillStyle = "#000000";
+                    ctx.fillRect(0, 0, W, H);
+                    ctx.lineCap = "round";
+
+                    // Adaptive floor grid (clean neutral gray, zero blue tint)
+                    const gridStep = Math.pow(
+                        2,
+                        Math.max(0, Math.round(Math.log2(curScale))),
+                    );
+                    const cells = 7;
+                    const extent = cells * gridStep;
+                    for (let i = -cells; i <= cells; i++) {
+                        for (let j = -cells; j < cells; j++) {
+                            const fade = (a, b) =>
+                                Math.max(
+                                    0,
+                                    1 - Math.hypot(a, b) / (cells + 0.6),
+                                );
+                            const aX = fade(i, j + 0.5);
+                            const aY = fade(j + 0.5, i);
+                            const baseA = i === 0 ? 0.14 : 0.065;
+                            drawSeg(
+                                [i * gridStep, j * gridStep, 0],
+                                [i * gridStep, (j + 1) * gridStep, 0],
+                                curScale,
+                                "#ffffff",
+                                1,
+                                baseA * aX * 1.4,
+                            );
+                            drawSeg(
+                                [j * gridStep, i * gridStep, 0],
+                                [(j + 1) * gridStep, i * gridStep, 0],
+                                curScale,
+                                "#ffffff",
+                                1,
+                                baseA * aY * 1.4,
+                            );
+                        }
+                    }
+
+                    // Axes
+                    const axes = [
+                        [[extent, 0, 0], "X", COLORS.X],
+                        [[0, extent, 0], "Y", COLORS.Y],
+                        [[0, 0, extent], "Z", COLORS.Z],
+                    ];
+                    for (const [end, label, col] of axes) {
+                        drawSeg([0, 0, 0], end, curScale, col, 1.25, 0.58);
+                        drawSeg(
+                            [0, 0, 0],
+                            mul(end, -1),
+                            curScale,
+                            col,
+                            1,
+                            0.14,
+                        );
+                        const p = proj(end, curScale);
+                        ctx.save();
+                        ctx.fillStyle = col;
+                        ctx.globalAlpha = 0.85;
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(label, p[0], p[1] - 11);
+                        ctx.restore();
+                    }
+
+                    // Parallelogram spanned by A and B
+                    const mC = len(C);
+                    if (state.showPara && mC > 1e-5) {
+                        const AB = add(A, B);
+                        const pts = [[0, 0, 0], A, AB, B].map((pt) =>
+                            proj(pt, curScale),
+                        );
+                        ctx.save();
+                        ctx.fillStyle = "rgba(52, 211, 153, 0.11)";
+                        ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+                        ctx.lineWidth = 1.1;
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        pts.forEach((p, i) =>
+                            i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]),
+                        );
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Angle arc & right-angle marker
+                    if (state.showArc) {
+                        drawAngleArc(A, B, curScale);
+                    }
+                    if (mC > 1e-4) {
+                        drawRightAngleMarker(C, A, curScale);
+                        drawRightAngleMarker(C, B, curScale);
+                    }
+
+                    // Drop lines to XY plane
+                    if (state.showDrop) {
+                        drawDropLine(A, curScale, COLORS.A);
+                        drawDropLine(B, curScale, COLORS.B);
+                        if (mC > 1e-4) drawDropLine(C, curScale, COLORS.C);
+                    }
+
+                    // Depth-sorted 3D vector arrows
+                    [
+                        [A, COLORS.A, "A"],
+                        [B, COLORS.B, "B"],
+                        [C, COLORS.C, "A×B"],
+                    ]
+                        .sort(
+                            (a, b) =>
+                                proj(b[0], curScale)[2] -
+                                proj(a[0], curScale)[2],
+                        )
+                        .forEach(([v, col, name]) =>
+                            drawArrow(v, curScale, col, name),
+                        );
+
+                    // Origin dot
+                    const o = proj([0, 0, 0], curScale);
+                    ctx.fillStyle = "#f5f5f7";
+                    ctx.beginPath();
+                    ctx.arc(o[0], o[1], 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    requestAnimationFrame(frame);
+                }
+
+                /* ---------- Pointer Orbit & Pinch-to-Zoom ---------- */
+                let drag = null;
+                const pointers = new Map();
+                let pinchDist = null;
+                let pinchZoom = 1;
+
+                cv.addEventListener("pointerdown", (e) => {
+                    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    try {
+                        cv.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    if (pointers.size === 1) {
+                        drag = {
+                            x: e.clientX,
+                            y: e.clientY,
+                            yaw: state.tYaw,
+                            pitch: state.tPitch,
+                        };
+                    } else if (pointers.size === 2) {
+                        drag = null;
+                        const pts = [...pointers.values()];
+                        pinchDist = Math.hypot(
+                            pts[0].x - pts[1].x,
+                            pts[0].y - pts[1].y,
+                        );
+                        pinchZoom = state.tZoom;
+                    }
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    if (!pointers.has(e.pointerId)) return;
+                    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                    if (pointers.size === 2 && pinchDist) {
+                        const pts = [...pointers.values()];
+                        const d = Math.hypot(
+                            pts[0].x - pts[1].x,
+                            pts[0].y - pts[1].y,
+                        );
+                        state.tZoom = clamp(
+                            pinchZoom * (d / pinchDist),
+                            0.25,
+                            6,
+                        );
+                        return;
+                    }
+                    if (!drag) return;
+                    state.tYaw = drag.yaw + (e.clientX - drag.x) * 0.0085;
+                    state.tPitch = clamp(
+                        drag.pitch + (e.clientY - drag.y) * 0.0085,
+                        -Math.PI / 2 + 0.001,
+                        Math.PI / 2 - 0.001,
+                    );
+                });
+
+                function endPointer(e) {
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchDist = null;
+                    if (pointers.size === 0) drag = null;
+                }
+                cv.addEventListener("pointerup", endPointer);
+                cv.addEventListener("pointercancel", endPointer);
+
+                cv.addEventListener(
+                    "wheel",
+                    (e) => {
+                        e.preventDefault();
+                        state.tZoom = clamp(
+                            state.tZoom * (e.deltaY > 0 ? 0.92 : 1.08),
+                            0.25,
+                            6,
+                        );
+                    },
+                    { passive: false },
+                );
+
+                /* ---------- Init ---------- */
+                syncInputs();
+                updateReadout();
+                resize();
+                requestAnimationFrame(frame);
+
+                // Re-render KaTeX once deferred katex script finishes loading
+                window.addEventListener("load", updateReadout);
+            })();
+        </script>
+    </body>
+</html>

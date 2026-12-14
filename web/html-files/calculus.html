@@ -1,0 +1,2546 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>TOOLMENT · Calculus Lab</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        />
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+            onload="window.__onKatexReady && window.__onKatexReady()"
+        ></script>
+        <style>
+            :root {
+                --bg: #000000;
+                --card: #0a0a0c;
+                --card2: #121216;
+                --card3: #1b1b20;
+                --ln: rgba(255, 255, 255, 0.085);
+                --ln2: rgba(255, 255, 255, 0.16);
+                --tx: #fafafa;
+                --tx2: #d4d4d8;
+                --mu: #8e8e9a;
+                --y: #ffd60a;
+                --y-dim: rgba(255, 214, 10, 0.14);
+                --cy: #58c4dd;
+                --cy-dim: rgba(88, 196, 221, 0.13);
+                --pk: #ff6b6b;
+                --pk-dim: rgba(255, 107, 107, 0.13);
+                --gr: #34d399;
+                --r-card: 16px;
+                --r-ctrl: 10px;
+                --ease: cubic-bezier(0.22, 1, 0.36, 1);
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                background: var(--bg);
+                scroll-behavior: smooth;
+            }
+            body {
+                font: 14px/1.45 "Inter", system-ui, -apple-system, sans-serif;
+                background: var(--bg);
+                color: var(--tx);
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                min-height: 100dvh;
+                overflow-x: hidden;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            body.stage-locked {
+                overflow: hidden;
+            }
+            svg {
+                display: block;
+            }
+
+            /* Shell */
+            .shell {
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: 18px 20px 22px;
+            }
+            @media (max-width: 600px) {
+                .shell {
+                    padding: 12px 12px 18px;
+                }
+            }
+
+            /* Header */
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                user-select: none;
+            }
+            .logo {
+                width: 34px;
+                height: 34px;
+                fill: var(--y);
+                flex: none;
+            }
+            .brand b {
+                display: block;
+                letter-spacing: 0.2em;
+                font-size: 15px;
+                font-weight: 800;
+                color: var(--y);
+                line-height: 1.15;
+            }
+            .brand small {
+                color: var(--mu);
+                font-size: 11.5px;
+                font-weight: 500;
+            }
+            .hdr-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            /* Segmented Control */
+            .seg {
+                display: inline-flex;
+                gap: 3px;
+                background: var(--card);
+                border: 1px solid var(--ln);
+                padding: 3px;
+                border-radius: 12px;
+            }
+            .seg button {
+                font: inherit;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 7px 16px;
+                border: 0;
+                border-radius: 9px;
+                background: transparent;
+                color: var(--mu);
+                font-weight: 600;
+                font-size: 13px;
+                cursor: pointer;
+                user-select: none;
+                transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.16s var(--ease);
+            }
+            .seg button:hover {
+                color: var(--tx);
+            }
+            .seg button[aria-pressed="true"] {
+                background: var(--y);
+                color: #000;
+            }
+            .seg.sm button {
+                padding: 5px 11px;
+                font-size: 12px;
+                border-radius: 7px;
+            }
+
+            /* Consistent 2-Column Bento */
+            .bento {
+                display: grid;
+                grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr);
+                gap: 18px;
+                align-items: start;
+            }
+            @media (max-width: 960px) {
+                .bento {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .col {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+                min-width: 0;
+            }
+            @media (min-width: 961px) {
+                .col.l {
+                    position: sticky;
+                    top: 16px;
+                }
+            }
+
+            /* Cards */
+            .card {
+                background: var(--card);
+                border: 1px solid var(--ln);
+                border-radius: var(--r-card);
+                padding: 18px;
+                min-width: 0;
+                transition: border-color 0.24s var(--ease), background 0.24s var(--ease);
+            }
+            @keyframes panelIn {
+                from { opacity: 0; transform: translateY(4px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .panel-anim {
+                animation: panelIn 0.24s var(--ease);
+            }
+            .card.stage {
+                padding: 18px;
+                position: relative;
+            }
+            @media (max-width: 560px) {
+                .card,
+                .card.stage {
+                    padding: 14px;
+                }
+            }
+            .lab {
+                font-size: 11px;
+                color: var(--mu);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 700;
+                display: block;
+                margin-bottom: 10px;
+            }
+            h2 {
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--tx);
+                letter-spacing: -0.01em;
+            }
+
+            /* Buttons */
+            .btn {
+                font: inherit;
+                font-size: 12.5px;
+                font-weight: 600;
+                cursor: pointer;
+                border: 1px solid var(--ln2);
+                background: var(--card2);
+                color: var(--tx);
+                border-radius: var(--r-ctrl);
+                height: 36px;
+                padding: 0 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                transition: border-color 0.22s var(--ease), background 0.22s var(--ease), color 0.22s var(--ease), transform 0.14s var(--ease);
+                user-select: none;
+                white-space: nowrap;
+            }
+            .btn:hover {
+                background: var(--card3);
+                border-color: rgba(255, 255, 255, 0.28);
+            }
+            .btn:active {
+                transform: scale(0.97);
+            }
+            .btn.p {
+                background: var(--y);
+                border-color: var(--y);
+                color: #000;
+            }
+            .btn.p:hover {
+                background: #ffe047;
+                border-color: #ffe047;
+            }
+            .btn.active {
+                background: var(--y-dim);
+                border-color: var(--y);
+                color: var(--y);
+            }
+            .btn.pk.active {
+                background: var(--pk-dim);
+                border-color: var(--pk);
+                color: var(--pk);
+            }
+            .btn.sm {
+                height: 32px;
+                padding: 0 10px;
+                font-size: 12px;
+                border-radius: 8px;
+            }
+            .ic {
+                width: 14px;
+                height: 14px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+
+            /* Stage & Canvas */
+            .stage-hd {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 12px;
+                flex-wrap: wrap;
+            }
+            .stage-title-wrap {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+            }
+            .fn-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 4px 11px;
+                border-radius: 99px;
+                background: var(--cy-dim);
+                border: 1px solid rgba(88, 196, 221, 0.35);
+                color: var(--cy);
+                font-size: 13px;
+                white-space: nowrap;
+                overflow-x: auto;
+                max-width: 44vw;
+            }
+            .fn-pill .katex {
+                font-size: 1em;
+            }
+            .stage-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .stage-canvas-wrap {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            canvas.cv {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 10.5;
+                border-radius: 12px;
+                background: #000;
+                border: 1px solid var(--ln);
+                display: block;
+                cursor: crosshair;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            canvas.cv.grabbing {
+                cursor: grabbing;
+            }
+
+            /* Legend Bar */
+            .legend-bar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-top: 12px;
+                padding-top: 10px;
+                border-top: 1px solid var(--ln);
+                font-size: 12px;
+                color: var(--mu);
+            }
+            .legend-items {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 14px;
+            }
+            .leg {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11.5px;
+                color: var(--tx2);
+            }
+            .leg-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 99px;
+                flex: none;
+            }
+            .coord-readout {
+                font-family: "JetBrains Mono", monospace;
+                font-variant-numeric: tabular-nums;
+                font-size: 11.5px;
+                color: var(--mu);
+                min-width: 140px;
+                text-align: right;
+            }
+
+            /* Focus Fullscreen HUD */
+            .fs-hud-top {
+                display: none;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 10px;
+                flex-shrink: 0;
+            }
+            .fs-title-group {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+            }
+            .fs-title-group h2 {
+                font-size: 16px;
+                font-weight: 800;
+                white-space: nowrap;
+            }
+            .fs-hud-readout {
+                display: inline-flex;
+                align-items: center;
+                padding: 5px 13px;
+                background: var(--card2);
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                font-size: 13px;
+                color: var(--tx);
+                overflow-x: auto;
+                max-width: 100%;
+            }
+            .fs-hud-readout .katex {
+                font-size: 1em;
+            }
+            .stage-overlay {
+                display: none;
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px 16px;
+                background: rgba(10, 10, 12, 0.96);
+                border: 1px solid var(--ln2);
+                border-radius: 14px;
+                margin-top: 10px;
+                flex-shrink: 0;
+            }
+            .ov-row {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                flex-wrap: wrap;
+            }
+            .ov-group {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex: 1 1 200px;
+                min-width: 0;
+            }
+            .ov-label {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--y);
+                flex: none;
+                min-width: 24px;
+            }
+            .ov-slider {
+                flex: 1;
+                min-width: 0;
+                margin: 0 !important;
+            }
+            .ov-value {
+                font-family: "JetBrains Mono", monospace;
+                font-variant-numeric: tabular-nums;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--y);
+                min-width: 64px;
+                text-align: right;
+                flex: none;
+            }
+            .ov-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            /* Focus Fullscreen Locking (Zero bleed-through) */
+            body.stage-locked header,
+            body.stage-locked footer,
+            body.stage-locked .col.r,
+            body.stage-locked .col.l > :not(.stage) {
+                display: none !important;
+            }
+            body.stage-locked .col.l {
+                position: static !important;
+            }
+            .card.stage.full {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                z-index: 99999 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                border: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                background: #000 !important;
+                padding: calc(12px + env(safe-area-inset-top, 0px)) 16px
+                    calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+                max-width: none !important;
+                overflow: hidden !important;
+            }
+            .card.stage.full .stage-hd,
+            .card.stage.full .legend-bar {
+                display: none !important;
+            }
+            .card.stage.full .fs-hud-top {
+                display: flex !important;
+            }
+            .card.stage.full .stage-canvas-wrap {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+            .card.stage.full .stage-canvas-wrap canvas.cv {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                aspect-ratio: auto !important;
+            }
+            .card.stage.full .stage-overlay {
+                display: flex !important;
+            }
+            :fullscreen .shell,
+            :-webkit-full-screen .shell {
+                max-width: 1560px;
+            }
+
+            /* Function Input & Uniform Preset Grid */
+            .eq-wrap {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: #000;
+                border: 1.5px solid var(--ln2);
+                border-radius: 12px;
+                padding: 4px 12px;
+                transition: border-color 0.15s;
+            }
+            .eq-wrap:focus-within {
+                border-color: var(--y);
+            }
+            .eq-wrap.invalid {
+                border-color: var(--pk);
+            }
+            .eq-wrap span {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 14px;
+                font-weight: 700;
+                color: var(--mu);
+                flex: none;
+                user-select: none;
+            }
+            .eq {
+                flex: 1;
+                min-width: 0;
+                background: transparent;
+                border: 0;
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 17px;
+                font-weight: 600;
+                padding: 8px 0;
+                outline: none;
+            }
+            .eq-wrap.invalid .eq {
+                color: var(--pk);
+            }
+            .eq-latex-preview {
+                margin-top: 10px;
+                padding: 8px 12px;
+                border-radius: 10px;
+                background: #000;
+                border: 1px solid var(--ln);
+                min-height: 38px;
+                display: flex;
+                align-items: center;
+                overflow-x: auto;
+                color: var(--cy);
+            }
+            .presets {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 7px;
+                margin-top: 12px;
+            }
+            @media (max-width: 420px) {
+                .presets {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                }
+            }
+            .preset-chip {
+                font: inherit;
+                background: var(--card2);
+                border: 1px solid var(--ln);
+                color: var(--tx2);
+                border-radius: 9px;
+                height: 34px;
+                padding: 0 6px;
+                font-size: 12px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: border-color 0.22s var(--ease), background 0.22s var(--ease), color 0.22s var(--ease), transform 0.14s var(--ease);
+            }
+            .preset-chip:hover {
+                background: var(--card3);
+                border-color: rgba(255, 255, 255, 0.24);
+                color: var(--tx);
+            }
+            .preset-chip.active {
+                border-color: var(--y);
+                background: var(--y-dim);
+                color: var(--y);
+            }
+            .preset-chip .katex {
+                font-size: 0.94em;
+            }
+
+            /* Controls */
+            .ctrl-sec {
+                padding-top: 16px;
+                margin-top: 16px;
+                border-top: 1px solid var(--ln);
+            }
+            .ctrl-sec:first-child {
+                padding-top: 0;
+                margin-top: 0;
+                border-top: 0;
+            }
+            .sl {
+                margin-top: 12px;
+            }
+            .sl:first-child {
+                margin-top: 0;
+            }
+            .sl label {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-weight: 600;
+                font-size: 13px;
+                gap: 8px;
+                color: var(--tx2);
+            }
+            .sl label b {
+                font-family: "JetBrains Mono", monospace;
+                font-variant-numeric: tabular-nums;
+                color: var(--y);
+                font-size: 13.5px;
+                font-weight: 700;
+                min-width: 64px;
+                text-align: right;
+            }
+            input[type="range"] {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 100%;
+                height: 4px;
+                border-radius: 99px;
+                background: #222228;
+                outline: none;
+                margin: 12px 0 4px;
+                cursor: pointer;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 15px;
+                height: 15px;
+                border-radius: 99px;
+                background: var(--y);
+                border: 2px solid #000;
+                box-shadow: 0 0 0 1px rgba(255, 214, 10, 0.45);
+                transition: transform 0.12s ease;
+            }
+            input[type="range"]::-webkit-slider-thumb:hover {
+                transform: scale(1.14);
+            }
+            input[type="range"]::-moz-range-thumb {
+                width: 15px;
+                height: 15px;
+                border-radius: 99px;
+                background: var(--y);
+                border: 2px solid #000;
+                box-shadow: 0 0 0 1px rgba(255, 214, 10, 0.45);
+            }
+            input[type="range"].pk-range::-webkit-slider-thumb {
+                background: var(--pk);
+                box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.45);
+            }
+            input[type="range"].pk-range::-moz-range-thumb {
+                background: var(--pk);
+                box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.45);
+            }
+            .bounds-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .bound-box {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: #000;
+                border: 1px solid var(--ln2);
+                border-radius: 10px;
+                padding: 0 10px;
+                height: 38px;
+                transition: border-color 0.15s;
+            }
+            .bound-box:focus-within {
+                border-color: var(--y);
+            }
+            .bound-box span {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12.5px;
+                font-weight: 700;
+                color: var(--y);
+                user-select: none;
+            }
+            .bound-box input {
+                flex: 1;
+                min-width: 0;
+                width: 100%;
+                background: transparent;
+                border: 0;
+                color: var(--tx);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 13.5px;
+                font-weight: 600;
+                outline: none;
+                text-align: right;
+            }
+            .btn-row {
+                display: flex;
+                gap: 8px;
+                margin-top: 12px;
+            }
+            .btn-row .btn {
+                flex: 1 1 0%;
+            }
+
+            /* Secant Switch */
+            .switch-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                width: 100%;
+                padding: 11px 12px;
+                background: var(--card2);
+                border: 1px solid var(--ln);
+                border-radius: 11px;
+                cursor: pointer;
+                font: inherit;
+                text-align: left;
+                transition: border-color 0.24s var(--ease), background 0.24s var(--ease);
+            }
+            .switch-row:hover {
+                border-color: var(--ln2);
+            }
+            .switch-row.on {
+                border-color: rgba(255, 107, 107, 0.45);
+                background: var(--pk-dim);
+            }
+            .switch-meta strong {
+                display: block;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--tx);
+            }
+            .switch-meta small {
+                display: block;
+                font-size: 11.5px;
+                color: var(--mu);
+                margin-top: 1px;
+            }
+            .pill-switch {
+                position: relative;
+                width: 40px;
+                height: 22px;
+                border-radius: 99px;
+                background: var(--card3);
+                border: 1px solid var(--ln2);
+                flex: none;
+                transition: background 0.24s var(--ease), border-color 0.24s var(--ease);
+            }
+            .pill-switch::after {
+                content: "";
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 16px;
+                height: 16px;
+                border-radius: 99px;
+                background: var(--mu);
+                transition: transform 0.24s var(--ease), background 0.24s var(--ease);
+            }
+            .switch-row.on .pill-switch {
+                background: var(--pk);
+                border-color: var(--pk);
+            }
+            .switch-row.on .pill-switch::after {
+                transform: translateX(18px);
+                background: #000;
+            }
+            .secant-drawer-wrap {
+                display: grid;
+                grid-template-rows: 0fr;
+                opacity: 0;
+                transition: grid-template-rows 0.28s var(--ease), opacity 0.22s var(--ease), margin-top 0.28s var(--ease);
+                margin-top: 0;
+            }
+            .secant-drawer-wrap.open {
+                grid-template-rows: 1fr;
+                opacity: 1;
+                margin-top: 12px;
+            }
+            .secant-drawer {
+                overflow: hidden;
+                padding-top: 0;
+                border-top: 1px solid transparent;
+                transition: padding-top 0.28s var(--ease), border-color 0.24s var(--ease);
+            }
+            .secant-drawer-wrap.open .secant-drawer {
+                padding-top: 12px;
+                border-top-color: var(--ln);
+            }
+
+            .hint {
+                color: var(--mu);
+                font-size: 11.5px;
+                font-family: "JetBrains Mono", monospace;
+                margin-top: 10px;
+                line-height: 1.45;
+            }
+            .hint.err {
+                color: var(--pk);
+            }
+
+            /* Calculation Div */
+            .calculation {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
+                min-height: 78px;
+            }
+            .calc-main {
+                min-width: 120px;
+            }
+            .calc-ans {
+                font-family: "JetBrains Mono", monospace;
+                font-variant-numeric: tabular-nums;
+                font-size: clamp(22px, 3vw, 30px);
+                font-weight: 800;
+                color: var(--y);
+                letter-spacing: -0.02em;
+                line-height: 1.1;
+                transition: color 0.2s var(--ease);
+            }
+            .calc-eq {
+                padding: 8px 14px;
+                min-height: 40px;
+                display: inline-flex;
+                align-items: center;
+                background: #000;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                color: var(--tx2);
+                font-size: 13.5px;
+                font-variant-numeric: tabular-nums;
+                overflow-x: auto;
+                max-width: 100%;
+                transition: border-color 0.22s var(--ease);
+            }
+            .calc-eq .katex {
+                font-size: 1.02em;
+            }
+
+            footer {
+                text-align: center;
+                color: var(--mu);
+                font-size: 11.5px;
+                padding: 20px 0 6px;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.06em;
+            }
+
+            button:focus-visible,
+            input:focus-visible {
+                outline: 2px solid var(--y);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shell">
+            <header>
+                <div class="brand" aria-label="TOOLMENT Calculus Lab">
+                    <svg class="logo" viewBox="0 0 500 500" aria-hidden="true">
+                        <path
+                            d="M 250 20 L 20 450 L 480 450 L 400 300 L 350 300 L 400 400 L 100 400 L 250 100 L 300 200 L 350 200 L 250 20 Z M 150 300 L 225 400 L 275 400 L 170 260"
+                        />
+                    </svg>
+                    <div>
+                        <b>TOOLMENT</b>
+                        <small>Calculus Intuition Lab</small>
+                    </div>
+                </div>
+
+                <div class="hdr-right">
+                    <div class="seg" id="nav" role="group" aria-label="Calculus mode">
+                        <button type="button" data-mode="diff" aria-pressed="true">
+                            Differential
+                        </button>
+                        <button type="button" data-mode="int" aria-pressed="false">
+                            Integration
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn"
+                        id="pageFsBtn"
+                        aria-label="Full webpage fullscreen"
+                        title="Focus & Fullscreen (/)"
+                    >
+                        <svg class="ic" viewBox="0 0 24 24">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                        </svg>
+                        <span id="pageFsText">Full Page</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="bento">
+                <!-- LEFT COLUMN: GRAPH STAGE -->
+                <div class="col l">
+                    <section class="card stage" id="stage">
+                        <div class="stage-hd">
+                            <div class="stage-title-wrap">
+                                <h2 id="title">Differential</h2>
+                                <span class="fn-pill" id="stageBadge"></span>
+                            </div>
+                            <div class="stage-actions">
+                                <button
+                                    type="button"
+                                    class="btn sm"
+                                    id="resetViewBtn"
+                                    title="Reset view (R)"
+                                >
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                        <path d="M3 3v5h5" />
+                                    </svg>
+                                    <span>Reset</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn sm"
+                                    id="fvBtn"
+                                    aria-label="Expand graph fullscreen"
+                                    title="Focus View (/)"
+                                >
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                                    </svg>
+                                    <span>Focus</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Fullscreen top HUD -->
+                        <div class="fs-hud-top" id="fsHudTop">
+                            <div class="fs-title-group">
+                                <h2 id="fsTitle">Differential</h2>
+                                <span class="fn-pill" id="fsFnLatex"></span>
+                            </div>
+                            <div class="fs-hud-readout" id="fsReadout"></div>
+                            <div class="stage-actions">
+                                <div class="seg sm" id="fsNav">
+                                    <button type="button" data-mode="diff" aria-pressed="true">
+                                        Diff
+                                    </button>
+                                    <button type="button" data-mode="int" aria-pressed="false">
+                                        Int
+                                    </button>
+                                </div>
+                                <button type="button" class="btn sm" id="fsResetBtn" title="Reset View (R)">
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                        <path d="M3 3v5h5" />
+                                    </svg>
+                                    <span>Reset</span>
+                                </button>
+                                <button type="button" class="btn sm p" id="fsExitBtn" title="Exit Focus (Esc or /)">
+                                    <svg class="ic" viewBox="0 0 24 24">
+                                        <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                    <span>Exit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="stage-canvas-wrap">
+                            <canvas
+                                class="cv"
+                                id="cv"
+                                aria-label="Interactive calculus graph"
+                            ></canvas>
+                            <div class="stage-overlay" id="stageOverlay"></div>
+                        </div>
+
+                        <div class="legend-bar">
+                            <div class="legend-items" id="legendItems"></div>
+                            <div class="coord-readout" id="coordReadout">
+                                Drag to pan · Scroll to zoom
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="card calculation" id="calculation">
+                        <div class="calc-main">
+                            <span class="lab" style="margin-bottom: 4px">Calculation</span>
+                            <div class="calc-ans" id="calcAns">—</div>
+                        </div>
+                        <div class="calc-eq" id="calcEq"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: FUNCTION + CONTROLS -->
+                <div class="col r">
+                    <section class="card">
+                        <span class="lab">Function</span>
+                        <div class="eq-wrap" id="eqWrap">
+                            <span>f(x) =</span>
+                            <input
+                                class="eq"
+                                id="eq"
+                                value="sin(x)"
+                                autocomplete="off"
+                                spellcheck="false"
+                                aria-label="Function input"
+                            />
+                        </div>
+                        <div class="eq-latex-preview" id="eqLatexPreview"></div>
+                        <div class="hint err" id="eqHint" style="display: none"></div>
+                        <div class="presets" id="presets"></div>
+                    </section>
+
+                    <section class="card" id="ctrl"></section>
+                </div>
+            </div>
+
+            <footer>© TOOLMENT · Calculus Intuition Lab</footer>
+        </div>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = (id) => document.getElementById(id);
+                const cv = $("cv");
+                const ctx = cv.getContext("2d");
+
+                /* ============================================================
+                   PRESETS & STATE
+                ============================================================ */
+                const PRESETS = [
+                    { expr: "sin(x)", tex: "\\sin x" },
+                    { expr: "cos(x)", tex: "\\cos x" },
+                    { expr: "tan(x)", tex: "\\tan x" },
+                    { expr: "x^2", tex: "x^2" },
+                    { expr: "x", tex: "x" },
+                    { expr: "floor(x)", tex: "\\lfloor x \\rfloor" },
+                    { expr: "x^3", tex: "x^3" },
+                    { expr: "e^x", tex: "e^x" },
+                    { expr: "ln(x)", tex: "\\ln x" },
+                    { expr: "abs(x)", tex: "|x|" },
+                    { expr: "1/x", tex: "\\frac{1}{x}" },
+                    { expr: "sqrt(9 - x^2)", tex: "\\sqrt{9-x^2}" },
+                ];
+
+                const state = {
+                    mode: "diff",
+                    expr: "sin(x)",
+                    x0: 0.7,
+                    h: 1.0,
+                    showSecant: false,
+                    a: 0,
+                    b: 3.14,
+                    nSlider: 8,
+                    view: { xmin: -5, xmax: 5, ymin: -3, ymax: 3 },
+                };
+
+                /* ============================================================
+                   LATEX RENDERER (KaTeX + Clean Unicode Fallback)
+                ============================================================ */
+                function texToPrettyFallback(tex) {
+                    const supMap = {
+                        "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+                        "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+                        "-": "⁻", "x": "ˣ", "n": "ⁿ",
+                    };
+                    return String(tex)
+                        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
+                        .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
+                        .replace(/\\lfloor/g, "⌊")
+                        .replace(/\\rfloor/g, "⌋")
+                        .replace(/\\to/g, "→")
+                        .replace(/\\infty/g, "∞")
+                        .replace(/\\approx/g, "≈")
+                        .replace(/\\cdot/g, "·")
+                        .replace(/\\pi/g, "π")
+                        .replace(/\\quad|\\;|\\,|\\left|\\right/g, " ")
+                        .replace(/\\text\{([^}]+)\}/g, "$1")
+                        .replace(/\\(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|ln|log|exp)/g, "$1")
+                        .replace(/\^\{([^}]+)\}/g, (_, g) => g.split("").map((c) => supMap[c] || c).join(""))
+                        .replace(/\^([0-9x])/g, (_, c) => supMap[c] || "^" + c)
+                        .replace(/[{}]/g, "")
+                        .replace(/\s+/g, " ")
+                        .trim();
+                }
+
+                function renderTex(el, tex, displayMode) {
+                    if (!el) return;
+                    if (window.katex && typeof window.katex.render === "function") {
+                        try {
+                            window.katex.render(tex, el, {
+                                displayMode: !!displayMode,
+                                throwOnError: false,
+                                strict: false,
+                            });
+                            return;
+                        } catch (e) {}
+                    }
+                    el.textContent = texToPrettyFallback(tex);
+                }
+
+                function exprToLatex(raw) {
+                    if (!raw || !raw.trim()) return "";
+                    let s = raw.trim();
+                    s = s.replace(/−/g, "-").replace(/×/g, "\\cdot ").replace(/\*/g, "\\cdot ");
+                    s = s.replace(/sqrt\s*\(([^()]+)\)/g, "\\sqrt{$1}");
+                    s = s.replace(/abs\s*\(([^()]+)\)/g, "\\left|$1\\right|");
+                    s = s.replace(/floor\s*\(([^()]+)\)/g, "\\lfloor $1 \\rfloor");
+                    s = s.replace(
+                        /(?<![A-Za-z\\])(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|ln|log|exp)(?=\s*\(|\s*x\b)/g,
+                        "\\$1 "
+                    );
+                    s = s.replace(/\bpi\b/g, "\\pi");
+                    s = s.replace(
+                        /(\([^()]+\)|[A-Za-z0-9_.\\]+)\s*\/\s*(\([^()]+\)|[A-Za-z0-9_.\\]+)/g,
+                        (_, num, den) => {
+                            const n = num.startsWith("(") && num.endsWith(")") ? num.slice(1, -1) : num;
+                            const d = den.startsWith("(") && den.endsWith(")") ? den.slice(1, -1) : den;
+                            return `\\frac{${n}}{${d}}`;
+                        }
+                    );
+                    s = s.replace(/\^\(([^()]+)\)/g, "^{$1}");
+                    s = s.replace(/\^(-?[A-Za-z0-9_.]+)/g, "^{$1}");
+                    return s;
+                }
+
+                /* ============================================================
+                   MATH ENGINE
+                ============================================================ */
+                function compileFn(expr) {
+                    if (!expr || !expr.trim()) return null;
+                    try {
+                        let e = expr.trim();
+                        e = e.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/π/g, "pi");
+                        const fns = [
+                            "sin", "cos", "tan", "asin", "acos", "atan",
+                            "sinh", "cosh", "tanh", "exp", "log", "ln",
+                            "sqrt", "abs", "pow", "floor", "ceil", "round",
+                        ];
+                        fns.forEach((fn) => {
+                            const target = fn === "ln" ? "Math.log" : "Math." + fn;
+                            e = e.replace(new RegExp("(?<![A-Za-z_.])" + fn + "\\s*\\(", "g"), target + "(");
+                            e = e.replace(new RegExp("(?<![A-Za-z_.])" + fn + "\\s*x(?![A-Za-z0-9_])", "g"), target + "(x)");
+                        });
+                        e = e.replace(/(?<![A-Za-z0-9_.])pi(?![A-Za-z0-9_])/g, "Math.PI");
+                        e = e.replace(/(?<![A-Za-z0-9_.])e(?![A-Za-z0-9_(])/g, "Math.E");
+                        e = e.replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+                        e = e.replace(/(\))([a-zA-Z0-9(])/g, "$1*$2");
+                        e = e.replace(/-([a-zA-Z0-9_.]+)\^([a-zA-Z0-9_.]+)/g, "-($1**$2)");
+                        e = e.replace(/\^/g, "**");
+                        const fn = new Function("x", "return (" + e + ");");
+                        const t1 = fn(1.13), t2 = fn(0.27);
+                        if (typeof t1 !== "number" && typeof t2 !== "number") throw new Error("NaN");
+                        return fn;
+                    } catch (err) {
+                        return null;
+                    }
+                }
+
+                function safeEval(f, x) {
+                    try {
+                        const y = f(x);
+                        return typeof y === "number" && isFinite(y) ? y : NaN;
+                    } catch (e) {
+                        return NaN;
+                    }
+                }
+
+                function numDeriv(f, x) {
+                    const h = Math.max(1e-5, Math.abs(x) * 1e-5);
+                    const y1 = safeEval(f, x + h), y2 = safeEval(f, x - h);
+                    return isFinite(y1) && isFinite(y2) ? (y1 - y2) / (2 * h) : NaN;
+                }
+
+                function simpsonIntegral(f, a, b, steps) {
+                    if (Math.abs(b - a) < 1e-12) return 0;
+                    const n = steps || 240;
+                    const h = (b - a) / n;
+                    let sum = 0;
+                    for (let i = 0; i <= n; i++) {
+                        const y = safeEval(f, a + i * h);
+                        if (!isFinite(y)) continue;
+                        sum += (i === 0 || i === n ? 1 : i % 2 === 1 ? 4 : 2) * y;
+                    }
+                    return (sum * h) / 3;
+                }
+
+                function riemannMidpoint(f, a, b, n) {
+                    if (Math.abs(b - a) < 1e-12) return 0;
+                    const dx = (b - a) / n;
+                    let sum = 0;
+                    for (let i = 0; i < n; i++) {
+                        const ys = safeEval(f, a + (i + 0.5) * dx);
+                        if (isFinite(ys)) sum += ys * dx;
+                    }
+                    return sum;
+                }
+
+                function fmtNum(v, d) {
+                    if (!isFinite(v)) return "—";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const p = Math.pow(10, d);
+                    return String(Math.round(v * p) / p).replace("-", "−");
+                }
+                function fmtTexNum(v, d) {
+                    if (!isFinite(v)) return "\\text{undef}";
+                    if (Math.abs(v) < 1e-9) return "0";
+                    const p = Math.pow(10, d);
+                    return String(Math.round(v * p) / p);
+                }
+
+                /* ============================================================
+                   CANVAS & CAMERA ENGINE
+                ============================================================ */
+                let W = 0, H = 0, DPR = 1;
+                let currentFn = null;
+                let curveReveal = 1;
+                let cameraAnim = null;
+                let cameraFollow = null;
+                let lastTickTime = 0;
+
+                function enforceAspectOn(v) {
+                    if (!W || !H) return v;
+                    const spanX = v.xmax - v.xmin, spanY = v.ymax - v.ymin;
+                    if (!(spanX > 0) || !(spanY > 0)) return v;
+                    const ca = W / H, va = spanX / spanY;
+                    if (Math.abs(va - ca) < 1e-9) return v;
+                    const cx = (v.xmin + v.xmax) / 2, cy = (v.ymin + v.ymax) / 2;
+                    if (va > ca) {
+                        const sy = spanX / ca;
+                        v.ymin = cy - sy / 2;
+                        v.ymax = cy + sy / 2;
+                    } else {
+                        const sx = spanY * ca;
+                        v.xmin = cx - sx / 2;
+                        v.xmax = cx + sx / 2;
+                    }
+                    return v;
+                }
+
+                function animateCameraTo(targetView, dur) {
+                    cameraFollow = null;
+                    cameraAnim = {
+                        from: { ...state.view },
+                        to: enforceAspectOn({ ...targetView }),
+                        t0: performance.now(),
+                        dur: dur || 420,
+                    };
+                    ensureLoop();
+                }
+
+                function autoFitY(f, xmin, xmax, clampMax) {
+                    const lim = clampMax || 5.5;
+                    let ymin = Infinity, ymax = -Infinity;
+                    for (let i = 0; i <= 240; i++) {
+                        const x = xmin + (i / 240) * (xmax - xmin);
+                        const y = safeEval(f, x);
+                        if (isFinite(y)) {
+                            const cy = Math.max(-lim, Math.min(lim, y));
+                            if (cy < ymin) ymin = cy;
+                            if (cy > ymax) ymax = cy;
+                        }
+                    }
+                    if (!isFinite(ymin) || !isFinite(ymax) || ymax - ymin < 1e-4) return [-3.5, 3.5];
+                    const pad = Math.max(0.75, (ymax - ymin) * 0.22);
+                    return [ymin - pad, ymax + pad];
+                }
+
+                function computeFitView() {
+                    if (!currentFn) return { xmin: -5, xmax: 5, ymin: -3, ymax: 3 };
+                    if (state.mode === "diff") {
+                        const cx = Math.max(-3, Math.min(3, state.x0 * 0.3));
+                        const xmin = cx - 4.5, xmax = cx + 4.5;
+                        const [ymin, ymax] = autoFitY(currentFn, Math.max(-3.2, xmin), Math.min(3.2, xmax), 5.5);
+                        return enforceAspectOn({ xmin, xmax, ymin, ymax });
+                    } else {
+                        const a = Math.min(state.a, state.b), b = Math.max(state.a, state.b);
+                        const span = Math.max(2.6, b - a);
+                        const pad = span * 0.55;
+                        const [ymin, ymax] = autoFitY(currentFn, a, b, 6.0);
+                        return enforceAspectOn({
+                            xmin: a - pad,
+                            xmax: b + pad,
+                            ymin: Math.min(ymin, -1.0),
+                            ymax: Math.max(ymax, 1.0),
+                        });
+                    }
+                }
+
+                function setViewToFit(instant) {
+                    const target = computeFitView();
+                    if (instant || !W || !H) {
+                        state.view = target;
+                        cameraAnim = null;
+                        draw();
+                    } else {
+                        animateCameraTo(target, 420);
+                    }
+                }
+
+                function resize() {
+                    const r = cv.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    DPR = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width;
+                    H = r.height;
+                    cv.width = Math.round(W * DPR);
+                    cv.height = Math.round(H * DPR);
+                    enforceAspectOn(state.view);
+                    draw();
+                }
+                new ResizeObserver(resize).observe(cv);
+
+                function toScreen(x, y) {
+                    const v = state.view;
+                    return {
+                        x: ((x - v.xmin) / (v.xmax - v.xmin)) * W,
+                        y: (1 - (y - v.ymin) / (v.ymax - v.ymin)) * H,
+                    };
+                }
+                function toWorld(sx, sy) {
+                    const v = state.view;
+                    return {
+                        x: v.xmin + (sx / W) * (v.xmax - v.xmin),
+                        y: v.ymax - (sy / H) * (v.ymax - v.ymin),
+                    };
+                }
+
+                /* ============================================================
+                   ANIMATION LOOP (Camera Lerp, Curve Draw-In, h->0, n->∞)
+                ============================================================ */
+                const anim = {
+                    secantAnim: null,
+                    refineAnim: null,
+                    curveAnim: null,
+                };
+                let rafId = null;
+
+                function focusCameraOnX0() {
+                    if (!currentFn) return;
+                    const y0 = safeEval(currentFn, state.x0);
+                    const v = state.view;
+                    const curCy = (v.ymin + v.ymax) / 2;
+                    const targetCy = isFinite(y0) ? Math.max(-5000, Math.min(5000, y0)) : curCy;
+                    cameraAnim = null;
+                    cameraFollow = { cx: state.x0, cy: targetCy };
+                    ensureLoop();
+                }
+
+                function hasActiveAnimations() {
+                    return !!(anim.secantAnim || anim.refineAnim || anim.curveAnim || cameraAnim || cameraFollow);
+                }
+                function ensureLoop() {
+                    if (rafId != null) return;
+                    lastTickTime = performance.now();
+                    rafId = requestAnimationFrame(tickLoop);
+                }
+
+                function tickLoop(now) {
+                    const dt = Math.min(0.05, Math.max(0.001, (now - lastTickTime) / 1000));
+                    lastTickTime = now;
+                    let needUpdate = false;
+
+                    if (cameraAnim) {
+                        const t = Math.min(1, (now - cameraAnim.t0) / cameraAnim.dur);
+                        const e = 1 - Math.pow(1 - t, 3);
+                        state.view.xmin = cameraAnim.from.xmin + (cameraAnim.to.xmin - cameraAnim.from.xmin) * e;
+                        state.view.xmax = cameraAnim.from.xmax + (cameraAnim.to.xmax - cameraAnim.from.xmax) * e;
+                        state.view.ymin = cameraAnim.from.ymin + (cameraAnim.to.ymin - cameraAnim.from.ymin) * e;
+                        state.view.ymax = cameraAnim.from.ymax + (cameraAnim.to.ymax - cameraAnim.from.ymax) * e;
+                        if (t >= 1) cameraAnim = null;
+                    }
+
+                    if (cameraFollow) {
+                        const v = state.view;
+                        const spanX = v.xmax - v.xmin;
+                        const spanY = v.ymax - v.ymin;
+                        const curCx = (v.xmin + v.xmax) / 2;
+                        const curCy = (v.ymin + v.ymax) / 2;
+                        const dx = cameraFollow.cx - curCx;
+                        const dy = cameraFollow.cy - curCy;
+                        const k = 1 - Math.exp(-10 * dt);
+                        if (Math.abs(dx) < spanX * 0.0008 && Math.abs(dy) < spanY * 0.0008) {
+                            v.xmin = cameraFollow.cx - spanX / 2;
+                            v.xmax = cameraFollow.cx + spanX / 2;
+                            v.ymin = cameraFollow.cy - spanY / 2;
+                            v.ymax = cameraFollow.cy + spanY / 2;
+                            cameraFollow = null;
+                        } else {
+                            const nx = curCx + dx * k;
+                            const ny = curCy + dy * k;
+                            v.xmin = nx - spanX / 2;
+                            v.xmax = nx + spanX / 2;
+                            v.ymin = ny - spanY / 2;
+                            v.ymax = ny + spanY / 2;
+                        }
+                    }
+
+                    if (anim.curveAnim) {
+                        const t = Math.min(1, (now - anim.curveAnim.t0) / anim.curveAnim.dur);
+                        curveReveal = 1 - Math.pow(1 - t, 3);
+                        if (t >= 1) {
+                            curveReveal = 1;
+                            anim.curveAnim = null;
+                        }
+                    }
+
+                    if (anim.secantAnim) {
+                        const t = Math.min(1, (now - anim.secantAnim.t0) / anim.secantAnim.dur);
+                        const e = 1 - Math.pow(1 - t, 3);
+                        state.h = Math.max(0, anim.secantAnim.startH * (1 - e));
+                        syncControlsUI();
+                        needUpdate = true;
+                        if (t >= 1) {
+                            state.h = 0;
+                            anim.secantAnim = null;
+                            syncControlsUI();
+                        }
+                    }
+
+                    if (anim.refineAnim) {
+                        const t = Math.min(1, (now - anim.refineAnim.t0) / anim.refineAnim.dur);
+                        const e = 1 - Math.pow(1 - t, 2.6);
+                        state.nSlider = Math.max(4, Math.round(anim.refineAnim.startN + (35 - anim.refineAnim.startN) * e));
+                        syncControlsUI();
+                        needUpdate = true;
+                        if (t >= 1) {
+                            state.nSlider = 35;
+                            anim.refineAnim = null;
+                            syncControlsUI();
+                        }
+                    }
+
+                    if (needUpdate) updateResult();
+                    draw();
+                    rafId = hasActiveAnimations() ? requestAnimationFrame(tickLoop) : null;
+                }
+
+                /* ============================================================
+                   CANVAS RENDERING
+                ============================================================ */
+                function findDomainEdge(f, xValid, xInvalid) {
+                    let lo = xValid, hi = xInvalid;
+                    let bestX = xValid, bestY = safeEval(f, xValid);
+                    for (let k = 0; k < 14; k++) {
+                        const mid = 0.5 * (lo + hi);
+                        const ym = safeEval(f, mid);
+                        if (isFinite(ym)) {
+                            lo = mid; bestX = mid; bestY = ym;
+                        } else {
+                            hi = mid;
+                        }
+                    }
+                    return { x: bestX, y: bestY };
+                }
+
+                function drawGrid() {
+                    const v = state.view;
+                    const spanX = v.xmax - v.xmin, spanY = v.ymax - v.ymin;
+                    const pick = (s) =>
+                        s > 30 ? 5 : s > 14 ? 2 : s > 6 ? 1 : s > 2.5 ? 0.5 : s > 1 ? 0.2 : s > 0.35 ? 0.1 : 0.05;
+                    const stepX = pick(spanX), stepY = pick(spanY);
+
+                    ctx.strokeStyle = "rgba(255,255,255,0.055)";
+                    ctx.lineWidth = 1;
+                    for (let gx = Math.ceil(v.xmin / stepX) * stepX; gx <= v.xmax; gx += stepX) {
+                        const p = toScreen(gx, 0);
+                        ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke();
+                    }
+                    for (let gy = Math.ceil(v.ymin / stepY) * stepY; gy <= v.ymax; gy += stepY) {
+                        const p = toScreen(0, gy);
+                        ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke();
+                    }
+
+                    const o = toScreen(0, 0);
+                    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+                    ctx.lineWidth = 1.4;
+                    if (o.x >= 0 && o.x <= W) {
+                        ctx.beginPath(); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, H); ctx.stroke();
+                    }
+                    if (o.y >= 0 && o.y <= H) {
+                        ctx.beginPath(); ctx.moveTo(0, o.y); ctx.lineTo(W, o.y); ctx.stroke();
+                    }
+
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = "rgba(255,255,255,0.44)";
+                    const axisY = Math.min(Math.max(o.y, 12), H - 18);
+                    const axisX = Math.min(Math.max(o.x, 30), W - 8);
+                    for (let gx = Math.ceil(v.xmin / stepX) * stepX; gx <= v.xmax; gx += stepX) {
+                        if (Math.abs(gx) < 1e-9) continue;
+                        const p = toScreen(gx, 0);
+                        if (p.x < 22 || p.x > W - 22) continue;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "top";
+                        ctx.fillText(fmtNum(gx, stepX < 0.2 ? 2 : stepX < 1 ? 1 : 0), p.x, axisY + 5);
+                    }
+                    for (let gy = Math.ceil(v.ymin / stepY) * stepY; gy <= v.ymax; gy += stepY) {
+                        if (Math.abs(gy) < 1e-9) continue;
+                        const p = toScreen(0, gy);
+                        if (p.y < 14 || p.y > H - 10) continue;
+                        ctx.textAlign = "right";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(fmtNum(gy, stepY < 0.2 ? 2 : stepY < 1 ? 1 : 0), axisX - 6, p.y);
+                    }
+                }
+
+                function drawCurve(f, color, width, maxFrac) {
+                    const v = state.view;
+                    const frac = maxFrac == null ? 1 : maxFrac;
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width || 2.8;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 5;
+                    ctx.beginPath();
+                    let started = false;
+                    const N = Math.min(1400, Math.max(500, Math.round(W * 2)));
+                    const endI = Math.floor(N * frac);
+                    const rangeY = v.ymax - v.ymin;
+                    const clipTop = v.ymax + rangeY * 0.6, clipBot = v.ymin - rangeY * 0.6;
+                    let prevX = null, prevY = null, prevPrevY = null, prevValid = false;
+
+                    for (let i = 0; i <= endI; i++) {
+                        const x = v.xmin + (i / N) * (v.xmax - v.xmin);
+                        const y = safeEval(f, x);
+                        const valid = isFinite(y) && y >= clipBot && y <= clipTop;
+                        if (!valid) {
+                            if (started && prevValid && !isFinite(y)) {
+                                const edge = findDomainEdge(f, prevX, x);
+                                if (isFinite(edge.y) && edge.y >= clipBot && edge.y <= clipTop) {
+                                    const pe = toScreen(edge.x, edge.y);
+                                    ctx.lineTo(pe.x, pe.y);
+                                }
+                            }
+                            started = false;
+                            prevX = x; prevPrevY = null; prevY = null; prevValid = false;
+                            continue;
+                        }
+                        if (prevY !== null) {
+                            const dy = Math.abs(y - prevY);
+                            const stepJump = prevPrevY !== null && Math.abs(prevY - prevPrevY) < 1e-4 && dy > 0.35;
+                            if (dy > rangeY * 0.65 || stepJump) started = false;
+                        }
+                        if (!started) {
+                            if (prevX !== null && !prevValid) {
+                                const edge = findDomainEdge(f, x, prevX);
+                                if (isFinite(edge.y) && edge.y >= clipBot && edge.y <= clipTop) {
+                                    const pe = toScreen(edge.x, edge.y);
+                                    ctx.moveTo(pe.x, pe.y);
+                                    const p = toScreen(x, y);
+                                    ctx.lineTo(p.x, p.y);
+                                    started = true;
+                                    prevX = x; prevPrevY = prevY; prevY = y; prevValid = true;
+                                    continue;
+                                }
+                            }
+                            const p = toScreen(x, y);
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else {
+                            const p = toScreen(x, y);
+                            ctx.lineTo(p.x, p.y);
+                        }
+                        prevX = x; prevPrevY = prevY; prevY = y; prevValid = true;
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawSegment(x1, y1, x2, y2, color, width, dash) {
+                    const a = toScreen(x1, y1), b = toScreen(x2, y2);
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width || 2;
+                    if (dash) ctx.setLineDash(dash);
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawCanvasLabel(sx, sy, text, color, align) {
+                    ctx.save();
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = align || "left";
+                    ctx.textBaseline = "middle";
+                    ctx.strokeStyle = "rgba(0,0,0,0.92)";
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(text, sx, sy);
+                    ctx.fillStyle = color;
+                    ctx.fillText(text, sx, sy);
+                    ctx.restore();
+                }
+
+                function drawDot(x, y, color, r, label) {
+                    const p = toScreen(x, y);
+                    if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) return;
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 6;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, r || 6, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    if (label) drawCanvasLabel(p.x + 10, p.y - 10, label, color, "left");
+                    ctx.restore();
+                }
+
+                function renderDiff(f) {
+                    const v = state.view;
+                    drawGrid();
+                    drawCurve(f, "#58c4dd", 2.8, curveReveal);
+
+                    const x0 = state.x0;
+                    const y0 = safeEval(f, x0);
+                    if (!isFinite(y0)) return;
+                    const m = numDeriv(f, x0);
+
+                    drawSegment(x0, 0, x0, y0, "rgba(255,214,10,0.28)", 1.2, [4, 4]);
+
+                    if (isFinite(m)) {
+                        const ext = (v.xmax - v.xmin) * 2;
+                        drawSegment(x0 - ext, y0 - m * ext, x0 + ext, y0 + m * ext, "#ffd60a", 2.4);
+
+                        if (!state.showSecant || state.h < 0.02) {
+                            const run = Math.min(1, (v.xmax - v.xmin) * 0.12);
+                            const rise = m * run;
+                            const p0 = toScreen(x0, y0);
+                            const p1 = toScreen(x0 + run, y0);
+                            const p2 = toScreen(x0 + run, y0 + rise);
+                            ctx.save();
+                            ctx.fillStyle = "rgba(255,214,10,0.10)";
+                            ctx.beginPath();
+                            ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+                            ctx.closePath(); ctx.fill();
+                            ctx.strokeStyle = "rgba(255,214,10,0.68)";
+                            ctx.lineWidth = 1.3;
+                            ctx.setLineDash([3, 3]);
+                            ctx.stroke();
+                            ctx.restore();
+                            drawCanvasLabel((p0.x + p1.x) / 2, p0.y + 13, `dx=${fmtNum(run, 2)}`, "#ffd60a", "center");
+                            drawCanvasLabel(p1.x + 8, (p1.y + p2.y) / 2, `dy=${fmtNum(rise, 2)}`, "#ffd60a", "left");
+                        }
+                    }
+
+                    if (state.showSecant && state.h >= 0.02) {
+                        const x1 = x0 + state.h;
+                        const y1 = safeEval(f, x1);
+                        if (isFinite(y1)) {
+                            const mSec = (y1 - y0) / state.h;
+                            const ext = (v.xmax - v.xmin) * 2;
+                            drawSegment(x0 - ext, y0 - mSec * ext, x0 + ext, y0 + mSec * ext, "#ff6b6b", 2.0, [6, 4]);
+                            const p0 = toScreen(x0, y0);
+                            const pCorner = toScreen(x1, y0);
+                            const p1 = toScreen(x1, y1);
+                            ctx.save();
+                            ctx.fillStyle = "rgba(255,107,107,0.13)";
+                            ctx.beginPath();
+                            ctx.moveTo(p0.x, p0.y); ctx.lineTo(pCorner.x, pCorner.y); ctx.lineTo(p1.x, p1.y);
+                            ctx.closePath(); ctx.fill();
+                            ctx.strokeStyle = "rgba(255,107,107,0.78)";
+                            ctx.lineWidth = 1.4;
+                            ctx.stroke();
+                            ctx.restore();
+                            drawCanvasLabel((p0.x + pCorner.x) / 2, p0.y + (y1 >= y0 ? 14 : -14), `h = ${fmtNum(state.h, 2)}`, "#ff6b6b", "center");
+                            drawCanvasLabel(pCorner.x + 8, (pCorner.y + p1.y) / 2, `Δy = ${fmtNum(y1 - y0, 2)}`, "#ff6b6b", "left");
+                            drawDot(x1, y1, "#ff6b6b", 5.5, "Q");
+                        }
+                    }
+
+                    const pScr = toScreen(x0, y0);
+                    drawDot(x0, y0, "#ffd60a", 6.8, null);
+                    drawCanvasLabel(pScr.x - 12, pScr.y - 14, `P(${fmtNum(x0, 2)}, ${fmtNum(y0, 2)})`, "#ffd60a", "right");
+                }
+
+                function renderInt(f) {
+                    drawGrid();
+                    const a = Math.min(state.a, state.b), b = Math.max(state.a, state.b);
+                    const isInf = state.nSlider >= 35;
+                    const n = isInf ? 400 : Math.max(4, state.nSlider);
+
+                    if (isInf) {
+                        const steps = 420, dx = (b - a) / steps;
+                        const pts = [];
+                        for (let i = 0; i <= steps; i++) {
+                            const x = a + i * dx;
+                            const y = safeEval(f, x);
+                            if (i > 0) {
+                                const prev = pts[pts.length - 1];
+                                if (prev && !prev.valid && isFinite(y)) {
+                                    const e = findDomainEdge(f, x, prev.x);
+                                    pts.push({ x: e.x, y: e.y, valid: true });
+                                } else if (prev && prev.valid && !isFinite(y)) {
+                                    const e = findDomainEdge(f, prev.x, x);
+                                    pts.push({ x: e.x, y: e.y, valid: true });
+                                }
+                            }
+                            pts.push({ x, y, valid: isFinite(y) });
+                        }
+                        let seg = [], segPos = null;
+                        function flushSeg() {
+                            if (seg.length < 2) { seg = []; return; }
+                            ctx.save();
+                            ctx.fillStyle = segPos ? "rgba(52,211,153,0.24)" : "rgba(255,107,107,0.24)";
+                            ctx.beginPath();
+                            const first0 = toScreen(seg[0].x, 0);
+                            ctx.moveTo(first0.x, first0.y);
+                            for (let k = 0; k < seg.length; k++) {
+                                const pk = toScreen(seg[k].x, seg[k].y);
+                                ctx.lineTo(pk.x, pk.y);
+                            }
+                            const last0 = toScreen(seg[seg.length - 1].x, 0);
+                            ctx.lineTo(last0.x, last0.y);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.restore();
+                            seg = [];
+                        }
+                        for (let i = 0; i < pts.length; i++) {
+                            const pt = pts[i];
+                            if (!pt.valid) { flushSeg(); segPos = null; continue; }
+                            const pos = pt.y >= 0;
+                            if (seg.length > 0 && pos !== segPos) {
+                                const prev = seg[seg.length - 1];
+                                const t0 = Math.abs(prev.y) / (Math.abs(prev.y) + Math.abs(pt.y) || 1);
+                                const xZero = prev.x + t0 * (pt.x - prev.x);
+                                seg.push({ x: xZero, y: 0 });
+                                flushSeg();
+                                seg.push({ x: xZero, y: 0 });
+                            }
+                            segPos = pos;
+                            seg.push({ x: pt.x, y: pt.y });
+                        }
+                        flushSeg();
+                    } else {
+                        const dx = (b - a) / n;
+                        ctx.save();
+                        for (let i = 0; i < n; i++) {
+                            const xL = a + i * dx, xR = xL + dx;
+                            const xs = xL + 0.5 * dx;
+                            const ys = safeEval(f, xs);
+                            if (!isFinite(ys)) continue;
+                            const pos = ys >= 0;
+                            const pL = toScreen(xL, 0), pT = toScreen(xL, ys), pR = toScreen(xR, 0);
+                            ctx.fillStyle = pos ? "rgba(52,211,153,0.20)" : "rgba(255,107,107,0.20)";
+                            ctx.strokeStyle = pos ? "rgba(52,211,153,0.75)" : "rgba(255,107,107,0.75)";
+                            ctx.lineWidth = Math.max(0.6, 1.5 - n * 0.02);
+                            ctx.beginPath();
+                            ctx.rect(pL.x, pT.y, pR.x - pL.x, pL.y - pT.y);
+                            ctx.fill();
+                            ctx.stroke();
+                            if (n <= 24) {
+                                const ps = toScreen(xs, ys);
+                                ctx.fillStyle = pos ? "#34d399" : "#ff6b6b";
+                                ctx.beginPath(); ctx.arc(ps.x, ps.y, 2.6, 0, Math.PI * 2); ctx.fill();
+                            }
+                        }
+                        ctx.restore();
+                    }
+
+                    drawCurve(f, "#58c4dd", 2.7, curveReveal);
+
+                    const pa = toScreen(a, 0), pb = toScreen(b, 0);
+                    ctx.save();
+                    ctx.strokeStyle = "rgba(255,214,10,0.4)";
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath(); ctx.moveTo(pa.x, 0); ctx.lineTo(pa.x, H); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(pb.x, 0); ctx.lineTo(pb.x, H); ctx.stroke();
+                    ctx.restore();
+
+                    drawDot(a, 0, "#ffd60a", 6, `a=${fmtNum(a, 2)}`);
+                    drawDot(b, 0, "#ffd60a", 6, `b=${fmtNum(b, 2)}`);
+                }
+
+                function draw() {
+                    if (!W || !H) return;
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.fillStyle = "#000000";
+                    ctx.fillRect(0, 0, W, H);
+                    if (!currentFn) {
+                        drawGrid();
+                        ctx.save();
+                        ctx.font = '600 14px "Inter", sans-serif';
+                        ctx.fillStyle = "rgba(255,255,255,0.42)";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText("Enter a valid mathematical expression for f(x)", W / 2, H / 2);
+                        ctx.restore();
+                        return;
+                    }
+                    if (state.mode === "diff") renderDiff(currentFn);
+                    else renderInt(currentFn);
+                }
+
+                /* ============================================================
+                   HEADER FUNCTION BADGE & FULLSCREEN READOUT
+                ============================================================ */
+                function updateLegend() {
+                    const el = $("legendItems");
+                    if (state.mode === "diff") {
+                        let html = `<span class="leg"><i class="leg-dot" style="background:var(--cy)"></i>f(x)</span>`;
+                        html += `<span class="leg"><i class="leg-dot" style="background:var(--y)"></i>Tangent</span>`;
+                        if (state.showSecant && state.h >= 0.02) {
+                            html += `<span class="leg"><i class="leg-dot" style="background:var(--pk)"></i>Secant (h)</span>`;
+                        }
+                        el.innerHTML = html;
+                    } else {
+                        el.innerHTML =
+                            `<span class="leg"><i class="leg-dot" style="background:var(--cy)"></i>f(x)</span>` +
+                            `<span class="leg"><i class="leg-dot" style="background:var(--gr)"></i>+ Area</span>` +
+                            `<span class="leg"><i class="leg-dot" style="background:var(--pk)"></i>− Area</span>`;
+                    }
+                }
+
+                function updateResult() {
+                    const fsReadout = $("fsReadout");
+                    const badge = $("stageBadge");
+                    const calcAns = $("calcAns");
+                    const calcEq = $("calcEq");
+                    updateLegend();
+
+                    if (!currentFn) {
+                        badge.textContent = "—";
+                        $("fsFnLatex").textContent = "—";
+                        fsReadout.textContent = "";
+                        calcAns.textContent = "—";
+                        calcEq.textContent = "";
+                        return;
+                    }
+
+                    const fnOnlyTex = exprToLatex(state.expr);
+                    renderTex(badge, fnOnlyTex, false);
+                    renderTex($("fsFnLatex"), fnOnlyTex, false);
+
+                    if (state.mode === "diff") {
+                        const x0 = state.x0, y0 = safeEval(currentFn, x0);
+                        const m = numDeriv(currentFn, x0);
+                        if (isFinite(m) && isFinite(y0)) {
+                            const c = y0 - m * x0;
+                            const tanTex = Math.abs(m) < 1e-4
+                                ? `y = ${fmtTexNum(y0, 3)}`
+                                : `y = ${fmtTexNum(m, 3)}x ${c >= 0 ? "+" : "-"} ${fmtTexNum(Math.abs(c), 3)}`;
+                            calcAns.textContent = fmtNum(m, 4);
+                            renderTex(calcEq, `f'(${fmtTexNum(x0, 2)}) = ${fmtTexNum(m, 4)} \\;\\cdot\\; ${tanTex}`, false);
+                            renderTex(fsReadout, `\\text{Slope} = ${fmtTexNum(m, 3)} \\;\\cdot\\; ${tanTex}`, false);
+                        } else {
+                            calcAns.textContent = "undefined";
+                            renderTex(calcEq, `f'(${fmtTexNum(x0, 2)}) = \\text{undefined}`, false);
+                            renderTex(fsReadout, `\\text{Slope: undefined}`, false);
+                        }
+                    } else {
+                        const a = Math.min(state.a, state.b), b = Math.max(state.a, state.b);
+                        const isInf = state.nSlider >= 35;
+                        const n = isInf ? 400 : Math.max(4, state.nSlider);
+                        const exact = simpsonIntegral(currentFn, a, b, 240);
+                        const approx = isInf ? exact : riemannMidpoint(currentFn, a, b, n);
+                        calcAns.textContent = fmtNum(approx, 4);
+                        renderTex(
+                            calcEq,
+                            `\\int_{${fmtTexNum(a, 2)}}^{${fmtTexNum(b, 2)}} ${fnOnlyTex}\\,dx ${isInf ? "=" : "\\approx"} ${fmtTexNum(approx, 4)}`,
+                            false
+                        );
+                        renderTex(
+                            fsReadout,
+                            `\\text{Area} \\approx ${fmtTexNum(approx, 4)} \\;(${isInf ? "n\\to\\infty" : "n=" + n})`,
+                            false
+                        );
+                    }
+                }
+
+                /* ============================================================
+                   CONTROLS BUILDER
+                ============================================================ */
+                function buildPresets() {
+                    const wrap = $("presets");
+                    wrap.innerHTML = "";
+                    PRESETS.forEach((p) => {
+                        const b = document.createElement("button");
+                        b.type = "button";
+                        b.className = "preset-chip" + (state.expr.replace(/\s+/g, "") === p.expr.replace(/\s+/g, "") ? " active" : "");
+                        renderTex(b, p.tex, false);
+                        b.addEventListener("click", () => {
+                            $("eq").value = p.expr;
+                            applyEquation(p.expr, true);
+                        });
+                        wrap.appendChild(b);
+                    });
+                }
+
+                function triggerSecantCollapse() {
+                    if (!currentFn) return;
+                    state.showSecant = true;
+                    if (state.h < 0.08) state.h = 1.6;
+                    anim.secantAnim = { startH: state.h, t0: performance.now(), dur: 1600 };
+                    syncControlsUI();
+                    ensureLoop();
+                }
+
+                function triggerZoomLocal() {
+                    if (!currentFn) return;
+                    const y0 = safeEval(currentFn, state.x0);
+                    if (!isFinite(y0)) return;
+                    const spanX = 1.1;
+                    const spanY = spanX / (W && H ? W / H : 16 / 10.5);
+                    animateCameraTo({
+                        xmin: state.x0 - spanX / 2, xmax: state.x0 + spanX / 2,
+                        ymin: y0 - spanY / 2, ymax: y0 + spanY / 2,
+                    }, 700);
+                }
+
+                function triggerRefine() {
+                    if (!currentFn) return;
+                    if (state.nSlider >= 35) state.nSlider = 4;
+                    anim.refineAnim = { startN: state.nSlider, t0: performance.now(), dur: 1850 };
+                    ensureLoop();
+                }
+
+                function toggleSecant() {
+                    anim.secantAnim = null;
+                    state.showSecant = !state.showSecant;
+                    if (state.showSecant && state.h < 0.05) state.h = 1.0;
+                    const sw = $("togSecant");
+                    const dw = $("secantDrawerWrap");
+                    if (sw && dw) {
+                        sw.classList.toggle("on", state.showSecant);
+                        sw.setAttribute("aria-pressed", String(state.showSecant));
+                        const sm = sw.querySelector("small");
+                        if (sm) sm.textContent = state.showSecant ? "Comparing average vs. tangent slope" : "Off — showing pure tangent";
+                        dw.classList.toggle("open", state.showSecant);
+                        syncControlsUI();
+                    } else {
+                        buildControls();
+                    }
+                    buildStageOverlay();
+                    updateResult();
+                    draw();
+                }
+
+                function buildControls() {
+                    const box = $("ctrl");
+                    box.classList.remove("panel-anim");
+                    void box.offsetWidth;
+                    box.classList.add("panel-anim");
+                    if (state.mode === "diff") {
+                        box.innerHTML = `
+                            <div class="ctrl-sec">
+                                <span class="lab">Tangent Point</span>
+                                <div class="sl">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">
+                                        <span style="font-weight:600;font-size:13px;color:var(--tx2)">Point x₀</span>
+                                        <label class="bound-box" style="width:118px;height:32px;padding:0 9px">
+                                            <span>x₀ =</span>
+                                            <input type="number" id="x0Input" min="-100" max="100" step="0.1" value="${fmtTexNum(state.x0, 2)}" aria-label="Point x0 value">
+                                        </label>
+                                    </div>
+                                    <input type="range" id="x0Slider" min="-20" max="20" step="0.05" value="${Math.max(-20, Math.min(20, state.x0))}" aria-label="Point x0 slider">
+                                </div>
+                                <div class="btn-row">
+                                    <button type="button" class="btn" id="zoomLocalBtn">
+                                        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+                                        <span>Zoom into x₀</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="ctrl-sec">
+                                <button type="button" class="switch-row ${state.showSecant ? "on" : ""}" id="togSecant" aria-pressed="${state.showSecant}">
+                                    <span class="switch-meta">
+                                        <strong>Secant Line (h)</strong>
+                                        <small>${state.showSecant ? "Comparing average vs. tangent slope" : "Off — showing pure tangent"}</small>
+                                    </span>
+                                    <span class="pill-switch" aria-hidden="true"></span>
+                                </button>
+
+                                <div class="secant-drawer-wrap ${state.showSecant ? "open" : ""}" id="secantDrawerWrap">
+                                    <div class="secant-drawer">
+                                        <div class="sl">
+                                            <label>Secant step h <b id="hVal" style="color:var(--pk)">${fmtNum(state.h, 2)}</b></label>
+                                            <input type="range" class="pk-range" id="hSlider" min="0" max="3" step="0.02" value="${state.h}">
+                                        </div>
+                                        <div class="btn-row">
+                                            <button type="button" class="btn pk active" id="secAnimBtn">
+                                                <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                                <span>Animate h → 0</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="hint">Drag point P or tap the curve to move x₀.</div>
+                            </div>
+                        `;
+
+                        $("x0Slider").addEventListener("input", (e) => {
+                            state.x0 = +e.target.value;
+                            syncControlsUI(); updateResult(); focusCameraOnX0(); draw();
+                        });
+                        $("x0Input").addEventListener("change", (e) => {
+                            const num = parseFloat(e.target.value);
+                            if (!isFinite(num)) { e.target.value = fmtTexNum(state.x0, 2); return; }
+                            state.x0 = Math.max(-100, Math.min(100, Math.round(num * 100) / 100));
+                            e.target.value = fmtTexNum(state.x0, 2);
+                            syncControlsUI(); updateResult(); focusCameraOnX0(); draw();
+                        });
+                        $("hSlider").addEventListener("input", (e) => {
+                            anim.secantAnim = null;
+                            state.h = +e.target.value;
+                            syncControlsUI(); updateResult(); draw();
+                        });
+                        $("zoomLocalBtn").addEventListener("click", triggerZoomLocal);
+                        $("togSecant").addEventListener("click", toggleSecant);
+                        $("secAnimBtn").addEventListener("click", triggerSecantCollapse);
+                    } else {
+                        const isInf = state.nSlider >= 35;
+                        box.innerHTML = `
+                            <div class="ctrl-sec">
+                                <span class="lab">Bounds</span>
+                                <div class="bounds-row">
+                                    <label class="bound-box">
+                                        <span>a =</span>
+                                        <input type="number" id="aInput" min="-100" max="100" step="0.1" value="${fmtTexNum(state.a, 2)}" aria-label="Bound a">
+                                    </label>
+                                    <label class="bound-box">
+                                        <span>b =</span>
+                                        <input type="number" id="bInput" min="-100" max="100" step="0.1" value="${fmtTexNum(state.b, 2)}" aria-label="Bound b">
+                                    </label>
+                                </div>
+                                <span class="lab">Rectangles</span>
+                                <div class="sl">
+                                    <label>Subdivisions n <b id="nVal">${isInf ? "∞" : state.nSlider}</b></label>
+                                    <input type="range" id="nSlider" min="4" max="35" step="1" value="${state.nSlider}">
+                                </div>
+                                <div class="btn-row">
+                                    <button type="button" class="btn p" id="refineBtn">
+                                        <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                        <span>Refine n → ∞</span>
+                                    </button>
+                                </div>
+                                <div class="hint">Range −100 to 100, or drag a &amp; b directly on the x-axis.</div>
+                            </div>
+                        `;
+
+                        function applyBoundInput(which, rawVal) {
+                            const num = parseFloat(rawVal);
+                            if (!isFinite(num)) return;
+                            const clamped = Math.max(-100, Math.min(100, Math.round(num * 100) / 100));
+                            if (which === "a") state.a = clamped;
+                            else state.b = clamped;
+                            setViewToFit(false);
+                            updateResult();
+                            draw();
+                        }
+                        $("aInput").addEventListener("change", (e) => {
+                            applyBoundInput("a", e.target.value);
+                            e.target.value = fmtTexNum(state.a, 2);
+                        });
+                        $("bInput").addEventListener("change", (e) => {
+                            applyBoundInput("b", e.target.value);
+                            e.target.value = fmtTexNum(state.b, 2);
+                        });
+                        $("nSlider").addEventListener("input", (e) => {
+                            anim.refineAnim = null;
+                            state.nSlider = Math.min(35, Math.max(4, +e.target.value));
+                            syncControlsUI(); updateResult(); draw();
+                        });
+                        $("refineBtn").addEventListener("click", triggerRefine);
+                    }
+                }
+
+                function buildStageOverlay() {
+                    const ov = $("stageOverlay");
+                    if (state.mode === "diff") {
+                        ov.innerHTML = `
+                            <div class="ov-row">
+                                <div class="ov-group">
+                                    <span class="ov-label">x₀</span>
+                                    <input type="range" class="ov-slider" id="ovX0" min="-20" max="20" step="0.05" value="${Math.max(-20, Math.min(20, state.x0))}" aria-label="Tangent point x0">
+                                    <span class="ov-value" id="ovX0Val">${fmtNum(state.x0, 2)}</span>
+                                </div>
+                                ${state.showSecant ? `
+                                <div class="ov-group">
+                                    <span class="ov-label" style="color:var(--pk)">h</span>
+                                    <input type="range" class="ov-slider pk-range" id="ovH" min="0" max="3" step="0.02" value="${state.h}" aria-label="Secant step h">
+                                    <span class="ov-value" id="ovHVal" style="color:var(--pk)">${fmtNum(state.h, 2)}</span>
+                                </div>` : ""}
+                                <div class="ov-actions">
+                                    <button type="button" class="btn sm pk ${state.showSecant ? "active" : ""}" id="ovTogSecBtn">Secant: ${state.showSecant ? "On" : "Off"}</button>
+                                    ${state.showSecant ? '<button type="button" class="btn sm" id="ovSecBtn">h → 0</button>' : ""}
+                                    <button type="button" class="btn sm" id="ovZoomBtn">Zoom x₀</button>
+                                </div>
+                            </div>
+                        `;
+                        $("ovX0").addEventListener("input", (e) => {
+                            state.x0 = +e.target.value;
+                            syncControlsUI(); updateResult(); focusCameraOnX0(); draw();
+                        });
+                        if ($("ovH")) {
+                            $("ovH").addEventListener("input", (e) => {
+                                anim.secantAnim = null;
+                                state.h = +e.target.value;
+                                syncControlsUI(); updateResult(); draw();
+                            });
+                        }
+                        $("ovTogSecBtn").addEventListener("click", toggleSecant);
+                        if ($("ovSecBtn")) $("ovSecBtn").addEventListener("click", triggerSecantCollapse);
+                        $("ovZoomBtn").addEventListener("click", triggerZoomLocal);
+                    } else {
+                        const isInf = state.nSlider >= 35;
+                        ov.innerHTML = `
+                            <div class="ov-row">
+                                <div class="ov-group">
+                                    <span class="ov-label">n</span>
+                                    <input type="range" class="ov-slider" id="ovN" min="4" max="35" step="1" value="${state.nSlider}" aria-label="Subdivisions n">
+                                    <span class="ov-value" id="ovNVal">${isInf ? "∞" : state.nSlider}</span>
+                                </div>
+                                <div class="ov-actions">
+                                    <button type="button" class="btn sm p" id="ovRefineBtn">Refine → ∞</button>
+                                </div>
+                            </div>
+                        `;
+                        $("ovN").addEventListener("input", (e) => {
+                            anim.refineAnim = null;
+                            state.nSlider = Math.min(35, Math.max(4, +e.target.value));
+                            syncControlsUI(); updateResult(); draw();
+                        });
+                        $("ovRefineBtn").addEventListener("click", triggerRefine);
+                    }
+                }
+
+                function syncControlsUI() {
+                    if (state.mode === "diff") {
+                        const clampedX0 = Math.max(-20, Math.min(20, state.x0));
+                        if ($("x0Slider")) $("x0Slider").value = clampedX0;
+                        const x0In = $("x0Input");
+                        if (x0In && document.activeElement !== x0In) x0In.value = fmtTexNum(state.x0, 2);
+                        if ($("hSlider")) $("hSlider").value = state.h;
+                        if ($("hVal")) $("hVal").textContent = fmtNum(state.h, 2);
+                        if ($("ovX0")) $("ovX0").value = clampedX0;
+                        if ($("ovX0Val")) $("ovX0Val").textContent = fmtNum(state.x0, 2);
+                        if ($("ovH")) $("ovH").value = state.h;
+                        if ($("ovHVal")) $("ovHVal").textContent = fmtNum(state.h, 2);
+                    } else {
+                        const isInf = state.nSlider >= 35;
+                        const aIn = $("aInput"), bIn = $("bInput");
+                        if (aIn && document.activeElement !== aIn) aIn.value = fmtTexNum(state.a, 2);
+                        if (bIn && document.activeElement !== bIn) bIn.value = fmtTexNum(state.b, 2);
+                        if ($("nSlider")) $("nSlider").value = state.nSlider;
+                        if ($("nVal")) $("nVal").textContent = isInf ? "∞" : String(state.nSlider);
+                        if ($("ovN")) $("ovN").value = state.nSlider;
+                        if ($("ovNVal")) $("ovNVal").textContent = isInf ? "∞" : String(state.nSlider);
+                    }
+                }
+
+                /* ============================================================
+                   MODE SWITCH & EQUATION INPUT
+                ============================================================ */
+                function setMode(mode) {
+                    anim.secantAnim = null;
+                    anim.refineAnim = null;
+                    state.mode = mode;
+                    document.querySelectorAll("#nav button, #fsNav button").forEach((b) => {
+                        b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+                    });
+                    const modeTitle = mode === "diff" ? "Differential" : "Integration";
+                    $("title").textContent = modeTitle;
+                    $("fsTitle").textContent = modeTitle;
+                    buildControls();
+                    buildStageOverlay();
+                    setViewToFit(false);
+                    updateResult();
+                    draw();
+                }
+
+                document.querySelectorAll("#nav button, #fsNav button").forEach((b) => {
+                    b.addEventListener("click", () => {
+                        if (b.dataset.mode === state.mode) return;
+                        setMode(b.dataset.mode);
+                    });
+                });
+
+                function applyEquation(expr, animateDraw) {
+                    const trimmed = expr.trim();
+                    state.expr = trimmed;
+                    const fn = compileFn(trimmed);
+                    const eqWrap = $("eqWrap"), eqHint = $("eqHint"), preview = $("eqLatexPreview");
+                    if (!fn) {
+                        currentFn = null;
+                        eqWrap.classList.add("invalid");
+                        eqHint.style.display = trimmed ? "block" : "none";
+                        eqHint.textContent = trimmed ? "Invalid syntax — try sinx, x^2, tanx, or floor(x)" : "";
+                        preview.textContent = "";
+                        updateResult();
+                        draw();
+                        return;
+                    }
+                    currentFn = fn;
+                    eqWrap.classList.remove("invalid");
+                    eqHint.style.display = "none";
+                    renderTex(preview, `f(x) = ${exprToLatex(trimmed)}`, false);
+                    buildPresets();
+                    if (animateDraw) {
+                        curveReveal = 0;
+                        anim.curveAnim = { t0: performance.now(), dur: 480 };
+                        ensureLoop();
+                    }
+                    setViewToFit(false);
+                    updateResult();
+                    draw();
+                }
+
+                const eqInput = $("eq");
+                let inputDebounce = null;
+                eqInput.addEventListener("input", () => {
+                    clearTimeout(inputDebounce);
+                    const val = eqInput.value.trim();
+                    const fn = compileFn(val);
+                    if (fn) {
+                        $("eqWrap").classList.remove("invalid");
+                        renderTex($("eqLatexPreview"), `f(x) = ${exprToLatex(val)}`, false);
+                        inputDebounce = setTimeout(() => applyEquation(val, false), 240);
+                    } else if (val) {
+                        $("eqWrap").classList.add("invalid");
+                    }
+                });
+                eqInput.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        clearTimeout(inputDebounce);
+                        applyEquation(eqInput.value, true);
+                        eqInput.blur();
+                    }
+                });
+
+                /* ============================================================
+                   POINTERS (Pan, Pinch, Drag P / a / b, Tap Curve, Wheel)
+                ============================================================ */
+                const pointers = new Map();
+                let dragState = null, pinchState = null, draggingBound = null;
+
+                cv.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    cameraAnim = null;
+                    cameraFollow = null;
+                    const r = cv.getBoundingClientRect();
+                    const mx = e.clientX - r.left, my = e.clientY - r.top;
+                    pointers.set(e.pointerId, { x: mx, y: my });
+                    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+
+                    if (pointers.size === 2) {
+                        dragState = null; draggingBound = null;
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(1, Math.hypot(p1.x - p2.x, p1.y - p2.y));
+                        const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+                        const v = state.view;
+                        pinchState = {
+                            dist, view: { ...v },
+                            wx: v.xmin + (midX / W) * (v.xmax - v.xmin),
+                            wy: v.ymax - (midY / H) * (v.ymax - v.ymin),
+                        };
+                        return;
+                    }
+
+                    if (state.mode === "diff" && currentFn) {
+                        const y0 = safeEval(currentFn, state.x0);
+                        if (isFinite(y0)) {
+                            const pp = toScreen(state.x0, y0);
+                            if (Math.hypot(pp.x - mx, pp.y - my) < 26) {
+                                draggingBound = "x0";
+                                cv.classList.add("grabbing");
+                                return;
+                            }
+                        }
+                    }
+
+                    if (state.mode === "int" && currentFn) {
+                        const pa = toScreen(state.a, 0), pb = toScreen(state.b, 0);
+                        if (Math.hypot(pa.x - mx, pa.y - my) < 24) {
+                            draggingBound = "a"; cv.classList.add("grabbing"); return;
+                        }
+                        if (Math.hypot(pb.x - mx, pb.y - my) < 24) {
+                            draggingBound = "b"; cv.classList.add("grabbing"); return;
+                        }
+                    }
+
+                    dragState = { startX: mx, startY: my, startView: { ...state.view }, moved: false };
+                    cv.classList.add("grabbing");
+                });
+
+                cv.addEventListener("pointermove", (e) => {
+                    const r = cv.getBoundingClientRect();
+                    const mx = e.clientX - r.left, my = e.clientY - r.top;
+                    const hw = toWorld(mx, my);
+                    $("coordReadout").textContent = `(${fmtNum(hw.x, 2)}, ${fmtNum(hw.y, 2)})`;
+
+                    if (!pointers.has(e.pointerId)) return;
+                    e.preventDefault();
+                    pointers.set(e.pointerId, { x: mx, y: my });
+
+                    if (pointers.size === 2 && pinchState) {
+                        const [p1, p2] = [...pointers.values()];
+                        const dist = Math.max(1, Math.hypot(p1.x - p2.x, p1.y - p2.y));
+                        const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+                        const scale = pinchState.dist / dist;
+                        const sv = pinchState.view;
+                        const nx = (sv.xmax - sv.xmin) * scale, ny = (sv.ymax - sv.ymin) * scale;
+                        state.view.xmin = pinchState.wx - (midX / W) * nx;
+                        state.view.xmax = state.view.xmin + nx;
+                        state.view.ymax = pinchState.wy + (midY / H) * ny;
+                        state.view.ymin = state.view.ymax - ny;
+                        draw(); return;
+                    }
+
+                    if (draggingBound) {
+                        if (draggingBound === "x0") {
+                            state.x0 = Math.max(-100, Math.min(100, Math.round(hw.x * 20) / 20));
+                        } else {
+                            const wx = Math.max(-100, Math.min(100, Math.round(hw.x * 20) / 20));
+                            if (draggingBound === "a") state.a = Math.min(wx, state.b - 0.1);
+                            else state.b = Math.max(wx, state.a + 0.1);
+                        }
+                        syncControlsUI(); updateResult(); draw(); return;
+                    }
+
+                    if (dragState) {
+                        const dx = mx - dragState.startX, dy = my - dragState.startY;
+                        if (!dragState.moved && Math.hypot(dx, dy) > 4) dragState.moved = true;
+                        if (!dragState.moved) return;
+                        const sv = dragState.startView;
+                        const wdx = -(dx / W) * (sv.xmax - sv.xmin), wdy = (dy / H) * (sv.ymax - sv.ymin);
+                        state.view.xmin = sv.xmin + wdx; state.view.xmax = sv.xmax + wdx;
+                        state.view.ymin = sv.ymin + wdy; state.view.ymax = sv.ymax + wdy;
+                        draw();
+                    }
+                });
+
+                function endPointer(e) {
+                    const r = cv.getBoundingClientRect();
+                    const mx = e.clientX - r.left, my = e.clientY - r.top;
+                    pointers.delete(e.pointerId);
+                    if (pointers.size < 2) pinchState = null;
+                    if (pointers.size === 0) cv.classList.remove("grabbing");
+                    if (draggingBound && pointers.size === 0) { draggingBound = null; return; }
+
+                    if (pointers.size === 0 && dragState) {
+                        if (!dragState.moved && state.mode === "diff" && currentFn) {
+                            let best = null, bestD = 34;
+                            const v = state.view;
+                            for (let i = 0; i <= 420; i++) {
+                                const x = v.xmin + (i / 420) * (v.xmax - v.xmin);
+                                const y = safeEval(currentFn, x);
+                                if (!isFinite(y)) continue;
+                                const p = toScreen(x, y);
+                                const d = Math.hypot(p.x - mx, p.y - my);
+                                if (d < bestD) { bestD = d; best = x; }
+                            }
+                            if (best != null) {
+                                state.x0 = Math.max(-100, Math.min(100, Math.round(best * 100) / 100));
+                                syncControlsUI(); updateResult(); draw();
+                            }
+                        }
+                        dragState = null;
+                    }
+                }
+                cv.addEventListener("pointerup", endPointer);
+                cv.addEventListener("pointercancel", endPointer);
+                cv.addEventListener("pointerleave", () => {
+                    $("coordReadout").textContent = "Drag to pan · Scroll to zoom";
+                });
+
+                cv.addEventListener("wheel", (e) => {
+                    e.preventDefault();
+                    cameraAnim = null;
+                    cameraFollow = null;
+                    const r = cv.getBoundingClientRect();
+                    const mx = e.clientX - r.left, my = e.clientY - r.top;
+                    const factor = e.deltaY > 0 ? 1.12 : 0.89;
+                    const v = state.view;
+                    const nx = (v.xmax - v.xmin) * factor, ny = (v.ymax - v.ymin) * factor;
+                    if (nx < 0.04 || nx > 400) return;
+                    const wx = v.xmin + (mx / W) * (v.xmax - v.xmin);
+                    const wy = v.ymax - (my / H) * (v.ymax - v.ymin);
+                    state.view.xmin = wx - (mx / W) * nx;
+                    state.view.xmax = state.view.xmin + nx;
+                    state.view.ymax = wy + (my / H) * ny;
+                    state.view.ymin = state.view.ymax - ny;
+                    draw();
+                }, { passive: false });
+
+                /* ============================================================
+                   FULLSCREEN & '/' COMBINED FOCUS + FULLSCREEN SHORTCUT
+                ============================================================ */
+                function isBrowserFs() {
+                    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+                }
+
+                function setBrowserFs(on) {
+                    if (on && !isBrowserFs()) {
+                        const el = document.documentElement;
+                        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                        if (req) req.call(el).catch(() => {});
+                    } else if (!on && isBrowserFs()) {
+                        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                        if (exit) exit.call(document).catch(() => {});
+                    }
+                }
+
+                function toggleStageFocus(on) {
+                    $("stage").classList.toggle("full", on);
+                    document.body.classList.toggle("stage-locked", on);
+                    setTimeout(resize, 60);
+                }
+
+                function toggleFocusAndFullscreen() {
+                    const active = $("stage").classList.contains("full") || isBrowserFs();
+                    if (active) {
+                        toggleStageFocus(false);
+                        setBrowserFs(false);
+                    } else {
+                        toggleStageFocus(true);
+                        setBrowserFs(true);
+                    }
+                }
+
+                function syncPageFsButton() {
+                    const fs = isBrowserFs();
+                    $("pageFsBtn").classList.toggle("active", fs);
+                    $("pageFsText").textContent = fs ? "Exit Full" : "Full Page";
+                    setTimeout(resize, 80);
+                }
+
+                document.addEventListener("fullscreenchange", syncPageFsButton);
+                document.addEventListener("webkitfullscreenchange", syncPageFsButton);
+
+                $("fvBtn").addEventListener("click", () => toggleStageFocus(true));
+                $("fsExitBtn").addEventListener("click", () => {
+                    toggleStageFocus(false);
+                    if (isBrowserFs()) setBrowserFs(false);
+                });
+                $("pageFsBtn").addEventListener("click", () => setBrowserFs(!isBrowserFs()));
+                $("resetViewBtn").addEventListener("click", () => setViewToFit(false));
+                $("fsResetBtn").addEventListener("click", () => setViewToFit(false));
+
+                window.addEventListener("keydown", (e) => {
+                    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+                    if (typing) return;
+                    if (e.key === "/") {
+                        e.preventDefault();
+                        toggleFocusAndFullscreen();
+                    } else if (e.key === "r" || e.key === "R") {
+                        e.preventDefault();
+                        setViewToFit(false);
+                    } else if (e.key === "Escape") {
+                        if ($("stage").classList.contains("full")) toggleStageFocus(false);
+                    }
+                });
+
+                /* ============================================================
+                   INIT
+                ============================================================ */
+                function rerenderAllTex() {
+                    buildPresets();
+                    if (currentFn) {
+                        renderTex($("eqLatexPreview"), `f(x) = ${exprToLatex(state.expr)}`, false);
+                        updateResult();
+                    }
+                }
+                window.__onKatexReady = rerenderAllTex;
+                window.addEventListener("load", rerenderAllTex);
+
+                function init() {
+                    eqInput.value = state.expr;
+                    buildPresets();
+                    resize();
+                    const fn = compileFn(state.expr);
+                    if (fn) currentFn = fn;
+                    setMode(state.mode);
+                    if (currentFn) {
+                        renderTex($("eqLatexPreview"), `f(x) = ${exprToLatex(state.expr)}`, false);
+                        setViewToFit(true);
+                        updateResult();
+                        draw();
+                    }
+                }
+                init();
+            })();
+        </script>
+    </body>
+</html>
